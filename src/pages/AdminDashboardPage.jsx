@@ -1,0 +1,1358 @@
+import React, { useState, useMemo } from 'react';
+import SmartLink from '../components/SmartLink';
+import { useAdmin } from '../context/AdminContext';
+import { useAuth } from '../context/AuthContext';
+import { formatPKR } from '../context/CartContext';
+import { SamsungLogo, CloseIcon } from '../components/Icons';
+
+const SIDEBAR_GROUPS = [
+  {
+    group: 'DASHBOARD',
+    items: [{ id: 'overview', label: 'Overview', icon: 'grid' }],
+  },
+  {
+    group: 'COMMERCE',
+    items: [
+      { id: 'products', label: 'Products & SKUs', icon: 'box' },
+      { id: 'orders', label: 'Orders', icon: 'bag' },
+      { id: 'customers', label: 'Customers', icon: 'users' },
+    ],
+  },
+  {
+    group: 'OPERATIONS',
+    items: [
+      { id: 'support', label: 'Support & Repairs', icon: 'lifebuoy' },
+      { id: 'promotions', label: 'Promotions & CMS', icon: 'tag' },
+    ],
+  },
+  {
+    group: 'WEBSITE',
+    items: [{ id: 'pages', label: 'Pages & Sitemap', icon: 'globe' }],
+  },
+];
+
+const SITE_ROUTE_INVENTORY = [
+  { section: 'Storefront Core', name: 'Homepage (Galaxy S26 Showcase)', route: '/', status: 'Live' },
+  { section: 'Storefront Core', name: 'Samsung Offers & Deals', route: '/pk/offer/', status: 'Live' },
+  { section: 'Category Finders', name: 'All Smartphones Finder', route: '/pk/smartphones/all-smartphones/', status: 'Live' },
+  { section: 'Category Finders', name: 'All TVs & The Frame Finder', route: '/pk/tvs/all-tvs/', status: 'Live' },
+  { section: 'Category Finders', name: 'Odyssey & ViewFinity Monitors', route: '/pk/monitors/all-monitors/', status: 'Live' },
+  { section: 'Category Finders', name: 'Galaxy Watch9 & Wearables', route: '/pk/watches/all-watches/', status: 'Live' },
+  { section: 'Category Finders', name: 'Galaxy Buds & Audio Sound', route: '/pk/audio-sound/all-audio-sound/', status: 'Live' },
+  { section: 'Category Finders', name: 'Galaxy Tab S & Tab A Series', route: '/pk/tablets/all-tablets/', status: 'Live' },
+  { section: 'Flagship Buy', name: 'Buy Galaxy S26 / S26+ / S26 FE', route: '/pk/buy/galaxy-s26', status: 'Live' },
+  { section: 'Flagship Buy', name: 'Buy Galaxy S26 Ultra', route: '/pk/buy/galaxy-s26-ultra', status: 'Live' },
+  { section: 'Flagship Buy', name: 'Buy Galaxy Buds4 Pro', route: '/pk/buy/galaxy-buds4-pro', status: 'Live' },
+  { section: 'Flagship Buy', name: 'Buy Galaxy Tab S12 Ultra', route: '/pk/buy/galaxy-tab-s12-ultra-gray-256gb-sm-x940nzaamea?modelCode=SM-X940NZAAMEA', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'Shopping Basket & Checkout', route: '/pk/cart', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'Samsung Account Sign In', route: '/pk/signin', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'Create Samsung Account', route: '/pk/signup', status: 'Live' },
+  { section: 'Support & Programs', name: 'Samsung Support Hub', route: '/pk/support/', status: 'Live' },
+  { section: 'Support & Programs', name: 'Mobile Trade-In Estimator', route: '/pk/trade-in/', status: 'Live' },
+  { section: 'Support & Programs', name: '0% Credit Card Installments', route: '/pk/installment-program/', status: 'Live' },
+  { section: 'Support & Programs', name: 'Qist Bazaar BNPL', route: '/pk/offer/buy-now-pay-later/', status: 'Live' },
+  { section: 'Support & Programs', name: 'Samsung Extended Warranty', route: '/pk/offer/samsung-extended-warranty/', status: 'Live' },
+  { section: 'Support & Programs', name: 'Delivery & Self Pick-Up FAQs', route: '/pk/shop-faq/delivery-and-installations/', status: 'Live' },
+  { section: 'Legal & Privacy', name: 'Samsung Privacy Policy', route: '/pk/info/privacy/', status: 'Live' },
+  { section: 'Legal & Privacy', name: 'Terms & Conditions', route: '/pk/info/legal/', status: 'Live' },
+];
+
+function NavIcon({ name, className = '' }) {
+  const props = {
+    className: `adm-svg-icon ${className}`,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.8',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+  };
+  switch (name) {
+    case 'grid':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case 'box':
+      return (
+        <svg {...props}>
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" />
+        </svg>
+      );
+    case 'bag':
+      return (
+        <svg {...props}>
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      );
+    case 'users':
+      return (
+        <svg {...props}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case 'lifebuoy':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="m4.93 4.93 4.24 4.24m5.66 0 4.24-4.24m0 14.14-4.24-4.24m-5.66 0-4.24 4.24" />
+        </svg>
+      );
+    case 'tag':
+      return (
+        <svg {...props}>
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+      );
+  }
+}
+
+function StatusBadge({ status }) {
+  const s = String(status || '').toLowerCase();
+  let cls = 'is-neutral';
+  if (/delivered|resolved|live|active|in stock|verified|vip|gold/.test(s)) cls = 'is-success';
+  else if (/dispatched|diagnostics|signed/.test(s)) cls = 'is-info';
+  else if (/processing|open|pending/.test(s)) cls = 'is-warn';
+  else if (/cancel|out|paused/.test(s)) cls = 'is-danger';
+  return <span className={`adm-badge ${cls}`}>{status}</span>;
+}
+
+export default function AdminDashboardPage() {
+  const {
+    orders,
+    tickets,
+    vouchers,
+    settings,
+    catalog,
+    stores,
+    customers,
+    updateOrderStatus,
+    updateTicket,
+    updateProductOverride,
+    addCustomProduct,
+    updateSettings,
+    addVoucher,
+    toggleVoucher,
+    removeVoucher,
+    toggleStoreActive,
+    resetAdminStore,
+  } = useAdmin();
+  const { user } = useAuth();
+
+  const [activeTab, setActiveTab] = useState('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+  const [chartPeriod, setChartPeriod] = useState('year');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Products filters & editor
+  const [prodCategory, setProdCategory] = useState('all');
+  const [editingPriceSku, setEditingPriceSku] = useState(null);
+  const [priceDraft, setPriceDraft] = useState('');
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [newProd, setNewProd] = useState({
+    name: '',
+    sku: '',
+    category: 'smartphones',
+    series: 'Galaxy S',
+    price: 299999,
+  });
+
+  // Orders filter & detail modal
+  const [orderFilter, setOrderFilter] = useState('All');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  // Support tickets filter & modal
+  const [ticketFilter, setTicketFilter] = useState('All');
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [ticketStatusDraft, setTicketStatusDraft] = useState('Open');
+
+  // CMS & Promo forms
+  const [bannerDraft, setBannerDraft] = useState(settings.promoBannerText || '');
+  const [bannerSavedMsg, setBannerSavedMsg] = useState('');
+  const [newVoucher, setNewVoucher] = useState({
+    code: '',
+    type: 'percent',
+    value: 15,
+    desc: 'Special promo discount',
+  });
+
+  const activeNavLabel = useMemo(() => {
+    for (const grp of SIDEBAR_GROUPS) {
+      const found = grp.items.find((it) => it.id === activeTab);
+      if (found) return found.label;
+    }
+    return 'Overview';
+  }, [activeTab]);
+
+  // Executive KPIs & Donut Breakdown
+  const metrics = useMemo(() => {
+    const validOrders = orders.filter((o) => o.status !== 'Cancelled');
+    const totalRevenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const deliveredCount = orders.filter((o) => o.status === 'Delivered').length;
+    const transitCount = orders.filter(
+      (o) => o.status === 'Dispatched' || o.status === 'Processing'
+    ).length;
+    const cancelledCount = orders.filter((o) => o.status === 'Cancelled').length;
+    const totalOrd = Math.max(1, orders.length);
+    const completedOrTransitPct = Math.round(
+      ((deliveredCount + orders.filter((o) => o.status === 'Dispatched').length) / totalOrd) * 100
+    );
+
+    const openTickets = tickets.filter((t) => t.status === 'Open').length;
+    const outOfStockCount = catalog.filter((p) => p.inStock === false).length;
+
+    return {
+      totalRevenue,
+      validOrderCount: validOrders.length,
+      deliveredCount,
+      transitCount,
+      cancelledCount,
+      completedOrTransitPct,
+      openTickets,
+      outOfStockCount,
+      totalCatalogCount: catalog.length,
+    };
+  }, [orders, tickets, catalog]);
+
+  const allCustomers = useMemo(() => {
+    if (!user) return customers;
+    const exists = customers.some((c) => c.email.toLowerCase() === user.email.toLowerCase());
+    if (exists) return customers;
+    return [
+      {
+        id: 'auth-live',
+        name: user.name,
+        email: user.email,
+        city: 'Active Web Session',
+        tier: `Signed in (${user.provider})`,
+        orders: orders.filter((o) => o.customerName === user.name).length,
+        spent: 0,
+      },
+      ...customers,
+    ];
+  }, [customers, user, orders]);
+
+  const filteredCatalog = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return catalog.filter((p) => {
+      const catOk = prodCategory === 'all' || p.category === prodCategory;
+      const qOk =
+        !q ||
+        p.name?.toLowerCase().includes(q) ||
+        p.sku?.toLowerCase().includes(q) ||
+        p.series?.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+  }, [catalog, prodCategory, searchQuery]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return orders.filter((o) => {
+      const statusOk = orderFilter === 'All' || o.status === orderFilter;
+      const qOk =
+        !q ||
+        o.id.toLowerCase().includes(q) ||
+        o.customerName.toLowerCase().includes(q) ||
+        o.city.toLowerCase().includes(q);
+      return statusOk && qOk;
+    });
+  }, [orders, orderFilter, searchQuery]);
+
+  const filteredTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tickets.filter((t) => {
+      const statusOk = ticketFilter === 'All' || t.status === ticketFilter;
+      const qOk =
+        !q ||
+        t.id.toLowerCase().includes(q) ||
+        t.subject.toLowerCase().includes(q) ||
+        t.customer.toLowerCase().includes(q) ||
+        t.city.toLowerCase().includes(q);
+      return statusOk && qOk;
+    });
+  }, [tickets, ticketFilter, searchQuery]);
+
+  const handleOpenTicketModal = (ticket) => {
+    setSelectedTicket(ticket);
+    setReplyDraft(ticket.reply || '');
+    setTicketStatusDraft(ticket.status || 'Open');
+  };
+
+  const handleSaveTicketModal = (e) => {
+    e.preventDefault();
+    if (!selectedTicket) return;
+    updateTicket(selectedTicket.id, {
+      reply: replyDraft.trim(),
+      status: ticketStatusDraft,
+    });
+    setSelectedTicket(null);
+  };
+
+  const handleSavePrice = (sku) => {
+    const num = Number(priceDraft);
+    if (!Number.isNaN(num) && num >= 0) {
+      updateProductOverride(sku, { price: num });
+    }
+    setEditingPriceSku(null);
+  };
+
+  const handleCreateProduct = (e) => {
+    e.preventDefault();
+    if (!newProd.name.trim() || !newProd.sku.trim()) return;
+    addCustomProduct({
+      ...newProd,
+      sku: newProd.sku.trim().toUpperCase(),
+      price: Number(newProd.price) || 0,
+      inStock: true,
+      img: '/assets/s26/thumb-s26.webp',
+    });
+    setNewProd({ name: '', sku: '', category: 'smartphones', series: 'Galaxy S', price: 299999 });
+    setAddModalOpen(false);
+  };
+
+  const handleSaveBanner = (e) => {
+    e.preventDefault();
+    updateSettings({ promoBannerText: bannerDraft });
+    setBannerSavedMsg('Storefront announcement updated live.');
+    setTimeout(() => setBannerSavedMsg(''), 3000);
+  };
+
+  const handleCreateVoucher = (e) => {
+    e.preventDefault();
+    if (!newVoucher.code.trim()) return;
+    addVoucher({
+      code: newVoucher.code.trim().toUpperCase(),
+      type: newVoucher.type,
+      value: Number(newVoucher.value) || 0,
+      desc: newVoucher.desc.trim() || 'Promotional Discount',
+    });
+    setNewVoucher({ code: '', type: 'percent', value: 10, desc: 'Special promo discount' });
+  };
+
+  const deliveredDeg = Math.round((metrics.deliveredCount / Math.max(1, orders.length)) * 100);
+  const transitDeg = Math.min(
+    100,
+    deliveredDeg + Math.round((metrics.transitCount / Math.max(1, orders.length)) * 100)
+  );
+  const donutGradient = `conic-gradient(#1428a0 0% ${deliveredDeg}%, #2189ff ${deliveredDeg}% ${transitDeg}%, #e5e5e5 ${transitDeg}% 100%)`;
+
+  const initials = (user?.name || 'Samsung Admin')
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div className={`adm-shell ${darkMode ? 'adm-dark' : ''}`}>
+      {sidebarOpen && (
+        <div
+          className="adm-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Samsung Jet-Black Minimal Left Sidebar */}
+      <aside className={`adm-sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label="Admin Navigation">
+        <div className="adm-sidebar__head">
+          <div className="adm-sidebar__brand-text">
+            <SamsungLogo className="adm-sidebar__samsung-logo" />
+            <span>PAKISTAN STORE ADMIN</span>
+          </div>
+          <button
+            type="button"
+            className="adm-sidebar__close"
+            aria-label="Close sidebar"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <CloseIcon className="icon" />
+          </button>
+        </div>
+
+        <nav className="adm-nav">
+          {SIDEBAR_GROUPS.map((grp) => (
+            <div key={grp.group} className="adm-nav__group">
+              <div className="adm-nav__group-title">{grp.group}</div>
+              <div className="adm-nav__group-list">
+                {grp.items.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`adm-nav__item ${active ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setSidebarOpen(false);
+                      }}
+                    >
+                      <NavIcon name={item.icon} className="adm-nav__icon" />
+                      <span>{item.label}</span>
+                      {active && <span className="adm-nav__dot" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="adm-sidebar__foot">
+          <div className="adm-sidebar__user-card">
+            <div className="adm-sidebar__avatar">{initials}</div>
+            <div className="adm-sidebar__user-meta">
+              <strong>{user?.name || 'Store Administrator'}</strong>
+              <span>{user?.email || 'System Admin'}</span>
+            </div>
+            <SmartLink href="/" title="Return to Storefront" aria-label="Return to Storefront" className="adm-sidebar__exit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 17l5-5-5-5M15 12H3" />
+                <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+              </svg>
+            </SmartLink>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Workspace */}
+      <div className="adm-workspace">
+        {/* Minimal Sticky Topbar */}
+        <header className="adm-topbar">
+          <div className="adm-topbar__left">
+            <button
+              type="button"
+              className="adm-menu-btn"
+              aria-label="Open menu"
+              onClick={() => setSidebarOpen(true)}
+            >
+              &#9776;
+            </button>
+            <div>
+              <h1>{activeNavLabel}</h1>
+              <p>Samsung Pakistan commerce dashboard</p>
+            </div>
+          </div>
+
+          <div className="adm-topbar__right">
+            <button
+              type="button"
+              className="adm-icon-btn"
+              title="Toggle Light / Dark Theme"
+              aria-label="Toggle theme"
+              onClick={() => setDarkMode((d) => !d)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className="adm-icon-btn adm-icon-btn--bell"
+              title="Support Alerts"
+              aria-label="Support notifications"
+              onClick={() => setActiveTab('support')}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              {metrics.openTickets > 0 && <span className="adm-bell-dot" />}
+            </button>
+
+            <SmartLink href="/" className="adm-store-pill">
+              <span className="adm-store-pill__badge">{initials}</span>
+              <span>View Store</span>
+            </SmartLink>
+          </div>
+        </header>
+
+        <main className="adm-main">
+          {/* ======================== OVERVIEW ======================== */}
+          {activeTab === 'overview' && (
+            <>
+              <div className="adm-greeting">
+                <span className="adm-greeting__date">Wednesday, December 2, 2026</span>
+                <h2>Administration overview</h2>
+                <p>Here&apos;s what&apos;s happening across Samsung Pakistan today.</p>
+              </div>
+
+              {/* 4 Clean KPI Cards */}
+              <section className="adm-kpi-grid" aria-label="Store metrics">
+                <article className="adm-kpi-card">
+                  <div className="adm-kpi-icon is-blue">
+                    <NavIcon name="bag" />
+                  </div>
+                  <div className="adm-kpi-val">{orders.length}</div>
+                  <div className="adm-kpi-label">Orders</div>
+                  <div className="adm-kpi-foot">Processing &amp; fulfilled orders</div>
+                </article>
+
+                <article className="adm-kpi-card">
+                  <div className="adm-kpi-icon is-orange">
+                    <NavIcon name="box" />
+                  </div>
+                  <div className="adm-kpi-val">{metrics.totalCatalogCount}</div>
+                  <div className="adm-kpi-label">Catalog SKUs</div>
+                  <div className="adm-kpi-foot">{metrics.outOfStockCount} out of stock items</div>
+                </article>
+
+                <article className="adm-kpi-card">
+                  <div className="adm-kpi-icon is-violet">
+                    <NavIcon name="users" />
+                  </div>
+                  <div className="adm-kpi-val">{allCustomers.length}</div>
+                  <div className="adm-kpi-label">Members</div>
+                  <div className="adm-kpi-foot">Active Samsung Account buyers</div>
+                </article>
+
+                <article className="adm-kpi-card">
+                  <div className="adm-kpi-icon is-green">
+                    <NavIcon name="lifebuoy" />
+                  </div>
+                  <div className="adm-kpi-val">{tickets.length}</div>
+                  <div className="adm-kpi-label">Support Desk</div>
+                  <div className="adm-kpi-foot">{metrics.openTickets} pending inquiry</div>
+                </article>
+              </section>
+
+              {/* Main 2-Column Curve + Donut Charts */}
+              <section className="adm-charts-grid">
+                <article className="adm-panel">
+                  <div className="adm-panel__head">
+                    <div>
+                      <h3>Revenue overview</h3>
+                      <p>Gross sales and trade-in discounts across the store</p>
+                    </div>
+                    <select
+                      className="adm-mini-select"
+                      value={chartPeriod}
+                      onChange={(e) => setChartPeriod(e.target.value)}
+                    >
+                      <option value="year">This year</option>
+                      <option value="quarter">Last 90 days</option>
+                    </select>
+                  </div>
+
+                  <div className="adm-chart-totals">
+                    <div>
+                      <span>Total revenue</span>
+                      <strong>{formatPKR(metrics.totalRevenue)}</strong>
+                    </div>
+                    <div>
+                      <span>Average order</span>
+                      <strong>
+                        {formatPKR(Math.round(metrics.totalRevenue / Math.max(1, metrics.validOrderCount)))}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="adm-curve-wrap">
+                    <svg viewBox="0 0 760 240" className="adm-curve-svg" preserveAspectRatio="none" aria-label="Revenue trend chart">
+                      <line x1="0" x2="760" y1="30" y2="30" stroke="var(--adm-border)" strokeDasharray="3 5" />
+                      <line x1="0" x2="760" y1="85" y2="85" stroke="var(--adm-border)" strokeDasharray="3 5" />
+                      <line x1="0" x2="760" y1="140" y2="140" stroke="var(--adm-border)" strokeDasharray="3 5" />
+                      <line x1="0" x2="760" y1="195" y2="195" stroke="var(--adm-border)" strokeDasharray="3 5" />
+                      <defs>
+                        <linearGradient id="sam-rev-grad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#2189ff" stopOpacity="0.2" />
+                          <stop offset="100%" stopColor="#1428a0" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      {chartPeriod === 'year' ? (
+                        <>
+                          <path d="M0 182 C55 165 70 128 126 142 S210 98 254 112 S336 54 380 75 S460 124 507 91 S592 48 634 62 S716 44 760 26 L760 220 L0 220Z" fill="url(#sam-rev-grad)" />
+                          <path d="M0 182 C55 165 70 128 126 142 S210 98 254 112 S336 54 380 75 S460 124 507 91 S592 48 634 62 S716 44 760 26" fill="none" stroke="#1428a0" strokeWidth="3" strokeLinecap="round" />
+                          <path d="M0 196 C56 187 78 177 126 181 S210 147 254 164 S333 132 380 143 S457 116 507 132 S590 100 634 115 S716 90 760 96" fill="none" stroke="#8c8c8c" strokeWidth="2.2" strokeDasharray="6 6" strokeLinecap="round" />
+                        </>
+                      ) : (
+                        <>
+                          <path d="M0 155 C60 142 95 110 150 120 S240 82 300 94 S400 46 460 66 S560 54 630 42 S710 34 760 20 L760 220 L0 220Z" fill="url(#sam-rev-grad)" />
+                          <path d="M0 155 C60 142 95 110 150 120 S240 82 300 94 S400 46 460 66 S560 54 630 42 S710 34 760 20" fill="none" stroke="#1428a0" strokeWidth="3" strokeLinecap="round" />
+                          <path d="M0 176 C60 168 95 148 150 154 S240 124 300 132 S400 108 460 116 S560 98 630 104 S710 86 760 82" fill="none" stroke="#8c8c8c" strokeWidth="2.2" strokeDasharray="6 6" strokeLinecap="round" />
+                        </>
+                      )}
+                      {['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'].map((m, idx) => (
+                        <text key={m} x={idx * 68} y="238" fill="var(--adm-muted)" fontSize="10" fontFamily="inherit">
+                          {m}
+                        </text>
+                      ))}
+                    </svg>
+                  </div>
+
+                  <div className="adm-curve-legend">
+                    <span><i className="is-blue" /> Online Sales</span>
+                    <span><i className="is-amber" /> Trade-In &amp; BNPL</span>
+                  </div>
+                </article>
+
+                <article className="adm-panel">
+                  <div className="adm-panel__head">
+                    <div>
+                      <h3>Order collection</h3>
+                      <p>Overall checkout status</p>
+                    </div>
+                  </div>
+
+                  <div className="adm-donut-wrap">
+                    <div className="adm-donut-ring" style={{ background: donutGradient }}>
+                      <div className="adm-donut-hole">
+                        <strong>{metrics.completedOrTransitPct}%</strong>
+                        <span>Fulfilled</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="adm-donut-legend">
+                    <div>
+                      <span><i style={{ background: '#1428a0' }} /> Delivered</span>
+                      <strong>{metrics.deliveredCount}</strong>
+                    </div>
+                    <div>
+                      <span><i style={{ background: '#2189ff' }} /> Processing / Transit</span>
+                      <strong>{metrics.transitCount}</strong>
+                    </div>
+                    <div>
+                      <span><i style={{ background: '#e5e5e5' }} /> Cancelled</span>
+                      <strong>{metrics.cancelledCount}</strong>
+                    </div>
+                  </div>
+                </article>
+              </section>
+            </>
+          )}
+
+          {/* ======================== PRODUCTS & SKUS ======================== */}
+          {activeTab === 'products' && (
+            <section className="adm-panel">
+              <div className="adm-panel__head">
+                <div>
+                  <h3>Products &amp; Inventory</h3>
+                  <p>Live catalog pricing &amp; stock control across Samsung Pakistan</p>
+                </div>
+                <div className="adm-head-actions">
+                  <input
+                    type="search"
+                    className="adm-inline-search"
+                    placeholder="Search SKU or name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="adm-btn-primary"
+                    onClick={() => setAddModalOpen(true)}
+                  >
+                    + Add Product
+                  </button>
+                </div>
+              </div>
+
+              <div className="adm-pills-row">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'smartphones', label: 'Smartphones' },
+                  { id: 'tvs', label: 'TV & The Frame' },
+                  { id: 'monitors', label: 'Monitors' },
+                  { id: 'watches', label: 'Watches' },
+                  { id: 'buds', label: 'Buds' },
+                  { id: 'tablets', label: 'Tablets' },
+                ].map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`adm-pill-tab ${prodCategory === c.id ? 'is-active' : ''}`}
+                    onClick={() => setProdCategory(c.id)}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>SKU</th>
+                      <th>Category</th>
+                      <th>Price (PKR)</th>
+                      <th>Stock</th>
+                      <th>Preview</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredCatalog.slice(0, 40).map((item) => {
+                      const isEditing = editingPriceSku === item.sku;
+                      return (
+                        <tr key={item.sku}>
+                          <td>
+                            <div className="adm-prod-cell">
+                              <img src={item.img} alt={item.name} />
+                              <div>
+                                <strong>{item.name}</strong>
+                                <span>{item.series}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td><code>{item.sku}</code></td>
+                          <td className="adm-cap">{item.category}</td>
+                          <td>
+                            {item.price == null ? (
+                              <span className="adm-muted">Retail Store</span>
+                            ) : isEditing ? (
+                              <div className="adm-inline-edit">
+                                <input
+                                  type="number"
+                                  value={priceDraft}
+                                  onChange={(e) => setPriceDraft(e.target.value)}
+                                />
+                                <button
+                                  type="button"
+                                  className="adm-btn-primary"
+                                  onClick={() => handleSavePrice(item.sku)}
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                className="adm-price-link"
+                                onClick={() => {
+                                  setEditingPriceSku(item.sku);
+                                  setPriceDraft(String(item.price));
+                                }}
+                              >
+                                {formatPKR(item.price)}
+                              </button>
+                            )}
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="adm-stock-btn"
+                              onClick={() =>
+                                updateProductOverride(item.sku, {
+                                  inStock: item.inStock === false ? true : false,
+                                })
+                              }
+                            >
+                              <StatusBadge
+                                status={item.inStock === false ? 'Out of Stock' : 'In Stock'}
+                              />
+                            </button>
+                          </td>
+                          <td>
+                            <SmartLink
+                              href={item.buyHref || `/pk/product/${item.slug}`}
+                              className="adm-btn-outline"
+                            >
+                              Open
+                            </SmartLink>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ======================== ORDERS ======================== */}
+          {activeTab === 'orders' && (
+            <section className="adm-panel">
+              <div className="adm-panel__head">
+                <div>
+                  <h3>Orders &amp; Fulfillment</h3>
+                  <p>Live orders placed in Shopping Basket sync automatically</p>
+                </div>
+                <input
+                  type="search"
+                  className="adm-inline-search"
+                  placeholder="Search order ref or city..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+
+              <div className="adm-pills-row">
+                {['All', 'Processing', 'Dispatched', 'Delivered', 'Cancelled'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`adm-pill-tab ${orderFilter === st ? 'is-active' : ''}`}
+                    onClick={() => setOrderFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Order Ref</th>
+                      <th>Date</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOrders.map((o) => (
+                      <tr key={o.id}>
+                        <td>
+                          <button
+                            type="button"
+                            className="adm-price-link"
+                            onClick={() => setSelectedOrder(o)}
+                          >
+                            {o.id}
+                          </button>
+                        </td>
+                        <td>{o.date}</td>
+                        <td>
+                          <strong>{o.customerName}</strong>
+                          <br />
+                          <span className="adm-muted">{o.city}</span>
+                        </td>
+                        <td>
+                          <span>{o.itemsSummary}</span>
+                          {o.tradeIn && <div className="adm-mini-tag">{o.tradeIn}</div>}
+                        </td>
+                        <td><strong>{formatPKR(o.total)}</strong></td>
+                        <td>
+                          <select
+                            className="adm-mini-select"
+                            value={o.status}
+                            aria-label={`Order ${o.id} status`}
+                            onChange={(e) => updateOrderStatus(o.id, e.target.value)}
+                          >
+                            <option value="Processing">Processing</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ======================== CUSTOMERS ======================== */}
+          {activeTab === 'customers' && (
+            <section className="adm-panel">
+              <div className="adm-panel__head">
+                <div>
+                  <h3>Customers &amp; Samsung Accounts</h3>
+                  <p>Active authenticated accounts &amp; loyalty tiers</p>
+                </div>
+                <SmartLink href="/pk/signin" className="adm-btn-outline">
+                  Account Portal
+                </SmartLink>
+              </div>
+
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>City / Session</th>
+                      <th>Tier</th>
+                      <th>Orders</th>
+                      <th>Spent</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allCustomers.map((c) => (
+                      <tr key={c.id}>
+                        <td><strong>{c.name}</strong></td>
+                        <td>{c.email}</td>
+                        <td>{c.city}</td>
+                        <td><StatusBadge status={c.tier} /></td>
+                        <td>{c.orders}</td>
+                        <td><strong>{formatPKR(c.spent)}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ======================== SUPPORT ======================== */}
+          {activeTab === 'support' && (
+            <section className="adm-panel">
+              <div className="adm-panel__head">
+                <div>
+                  <h3>Support &amp; Repair Desk</h3>
+                  <p>Updates sync live with customer Track Your Services lookup</p>
+                </div>
+                <div className="adm-head-actions">
+                  <input
+                    type="search"
+                    className="adm-inline-search"
+                    placeholder="Search ticket ID or customer..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <SmartLink href="/pk/support/" className="adm-btn-outline">
+                    Support Hub
+                  </SmartLink>
+                </div>
+              </div>
+
+              <div className="adm-pills-row">
+                {['All', 'Open', 'Diagnostics Verified', 'Resolved'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`adm-pill-tab ${ticketFilter === st ? 'is-active' : ''}`}
+                    onClick={() => setTicketFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Ticket ID</th>
+                      <th>Subject &amp; Customer</th>
+                      <th>Type &amp; Model</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredTickets.map((t) => (
+                      <tr key={t.id}>
+                        <td>
+                          <button
+                            type="button"
+                            className="adm-price-link"
+                            onClick={() => handleOpenTicketModal(t)}
+                          >
+                            {t.id}
+                          </button>
+                          <div className="adm-muted">{t.createdAt}</div>
+                        </td>
+                        <td>
+                          <strong>{t.subject}</strong>
+                          <div className="adm-muted">
+                            {t.customer} &middot; {t.city}
+                          </div>
+                          {t.reply && (
+                            <div className="adm-table-reply-preview">
+                              Reply: {t.reply}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <div>{t.type}</div>
+                          <code className="adm-muted">{t.modelCode || 'General'}</code>
+                        </td>
+                        <td>
+                          <StatusBadge status={t.status} />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="adm-btn-outline"
+                            onClick={() => handleOpenTicketModal(t)}
+                          >
+                            Manage
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ======================== PROMOTIONS & CMS ======================== */}
+          {activeTab === 'promotions' && (
+            <div className="adm-cms-grid">
+              <section className="adm-panel">
+                <div className="adm-panel__head">
+                  <div>
+                    <h3>Basket Vouchers</h3>
+                    <p>Active promo codes usable inside /pk/cart</p>
+                  </div>
+                </div>
+
+                <form className="adm-cms-form" onSubmit={handleCreateVoucher}>
+                  <input
+                    type="text"
+                    placeholder="Code (e.g. GALAXY15)"
+                    value={newVoucher.code}
+                    onChange={(e) => setNewVoucher((v) => ({ ...v, code: e.target.value }))}
+                  />
+                  <select
+                    value={newVoucher.type}
+                    onChange={(e) => setNewVoucher((v) => ({ ...v, type: e.target.value }))}
+                  >
+                    <option value="percent">% Off</option>
+                    <option value="flat">Flat PKR</option>
+                  </select>
+                  <input
+                    type="number"
+                    placeholder="Value"
+                    value={newVoucher.value}
+                    onChange={(e) => setNewVoucher((v) => ({ ...v, value: e.target.value }))}
+                  />
+                  <button type="submit" className="adm-btn-primary">
+                    Add
+                  </button>
+                </form>
+
+                <div className="adm-stack-list">
+                  {vouchers.map((v) => (
+                    <div key={v.code} className="adm-list-row">
+                      <div>
+                        <strong>{v.code}</strong>
+                        <span>
+                          {v.type === 'percent' ? `${v.value}% off` : formatPKR(v.value)} &middot;{' '}
+                          {v.desc}
+                        </span>
+                      </div>
+                      <div className="adm-row-actions">
+                        <button
+                          type="button"
+                          className="adm-btn-outline"
+                          onClick={() => toggleVoucher(v.code)}
+                        >
+                          {v.active ? 'Disable' : 'Enable'}
+                        </button>
+                        <button
+                          type="button"
+                          className="adm-del-link"
+                          onClick={() => removeVoucher(v.code)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="adm-panel">
+                <div className="adm-panel__head adm-panel__head--nowrap">
+                  <div>
+                    <h3>Storefront Banner &amp; Stores</h3>
+                    <p>Manage announcement bar and Experience Centers</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="adm-btn-outline"
+                    onClick={resetAdminStore}
+                  >
+                    Reset Demo
+                  </button>
+                </div>
+
+                <form className="adm-banner-form" onSubmit={handleSaveBanner}>
+                  <label className="adm-check-row">
+                    <input
+                      type="checkbox"
+                      checked={settings.promoBannerEnabled}
+                      onChange={(e) =>
+                        updateSettings({ promoBannerEnabled: e.target.checked })
+                      }
+                    />
+                    <span>Show Top Announcement Banner</span>
+                  </label>
+                  <textarea
+                    rows="3"
+                    placeholder="Enter top store announcement banner text..."
+                    value={bannerDraft}
+                    onChange={(e) => setBannerDraft(e.target.value)}
+                  />
+                  <div className="adm-banner-form__foot">
+                    <button type="submit" className="adm-btn-primary">
+                      Save Announcement
+                    </button>
+                    {bannerSavedMsg && <span className="adm-saved-msg">{bannerSavedMsg}</span>}
+                  </div>
+                </form>
+
+                <div className="adm-section-label">Authorized Experience Stores</div>
+                <div className="adm-stack-list">
+                  {stores.map((st) => (
+                    <div key={st.id} className="adm-list-row">
+                      <div>
+                        <strong>{st.city}</strong>
+                        <span>{st.name}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="adm-stock-btn"
+                        onClick={() => toggleStoreActive(st.id)}
+                      >
+                        <StatusBadge status={st.active ? 'Active' : 'Paused'} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {/* ======================== WEBSITE SITEMAP & AUDIT ======================== */}
+          {activeTab === 'pages' && (
+            <section className="adm-panel">
+              <div className="adm-panel__head">
+                <div>
+                  <h3>Website Pages &amp; Sitemap ({SITE_ROUTE_INVENTORY.length} Routes)</h3>
+                  <p>100% internal routes · Zero external Samsung.com redirects</p>
+                </div>
+                <span className="adm-badge is-success">0 External Leaks</span>
+              </div>
+
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Section</th>
+                      <th>Page Title</th>
+                      <th>Route</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SITE_ROUTE_INVENTORY.map((page) => (
+                      <tr key={page.route}>
+                        <td><strong>{page.section}</strong></td>
+                        <td>{page.name}</td>
+                        <td><code>{page.route}</code></td>
+                        <td><StatusBadge status={page.status} /></td>
+                        <td>
+                          <SmartLink href={page.route} className="adm-btn-outline">
+                            Open
+                          </SmartLink>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
+
+      {/* Add Product Modal */}
+      {addModalOpen && (
+        <div
+          className="samsung-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add Product"
+          onClick={() => setAddModalOpen(false)}
+        >
+          <div className="layer-popup" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="layer-popup__close"
+              aria-label="Close modal"
+              onClick={() => setAddModalOpen(false)}
+            >
+              <CloseIcon className="icon" />
+            </button>
+            <p className="layer-popup__title">Add New Product</p>
+            <form className="support-modal-form" onSubmit={handleCreateProduct}>
+              <input
+                type="text"
+                required
+                placeholder="Product Name"
+                value={newProd.name}
+                onChange={(e) => setNewProd((p) => ({ ...p, name: e.target.value }))}
+              />
+              <input
+                type="text"
+                required
+                placeholder="Model SKU (e.g. SM-A586BZKDPKD)"
+                value={newProd.sku}
+                onChange={(e) => setNewProd((p) => ({ ...p, sku: e.target.value }))}
+              />
+              <select
+                value={newProd.category}
+                onChange={(e) => setNewProd((p) => ({ ...p, category: e.target.value }))}
+              >
+                <option value="smartphones">Smartphones</option>
+                <option value="tvs">TVs</option>
+                <option value="monitors">Monitors</option>
+                <option value="watches">Watches</option>
+                <option value="buds">Buds</option>
+                <option value="tablets">Tablets</option>
+              </select>
+              <input
+                type="number"
+                required
+                placeholder="Price (PKR)"
+                value={newProd.price}
+                onChange={(e) => setNewProd((p) => ({ ...p, price: e.target.value }))}
+              />
+              <div className="layer-popup__cta-wrap">
+                <button type="submit" className="adm-btn-primary">
+                  Save Product
+                </button>
+                <button
+                  type="button"
+                  className="adm-btn-outline"
+                  onClick={() => setAddModalOpen(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Order Detail Modal */}
+      {selectedOrder && (
+        <div
+          className="samsung-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Order ${selectedOrder.id}`}
+          onClick={() => setSelectedOrder(null)}
+        >
+          <div className="layer-popup" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="layer-popup__close"
+              aria-label="Close modal"
+              onClick={() => setSelectedOrder(null)}
+            >
+              <CloseIcon className="icon" />
+            </button>
+            <p className="layer-popup__title">Order {selectedOrder.id}</p>
+            <p className="layer-popup__desc">
+              <strong>{selectedOrder.customerName}</strong> ({selectedOrder.city}) &middot;{' '}
+              {selectedOrder.phone}
+            </p>
+            <div className="adm-order-summary">
+              <p><strong>Items:</strong> {selectedOrder.itemsSummary}</p>
+              <p><strong>Payment:</strong> {selectedOrder.paymentMethod}</p>
+              {selectedOrder.tradeIn && <p><strong>Trade-In:</strong> {selectedOrder.tradeIn}</p>}
+              <p><strong>Total:</strong> {formatPKR(selectedOrder.total)}</p>
+            </div>
+            <div className="layer-popup__cta-wrap">
+              <button
+                type="button"
+                className="adm-btn-primary"
+                onClick={() => setSelectedOrder(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Support Ticket Reply & Status Modal */}
+      {selectedTicket && (
+        <div
+          className="samsung-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Ticket ${selectedTicket.id}`}
+          onClick={() => setSelectedTicket(null)}
+        >
+          <div className="layer-popup" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="layer-popup__close"
+              aria-label="Close modal"
+              onClick={() => setSelectedTicket(null)}
+            >
+              <CloseIcon className="icon" />
+            </button>
+            <p className="layer-popup__title">
+              {selectedTicket.id} &middot; {selectedTicket.type}
+            </p>
+            <p className="layer-popup__desc">
+              <strong>{selectedTicket.customer}</strong> ({selectedTicket.email}) &middot;{' '}
+              {selectedTicket.city}
+            </p>
+
+            <div className="adm-order-summary">
+              <p><strong>Subject:</strong> {selectedTicket.subject}</p>
+              <p><strong>Model SKU:</strong> {selectedTicket.modelCode || 'General'}</p>
+              <p><strong>Customer Message:</strong> {selectedTicket.message}</p>
+            </div>
+
+            <form className="support-modal-form" onSubmit={handleSaveTicketModal}>
+              <select
+                value={ticketStatusDraft}
+                onChange={(e) => setTicketStatusDraft(e.target.value)}
+              >
+                <option value="Open">Open</option>
+                <option value="Diagnostics Verified">Diagnostics Verified</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <textarea
+                rows="3"
+                placeholder="Write official Samsung Support response..."
+                value={replyDraft}
+                onChange={(e) => setReplyDraft(e.target.value)}
+              />
+              <div className="layer-popup__cta-wrap">
+                <button type="submit" className="adm-btn-primary">
+                  Save &amp; Update Ticket
+                </button>
+                <button
+                  type="button"
+                  className="adm-btn-outline"
+                  onClick={() => setSelectedTicket(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

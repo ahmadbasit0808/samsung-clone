@@ -1,0 +1,121 @@
+import React, { useRef, useState, useEffect } from 'react';
+import SmartLink from './SmartLink';
+import { PlayIcon, PauseIcon } from './Icons';
+
+export default function FeatureKV({ data }) {
+  const videoRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const videoSrc = isMobile ? data.mobileVideo : data.desktopVideo;
+
+  const togglePlay = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      vid.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const isWhite = data.theme === 'white';
+  const isRight = data.desktopAlign === 'middle-right';
+  const ctaThemeClass = isWhite ? 'cta--white' : 'cta--black';
+
+  return (
+    <section
+      className={`co76-feature-kv bg-white co76-feature-kv--text-${data.theme} co76-feature-kv--text-align-desktop-${data.desktopAlign}`}
+      data-pnz-value={data.category}
+    >
+      <div className="co76-feature-kv__container">
+        <div className="co76-feature-kv__inner">
+          <SmartLink
+            href={data.primaryHref}
+            className="co76-feature-kv__bg-link"
+            aria-label={data.headline || data.alt}
+          />
+
+          <div className="co76-feature-kv__background-media-wrap">
+            {videoSrc && !videoFailed ? (
+              <video
+                key={videoSrc}
+                ref={videoRef}
+                className="co76-feature-kv__video"
+                src={videoSrc}
+                autoPlay
+                muted
+                playsInline
+                poster={isMobile ? data.mobileImg : data.desktopImg}
+                onEnded={() => setIsPlaying(false)}
+                onError={() => setVideoFailed(true)}
+              />
+            ) : (
+              <picture className="co76-feature-kv__picture">
+                <source media="(max-width: 767px)" srcSet={data.mobileImg} />
+                <source media="(min-width: 768px)" srcSet={data.desktopImg} />
+                <img src={data.desktopImg} alt={data.alt} loading="lazy" />
+              </picture>
+            )}
+          </div>
+
+          <div
+            className={`co76-feature-kv__text-wrap ${
+              isRight ? 'is-right' : 'is-left'
+            } ${data.bakedInHeadline ? 'is-baked-headline' : ''}`}
+          >
+            {!data.bakedInHeadline && (
+              <>
+                <h2 className="co76-feature-kv__headline">{data.headline}</h2>
+                {data.description && (
+                  <p className="co76-feature-kv__desc">{data.description}</p>
+                )}
+              </>
+            )}
+
+            <div className="co76-feature-kv__cta-wrap">
+              {data.ctas.map((cta) => (
+                <SmartLink
+                  key={cta.label}
+                  className={`cta ${
+                    cta.variant === 'underline' ? 'cta--underline-v2' : 'cta--outlined'
+                  } ${ctaThemeClass}`}
+                  href={cta.href}
+                  aria-label={cta.label}
+                >
+                  {cta.label}
+                </SmartLink>
+              ))}
+            </div>
+          </div>
+
+          {data.desktopVideo && !videoFailed && (
+            <button
+              type="button"
+              className="co76-feature-kv__video-toggle"
+              onClick={togglePlay}
+              aria-label={isPlaying ? 'Pause video' : 'Play video'}
+            >
+              {isPlaying ? <PauseIcon className="icon" /> : <PlayIcon className="icon" />}
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
