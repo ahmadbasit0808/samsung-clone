@@ -109,7 +109,7 @@ export default function FeatureKV({ data }) {
                 src={videoSrc}
                 muted
                 playsInline
-                preload="metadata"
+                preload="auto"
                 poster={isMobile ? data.mobileImg : data.desktopImg}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
