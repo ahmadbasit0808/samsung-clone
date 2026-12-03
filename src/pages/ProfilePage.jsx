@@ -1078,16 +1078,10 @@ export default function ProfilePage({ initialTab = 'orders' }) {
               {/* Email & Notification Preferences */}
               <div className="profile-prefs-box">
                 <h3>Email &amp; Notification Preferences</h3>
-                <p className="profile-prefs-box__sub">
-                  Choose which updates Samsung Pakistan sends to <strong>{user.email}</strong>.
-                </p>
 
                 <div className="profile-toggle-list">
                   <label className="profile-toggle-row">
-                    <div>
-                      <strong>Order &amp; Delivery Updates</strong>
-                      <span>Dispatch confirmations, TCS tracking codes, and delivery alerts.</span>
-                    </div>
+                    <strong>Order &amp; Delivery Updates</strong>
                     <input
                       type="checkbox"
                       checked={Boolean(user.emailPreferences?.orderUpdates)}
@@ -1096,10 +1090,7 @@ export default function ProfilePage({ initialTab = 'orders' }) {
                   </label>
 
                   <label className="profile-toggle-row">
-                    <div>
-                      <strong>Samsung Offers &amp; Promo Vouchers</strong>
-                      <span>Blessed Friday discounts, trade-in bonuses, and member-only codes.</span>
-                    </div>
+                    <strong>Samsung Offers &amp; Promo Vouchers</strong>
                     <input
                       type="checkbox"
                       checked={Boolean(user.emailPreferences?.promotions)}
@@ -1108,10 +1099,7 @@ export default function ProfilePage({ initialTab = 'orders' }) {
                   </label>
 
                   <label className="profile-toggle-row">
-                    <div>
-                      <strong>New Galaxy Launches &amp; Galaxy AI News</strong>
-                      <span>Early access to Galaxy Unpacked, S Series, Foldables &amp; Wearables.</span>
-                    </div>
+                    <strong>New Galaxy Launches &amp; Galaxy AI News</strong>
                     <input
                       type="checkbox"
                       checked={Boolean(user.emailPreferences?.productLaunches)}
@@ -1120,10 +1108,7 @@ export default function ProfilePage({ initialTab = 'orders' }) {
                   </label>
 
                   <label className="profile-toggle-row">
-                    <div>
-                      <strong>Account Security &amp; Sign-In Alerts</strong>
-                      <span>Notifications for new logins and Samsung Account security updates.</span>
-                    </div>
+                    <strong>Account Security &amp; Sign-In Alerts</strong>
                     <input
                       type="checkbox"
                       checked={Boolean(user.emailPreferences?.securityAlerts)}

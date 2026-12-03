@@ -275,12 +275,11 @@ video {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 2px;
+  bottom: 0;
   height: 2.5px;
   background-color: #000000;
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transition: opacity 0.12s ease;
 }
 
 .nv00-gnb-v5__l0-menu.is-active .nv00-gnb-v5__l0-menu-link,
@@ -291,7 +290,7 @@ video {
 
 .nv00-gnb-v5__l0-menu.is-active .nv00-gnb-v5__l0-menu-link::after,
 .nv00-gnb-v5__l0-menu-link:hover::after {
-  transform: scaleX(1);
+  opacity: 1;
 }
 
 .nv00-gnb-v5__utility-list {
@@ -415,7 +414,7 @@ video {
   display: none;
 }
 
-/* Megamenu Panel (Smooth Enter & Exit) */
+/* Megamenu Panel (Official Samsung Crisp Curtain Open/Close, Zero Flicker on Tab Switch) */
 .nv00-gnb-v5__l1-menu-container {
   position: absolute;
   left: 0;
@@ -425,14 +424,15 @@ video {
   border-top: 1px solid #ececec;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
   padding: 28px 0 36px;
+  min-height: 390px;
   z-index: 1010;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, -10px, 0);
-  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.26s ease;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    transform 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    visibility 0.2s ease;
   will-change: opacity, transform;
 }
 
@@ -589,6 +589,8 @@ video {
 .nv00-gnb-v5__mobile-drawer {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 10000;
   display: flex;
   justify-content: flex-end;
@@ -604,7 +606,10 @@ video {
   position: relative;
   width: 100%;
   max-width: 390px;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background-color: #ffffff;
   z-index: 1;
   display: flex;
@@ -708,6 +713,27 @@ video {
 .nv00-gnb-v5__mobile-user-link .icon {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
+}
+
+.nv00-gnb-v5__utility-menu--user {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.nv00-gnb-v5__user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -2049,8 +2075,8 @@ video {
 
   .footer-category {
     position: relative;
-    border-bottom: 1px solid #dadada;
-    padding: 0 20px;
+    border-bottom: 1px solid #e6e6e6;
+    padding: 0 18px;
   }
 
   .footer-category+.footer-category {
@@ -2061,8 +2087,8 @@ video {
 
   .footer-category__title {
     margin: 0;
-    padding: 16px 0;
-    font-size: 16px;
+    padding: 13px 0;
+    font-size: 14px;
   }
 
   .footer-category__anchor {
@@ -2070,8 +2096,8 @@ video {
     align-items: center;
     justify-content: center;
     position: absolute;
-    top: 12px;
-    right: 16px;
+    top: 8px;
+    right: 14px;
     width: 32px;
     height: 32px;
   }
@@ -2088,11 +2114,28 @@ video {
 
   .footer-category__list-wrap {
     display: none;
-    padding-bottom: 18px;
+    padding-bottom: 14px;
   }
 
   .footer-category.is-open .footer-category__list-wrap {
     display: block;
+  }
+
+  .footer-bottom {
+    padding: 16px 18px 88px;
+  }
+
+  .footer-copyright-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-bottom: 12px;
+  }
+
+  .footer-copyright {
+    font-size: 11.5px;
+    color: #666666;
+    line-height: 1.4;
   }
 
   .footer-language--desktop {
@@ -2101,11 +2144,48 @@ video {
 
   .footer-language--mobile {
     display: inline-block;
+    font-size: 11.5px;
   }
 
   .footer-language-wrap {
     flex-direction: column;
     align-items: flex-start;
+    gap: 14px;
+    padding-top: 12px;
+  }
+
+  .footer-bottom-left {
+    gap: 10px;
+  }
+
+  .footer-terms__list {
+    gap: 8px 14px;
+  }
+
+  .footer-terms__link {
+    font-size: 11.5px;
+    color: #444444;
+  }
+
+  .footer-sns {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .footer-sns__title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #555555;
+  }
+
+  .footer-sns__list {
+    gap: 14px;
+  }
+
+  .footer-sns__link {
+    width: 22px;
+    height: 22px;
   }
 }
 
@@ -6408,6 +6488,9 @@ video {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   z-index: 40;
   border-right: 1px solid var(--adm-border);
 }
@@ -6884,8 +6967,32 @@ video {
   margin-top: 2px;
 }
 
+.adm-chart-readout {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 9999px;
+  background: var(--adm-soft);
+  border: 1px solid var(--adm-border);
+  font-size: 12px;
+  color: var(--adm-ink);
+}
+
+.adm-chart-readout strong {
+  color: #1428a0;
+  font-weight: 700;
+}
+
+.adm-shell.is-dark .adm-chart-readout strong {
+  color: #6ea3ff;
+}
+
 .adm-curve-wrap {
-  height: 210px;
+  height: auto;
+  min-height: 185px;
   width: 100%;
 }
 
@@ -7419,6 +7526,9 @@ video {
     position: fixed;
     left: -264px;
     top: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     width: 252px;
     transition: left 0.22s ease;
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.2);
@@ -7629,9 +7739,9 @@ video {
 /* --------------------------------------------------------------------------
    4. Navbar mega menu, mobile drawer & popovers
    -------------------------------------------------------------------------- */
-/* Content cross-fades smoothly when switching between desktop categories */
+/* Megamenu inner swaps instantly on tab switch like official Samsung.com (no ghost fade flicker) */
 .nv00-gnb-v5__l1-menu-inner {
-  animation: fadeUp 0.24s var(--ease-out) both;
+  animation: none;
 }
 
 .spr-chat-popover {
@@ -8904,6 +9014,7 @@ video {
   max-width: calc(100vw - 28px);
   height: 580px;
   max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px);
   background: #ffffff;
   border-radius: 18px;
   overflow: hidden;
@@ -9851,11 +9962,32 @@ body,
 
   .adm-topbar__left {
     min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .adm-topbar__left > div {
+    min-width: 0;
     flex: 1;
+    overflow: hidden;
+  }
+
+  .adm-menu-btn {
+    flex-shrink: 0 !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--adm-ink);
   }
 
   .adm-topbar__left h1 {
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
@@ -9864,6 +9996,31 @@ body,
 
   .adm-topbar__left p {
     display: none;
+  }
+
+  .adm-topbar__right {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .adm-icon-btn {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0;
+  }
+
+  .adm-store-pill {
+    padding: 4px 9px 4px 5px !important;
+    font-size: 11.5px !important;
+    gap: 6px !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .adm-store-pill__avatar {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 9.5px !important;
   }
 
   .adm-kpi-grid {
@@ -10161,16 +10318,55 @@ body,
   }
 
   .profile-toggle-row {
-    padding: 12px;
+    padding: 12px 14px;
     gap: 12px;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .profile-toggle-row strong {
     font-size: 13px;
+    line-height: 1.3;
+    min-width: 0;
+    flex: 1;
   }
 
-  .profile-toggle-row span {
-    font-size: 12px;
+  .profile-toggle-row input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .profile-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .profile-form-grid label {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .profile-form-grid input,
+  .profile-form-grid select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .profile-hero__stats {
+    align-items: stretch;
+  }
+
+  .profile-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .profile-stat span {
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .profile-danger-box {
@@ -10200,6 +10396,103 @@ body,
 
 /* ---------- 3. PRODUCT DETAIL & BUY PAGES MOBILE (<= 768px) ---------- */
 @media (max-width: 768px) {
+  /* Buy Configurator Page (Galaxy A08 & all multi-image products) zero-overflow fix */
+  .buy-configurator {
+    padding: 18px 0 40px !important;
+    overflow-x: clip;
+  }
+
+  .buy-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
+
+  .buy-gallery,
+  .buy-options {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+  }
+
+  .buy-gallery__stage {
+    min-height: 240px !important;
+    padding: 18px 14px !important;
+    border-radius: 16px !important;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .buy-gallery__preview-btn img {
+    max-height: 210px !important;
+    max-width: 100% !important;
+  }
+
+  .buy-gallery__thumbs {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .buy-gallery__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .buy-gallery__thumb {
+    width: 56px !important;
+    height: 46px !important;
+  }
+
+  .buy-gallery__perks {
+    gap: 8px 14px !important;
+    font-size: 11.5px !important;
+  }
+
+  .buy-summary-bar__inner {
+    gap: 8px !important;
+    min-height: 52px !important;
+  }
+
+  .buy-summary-bar__title {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .buy-summary-bar__title strong {
+    font-size: 13.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .buy-summary-bar__title span {
+    font-size: 11px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .buy-summary-bar__right {
+    gap: 8px !important;
+    flex-shrink: 0;
+  }
+
+  .buy-summary-bar__price strong {
+    font-size: 14px !important;
+    white-space: nowrap;
+  }
+
+  .buy-summary-bar__right .cta {
+    padding: 7px 13px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .pdp-sticky-nav__inner {
     padding: 8px 14px;
     gap: 8px;
@@ -10955,6 +11248,48 @@ body,
     padding: 8px 6px !important;
     border-radius: 12px !important;
   }
+
+  /* 6g. Shopping Basket Services & Trade-In Compact Density */
+  .cart-tradein-box {
+    margin-top: 12px !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    border-radius: 14px !important;
+  }
+
+  .cart-tradein-box__logo {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .cart-services-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin-top: 12px !important;
+  }
+
+  .cart-service-pill {
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: left !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+    border-radius: 9999px !important;
+    width: auto !important;
+  }
+
+  .cart-service-pill img {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0;
+  }
+
+  .cart-service-pill span {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
 }
 
 /* ---------- 7. ADMIN DASHBOARD MOBILE COLLAPSIBLE ROWS (<= 768px) ---------- */
@@ -11306,14 +11641,85 @@ body,
     padding: 10px 0 !important;
   }
 
+  /* Compact Category Quick-Filter Strip & Ecosystem Strip into horizontal swipe rows on mobile */
+  .co77-text-block-home {
+    padding: 18px 0 10px !important;
+  }
+
+  .nv18-quick-filter {
+    padding: 8px 0 12px !important;
+  }
+
+  .nv18-quick-filter__grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+    padding-bottom: 4px;
+  }
+
+  .nv18-quick-filter__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nv18-quick-filter__card {
+    flex: 0 0 92px !important;
+    padding: 9px 6px !important;
+    border-radius: 12px !important;
+  }
+
+  .nv18-quick-filter__image {
+    width: 44px !important;
+    height: 44px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .nv18-quick-filter__image img {
+    max-height: 44px !important;
+  }
+
+  .nv18-quick-filter__name {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+
+  .nv19-pd-category-main {
+    padding: 6px 0 14px !important;
+  }
+
+  .nv19-bar-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+  }
+
+  .nv19-bar-grid::-webkit-scrollbar {
+    display: none;
+  }
+
   .nv19-eco-item {
-    padding: 10px 12px !important;
-    gap: 10px !important;
+    flex: 0 0 210px !important;
+    padding: 9px 11px !important;
+    gap: 9px !important;
+    border-radius: 12px !important;
   }
 
   .nv19-eco-item img {
-    width: 40px !important;
-    height: 40px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .nv19-eco-item strong {
+    font-size: 12.5px !important;
+  }
+
+  .nv19-eco-item span {
+    font-size: 11px !important;
   }
 }
 

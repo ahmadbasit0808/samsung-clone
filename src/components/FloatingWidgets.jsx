@@ -837,29 +837,9 @@ export default function FloatingWidgets() {
           </section>
         )}
 
-        {/* Floating Greeting Bubble + Green-Ring Expert Avatar Launcher */}
+        {/* Floating Green-Ring Expert Avatar Launcher */}
         {!chatOpen && (
           <div className="sam-ai-launcher-row">
-            {showGreetingBubble && (
-              <div className="sam-ai-greeting-bubble">
-                <button
-                  type="button"
-                  className="sam-ai-greeting-close"
-                  aria-label="Dismiss greeting"
-                  onClick={() => setShowGreetingBubble(false)}
-                >
-                  <CloseIcon className="icon" />
-                </button>
-                <button
-                  type="button"
-                  className="sam-ai-greeting-text"
-                  onClick={() => setChatOpen(true)}
-                >
-                  Hi, are you interested in mobile product? We are ready to help!
-                </button>
-              </div>
-            )}
-
             <button
               type="button"
               className="sam-ai-trigger-avatar"

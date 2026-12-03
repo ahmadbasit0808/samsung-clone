@@ -409,25 +409,6 @@ export default function ProductBuyPage() {
 
   return (
     <main id="content" className="inner-page buy-page" role="main">
-      {/* Notification Bar */}
-      {showNotif && settings.promoBannerEnabled && (
-        <div className="notification-bar" role="region" aria-label="Promotion Notification">
-          <div className="pk-container notification-bar__inner">
-            <p className="notification-bar__text">
-              {settings.promoBannerText || SMARTPHONES_NOTIFICATION}
-            </p>
-            <button
-              type="button"
-              className="notification-bar__close"
-              aria-label="Dismiss notification"
-              onClick={() => setShowNotif(false)}
-            >
-              <CloseIcon className="notification-bar__close-icon" />
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Breadcrumb */}
       <nav className="pk-breadcrumb" aria-label="Breadcrumb">
         <div className="pk-container">

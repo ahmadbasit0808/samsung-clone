@@ -211,6 +211,7 @@ export default function AdminDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [chartPeriod, setChartPeriod] = useState('year');
+  const [activeChartIdx, setActiveChartIdx] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedRows, setExpandedRows] = useState({});
   const toggleMobileRow = (key) =>
@@ -286,6 +287,179 @@ export default function AdminDashboardPage() {
       totalCatalogCount: catalog.length,
     };
   }, [orders, tickets, catalog]);
+
+  // Live DB-Driven Revenue Series (Weekly / Monthly / Yearly)
+  const revenueChartData = useMemo(() => {
+    const validOrders = orders.filter(
+      (o) => o.status !== 'Cancelled' && o.status !== 'Returned'
+    );
+
+    const parseOrderDate = (o) => {
+      const raw = o.date || o.createdAt || o.created_at;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? null : d;
+    };
+
+    const isTradeInOrBnpl = (o) => {
+      if (o.tradeIn) return true;
+      const pm = String(o.paymentMethod || o.payment || '').toLowerCase();
+      return (
+        pm.includes('installment') ||
+        pm.includes('bnpl') ||
+        pm.includes('qist') ||
+        pm.includes('alfa') ||
+        pm.includes('baadmay')
+      );
+    };
+
+    const now = new Date();
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    const buckets = [];
+
+    if (chartPeriod === 'week') {
+      // Last 7 days (daily buckets)
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (let i = 6; i >= 0; i--) {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i, 0, 0, 0, 0);
+        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i, 23, 59, 59, 999);
+        buckets.push({
+          label: dayNames[start.getDay()],
+          fullLabel: `${dayNames[start.getDay()]}, ${monthShort[start.getMonth()]} ${start.getDate()}`,
+          start,
+          end,
+          sales: 0,
+          secondary: 0,
+          count: 0,
+        });
+      }
+    } else if (chartPeriod === 'month') {
+      // Last 30 days grouped into 6 clean 5-day intervals
+      const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (let i = 5; i >= 0; i--) {
+        const endOffset = i * 5;
+        const startOffset = endOffset + 4;
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - startOffset, 0, 0, 0, 0);
+        const end =
+          i === 0
+            ? todayEnd
+            : new Date(now.getFullYear(), now.getMonth(), now.getDate() - endOffset, 23, 59, 59, 999);
+        buckets.push({
+          label: `${monthShort[end.getMonth()]} ${end.getDate()}`,
+          fullLabel: `${monthShort[start.getMonth()]} ${start.getDate()} – ${monthShort[end.getMonth()]} ${end.getDate()}`,
+          start,
+          end,
+          sales: 0,
+          secondary: 0,
+          count: 0,
+        });
+      }
+    } else {
+      // Yearly: last 12 calendar months ending in current month
+      const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const start = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+        const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
+        buckets.push({
+          label: monthShort[d.getMonth()],
+          fullLabel: `${monthShort[d.getMonth()]} ${d.getFullYear()}`,
+          start,
+          end,
+          sales: 0,
+          secondary: 0,
+          count: 0,
+        });
+      }
+    }
+
+    validOrders.forEach((o) => {
+      const d = parseOrderDate(o);
+      if (!d) return;
+      const amt = Number(o.total || 0);
+      const sec = isTradeInOrBnpl(o) ? amt : 0;
+      const b = buckets.find((bk) => d >= bk.start && d <= bk.end);
+      if (b) {
+        b.sales += amt;
+        b.secondary += sec;
+        b.count += 1;
+      }
+    });
+
+    const periodRevenue = buckets.reduce((s, b) => s + b.sales, 0);
+    const periodOrders = buckets.reduce((s, b) => s + b.count, 0);
+    const periodAvg = periodOrders > 0 ? Math.round(periodRevenue / periodOrders) : 0;
+    const rawMax = Math.max(...buckets.map((b) => Math.max(b.sales, b.secondary)), 0);
+    const yMax = rawMax > 0 ? Math.ceil(rawMax * 1.15) : 100000;
+
+    // SVG chart geometry (left margin 58px for Y-axis ticks, right 16px, top 24px, bottom 195px)
+    const padL = 58;
+    const padR = 18;
+    const topY = 26;
+    const baseY = 195;
+    const plotW = 760 - padL - padR;
+    const plotH = baseY - topY;
+    const stepX = buckets.length > 1 ? plotW / (buckets.length - 1) : 0;
+
+    const toPts = (key) =>
+      buckets.map((b, idx) => ({
+        x: Math.round((padL + idx * stepX) * 10) / 10,
+        y: Math.round((baseY - (b[key] / yMax) * plotH) * 10) / 10,
+        val: b[key],
+        bucket: b,
+      }));
+
+    const salesPts = toPts('sales');
+    const secPts = toPts('secondary');
+
+    // Monotonic smooth cubic Bezier curve (never overshoots below baseline)
+    const buildSmoothLine = (pts) => {
+      if (!pts.length) return '';
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midX = Math.round(((p0.x + p1.x) / 2) * 10) / 10;
+        d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      return d;
+    };
+
+    const salesLine = buildSmoothLine(salesPts);
+    const salesArea =
+      salesPts.length > 1
+        ? `${salesLine} L ${salesPts[salesPts.length - 1].x} ${baseY} L ${salesPts[0].x} ${baseY} Z`
+        : '';
+    const secLine = buildSmoothLine(secPts);
+
+    const formatShortPKR = (v) => {
+      if (v <= 0) return '0';
+      if (v >= 1000000) return `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+      if (v >= 1000) return `${Math.round(v / 1000)}K`;
+      return String(Math.round(v));
+    };
+
+    const yTicks = [1, 0.66, 0.33, 0].map((ratio) => ({
+      y: Math.round((baseY - ratio * plotH) * 10) / 10,
+      label: formatShortPKR(yMax * ratio),
+    }));
+
+    return {
+      buckets,
+      salesPts,
+      secPts,
+      salesLine,
+      salesArea,
+      secLine,
+      yTicks,
+      periodRevenue,
+      periodOrders,
+      periodAvg,
+      hasData: rawMax > 0,
+    };
+  }, [orders, chartPeriod]);
 
   const allCustomers = useMemo(() => {
     const mappedDbProfiles = (dbProfiles || []).map((p) => ({
@@ -624,12 +798,22 @@ export default function AdminDashboardPage() {
               <strong>{user?.name || 'Store Administrator'}</strong>
               <span>{user?.email || 'System Admin'}</span>
             </div>
-            <SmartLink href="/" title="Return to Storefront" aria-label="Return to Storefront" className="adm-sidebar__exit">
+            <button
+              type="button"
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="adm-sidebar__exit"
+              onClick={async () => {
+                setSidebarOpen(false);
+                await signOut();
+              }}
+            >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M10 17l5-5-5-5M15 12H3" />
-                <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
-            </SmartLink>
+            </button>
           </div>
         </div>
       </aside>
@@ -645,7 +829,11 @@ export default function AdminDashboardPage() {
               aria-label="Open menu"
               onClick={() => setSidebarOpen(true)}
             >
-              &#9776;
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
             </button>
             <div>
               <h1>{activeNavLabel}</h1>
@@ -676,20 +864,6 @@ export default function AdminDashboardPage() {
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
               </svg>
-            </button>
-
-            <button
-              type="button"
-              className="adm-icon-btn adm-icon-btn--bell"
-              title="Support Alerts"
-              aria-label="Support notifications"
-              onClick={() => setActiveTab('support')}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-              {metrics.openTickets > 0 && <span className="adm-bell-dot" />}
             </button>
 
             <SmartLink href="/" className="adm-store-pill">
@@ -759,61 +933,141 @@ export default function AdminDashboardPage() {
                     <select
                       className="adm-mini-select"
                       value={chartPeriod}
-                      onChange={(e) => setChartPeriod(e.target.value)}
+                      aria-label="Revenue chart timeframe"
+                      onChange={(e) => {
+                        setChartPeriod(e.target.value);
+                        setActiveChartIdx(null);
+                      }}
                     >
-                      <option value="year">This year</option>
-                      <option value="quarter">Last 90 days</option>
+                      <option value="week">Weekly (7 days)</option>
+                      <option value="month">Monthly (30 days)</option>
+                      <option value="year">Yearly (12 months)</option>
                     </select>
                   </div>
 
                   <div className="adm-chart-totals">
                     <div>
-                      <span>Total revenue</span>
-                      <strong>{formatPKR(metrics.totalRevenue)}</strong>
+                      <span>
+                        {chartPeriod === 'week'
+                          ? 'Weekly revenue'
+                          : chartPeriod === 'month'
+                          ? 'Monthly revenue'
+                          : 'Yearly revenue'}
+                      </span>
+                      <strong>{formatPKR(revenueChartData.periodRevenue)}</strong>
                     </div>
                     <div>
-                      <span>Average order</span>
-                      <strong>
-                        {formatPKR(Math.round(metrics.totalRevenue / Math.max(1, metrics.validOrderCount)))}
-                      </strong>
+                      <span>Average order ({revenueChartData.periodOrders})</span>
+                      <strong>{formatPKR(revenueChartData.periodAvg)}</strong>
                     </div>
                   </div>
 
+                  {activeChartIdx != null && revenueChartData.buckets[activeChartIdx] && (
+                    <div className="adm-chart-readout">
+                      <strong>{revenueChartData.buckets[activeChartIdx].fullLabel}</strong>
+                      <span>
+                        Online Sales: {formatPKR(revenueChartData.buckets[activeChartIdx].sales)} (
+                        {revenueChartData.buckets[activeChartIdx].count}{' '}
+                        {revenueChartData.buckets[activeChartIdx].count === 1 ? 'order' : 'orders'})
+                      </span>
+                    </div>
+                  )}
+
                   <div className="adm-curve-wrap">
-                    <svg viewBox="0 0 760 240" className="adm-curve-svg" preserveAspectRatio="none" aria-label="Revenue trend chart">
-                      <line x1="0" x2="760" y1="30" y2="30" stroke="var(--adm-border)" strokeDasharray="3 5" />
-                      <line x1="0" x2="760" y1="85" y2="85" stroke="var(--adm-border)" strokeDasharray="3 5" />
-                      <line x1="0" x2="760" y1="140" y2="140" stroke="var(--adm-border)" strokeDasharray="3 5" />
-                      <line x1="0" x2="760" y1="195" y2="195" stroke="var(--adm-border)" strokeDasharray="3 5" />
+                    <svg viewBox="0 0 760 236" className="adm-curve-svg" aria-label="Revenue trend chart">
                       <defs>
                         <linearGradient id="sam-rev-grad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#2189ff" stopOpacity="0.2" />
+                          <stop offset="0%" stopColor="#2189ff" stopOpacity="0.22" />
                           <stop offset="100%" stopColor="#1428a0" stopOpacity="0" />
                         </linearGradient>
                       </defs>
-                      {chartPeriod === 'year' ? (
-                        <>
-                          <path d="M0 182 C55 165 70 128 126 142 S210 98 254 112 S336 54 380 75 S460 124 507 91 S592 48 634 62 S716 44 760 26 L760 220 L0 220Z" fill="url(#sam-rev-grad)" />
-                          <path d="M0 182 C55 165 70 128 126 142 S210 98 254 112 S336 54 380 75 S460 124 507 91 S592 48 634 62 S716 44 760 26" fill="none" stroke="#1428a0" strokeWidth="3" strokeLinecap="round" />
-                          <path d="M0 196 C56 187 78 177 126 181 S210 147 254 164 S333 132 380 143 S457 116 507 132 S590 100 634 115 S716 90 760 96" fill="none" stroke="#8c8c8c" strokeWidth="2.2" strokeDasharray="6 6" strokeLinecap="round" />
-                        </>
-                      ) : (
-                        <>
-                          <path d="M0 155 C60 142 95 110 150 120 S240 82 300 94 S400 46 460 66 S560 54 630 42 S710 34 760 20 L760 220 L0 220Z" fill="url(#sam-rev-grad)" />
-                          <path d="M0 155 C60 142 95 110 150 120 S240 82 300 94 S400 46 460 66 S560 54 630 42 S710 34 760 20" fill="none" stroke="#1428a0" strokeWidth="3" strokeLinecap="round" />
-                          <path d="M0 176 C60 168 95 148 150 154 S240 124 300 132 S400 108 460 116 S560 98 630 104 S710 86 760 82" fill="none" stroke="#8c8c8c" strokeWidth="2.2" strokeDasharray="6 6" strokeLinecap="round" />
-                        </>
-                      )}
-                      {['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'].map((m, idx) => (
-                        <text key={m} x={idx * 68} y="238" fill="var(--adm-muted)" fontSize="10" fontFamily="inherit">
-                          {m}
-                        </text>
+
+                      {revenueChartData.yTicks.map((t, i) => (
+                        <g key={i}>
+                          <line
+                            x1="54"
+                            x2="746"
+                            y1={t.y}
+                            y2={t.y}
+                            stroke="var(--adm-border)"
+                            strokeDasharray="3 5"
+                          />
+                          <text
+                            x="48"
+                            y={t.y + 3}
+                            textAnchor="end"
+                            fill="var(--adm-muted)"
+                            fontSize="10"
+                            fontFamily="inherit"
+                          >
+                            {t.label}
+                          </text>
+                        </g>
                       ))}
+
+                      {revenueChartData.salesArea && (
+                        <path d={revenueChartData.salesArea} fill="url(#sam-rev-grad)" />
+                      )}
+                      {revenueChartData.salesLine && (
+                        <path
+                          d={revenueChartData.salesLine}
+                          fill="none"
+                          stroke="#1428a0"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      )}
+                      {revenueChartData.secLine && (
+                        <path
+                          d={revenueChartData.secLine}
+                          fill="none"
+                          stroke="#8c8c8c"
+                          strokeWidth="2.2"
+                          strokeDasharray="6 6"
+                          strokeLinecap="round"
+                        />
+                      )}
+
+                      {revenueChartData.salesPts.map((pt, idx) => {
+                        const isActive = activeChartIdx === idx;
+                        return (
+                          <g
+                            key={pt.bucket.fullLabel}
+                            style={{ cursor: 'pointer' }}
+                            onMouseEnter={() => setActiveChartIdx(idx)}
+                            onClick={() => setActiveChartIdx(isActive ? null : idx)}
+                          >
+                            <circle
+                              cx={pt.x}
+                              cy={pt.y}
+                              r={isActive ? 6 : pt.val > 0 ? 4 : 2.5}
+                              fill={isActive ? '#2189ff' : '#1428a0'}
+                              stroke="#ffffff"
+                              strokeWidth="2"
+                            >
+                              <title>
+                                {`${pt.bucket.fullLabel}: ${formatPKR(pt.val)} (${pt.bucket.count} orders)`}
+                              </title>
+                            </circle>
+                            <text
+                              x={pt.x}
+                              y="222"
+                              textAnchor="middle"
+                              fill={isActive ? 'var(--adm-ink)' : 'var(--adm-muted)'}
+                              fontWeight={isActive ? '700' : '500'}
+                              fontSize="10.5"
+                              fontFamily="inherit"
+                            >
+                              {pt.bucket.label}
+                            </text>
+                          </g>
+                        );
+                      })}
                     </svg>
                   </div>
 
                   <div className="adm-curve-legend">
-                    <span><i className="is-blue" /> Online Sales</span>
+                    <span><i className="is-blue" /> Online Sales (Live DB)</span>
                     <span><i className="is-amber" /> Trade-In &amp; BNPL</span>
                   </div>
                 </article>

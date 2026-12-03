@@ -158,23 +158,6 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
 
   return (
     <main id="content" className="inner-page" role="main">
-      {/* Announcement Bar */}
-      {showNotif && (
-        <section className="notification-bar">
-          <div className="pk-container notification-bar__inner">
-            <p className="notification-bar__text">{SMARTPHONES_NOTIFICATION}</p>
-            <button
-              type="button"
-              className="notification-bar__close"
-              onClick={() => setShowNotif(false)}
-              aria-label="Close announcement"
-            >
-              <CloseIcon className="icon" />
-            </button>
-          </div>
-        </section>
-      )}
-
       {/* Headline */}
       <section className="co77-text-block-home">
         <div className="pk-container">

@@ -55,6 +55,13 @@ export default function Navbar({
     ...NAV_RIGHT_ITEMS.filter((item) => item.groups.length > 0),
   ];
   const isDesktopMenuOpen = Boolean(activeDesktopMenu);
+  const userInitials = user?.name
+    ? user.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() || '')
+        .join('')
+    : 'S';
   const displayMenu =
     allMegamenus.find((m) => m.id === (activeDesktopMenu || renderedMenuId)) || null;
 
@@ -194,23 +201,15 @@ export default function Navbar({
               <ul className="nv00-gnb-v5__l0-menu-list--right" aria-label="utility menu">
                 <li
                   className="nv00-gnb-v5__right-item"
-                  onMouseEnter={() => handleMenuEnter('support')}
+                  onMouseEnter={() => handleMenuEnter(null)}
                 >
-                  <button
-                    type="button"
-                    className={`nv00-gnb-v5__right-btn ${
-                      activeDesktopMenu === 'support' ? 'is-active' : ''
-                    }`}
-                    aria-expanded={activeDesktopMenu === 'support'}
-                    aria-haspopup="true"
-                    onClick={() =>
-                      setActiveDesktopMenu((prev) =>
-                        prev === 'support' ? null : 'support'
-                      )
-                    }
+                  <SmartLink
+                    href="/pk/support/"
+                    className="nv00-gnb-v5__right-btn"
+                    onClick={() => setActiveDesktopMenu(null)}
                   >
                     Support
-                  </button>
+                  </SmartLink>
                 </li>
               </ul>
             </div>
@@ -329,11 +328,14 @@ export default function Navbar({
                         <>
                           <li>
                             <SmartLink
-                              className="nv00-gnb-v5__utility-menu nv00-gnb-v5__utility-menu--sign-in"
+                              className="nv00-gnb-v5__utility-menu nv00-gnb-v5__utility-menu--sign-in nv00-gnb-v5__utility-menu--user"
                               href="/pk/profile"
                               onClick={() => setAccountDropdownOpen(false)}
                             >
-                              {user.name}
+                              <span className="nv00-gnb-v5__user-avatar" aria-hidden="true">
+                                {userInitials}
+                              </span>
+                              <span>{user.name}</span>
                             </SmartLink>
                           </li>
                           <li>
@@ -343,15 +345,6 @@ export default function Navbar({
                               onClick={() => setAccountDropdownOpen(false)}
                             >
                               My Orders
-                            </SmartLink>
-                          </li>
-                          <li>
-                            <SmartLink
-                              className="nv00-gnb-v5__utility-menu"
-                              href="/pk/addresses"
-                              onClick={() => setAccountDropdownOpen(false)}
-                            >
-                              Saved Addresses
                             </SmartLink>
                           </li>
                           <li>
@@ -422,10 +415,7 @@ export default function Navbar({
             onMouseEnter={cancelMenuClose}
           >
             {displayMenu && (
-              <div
-                key={displayMenu.id}
-                className="nv00-gnb-v5__inner-max nv00-gnb-v5__l1-menu-inner"
-              >
+              <div className="nv00-gnb-v5__inner-max nv00-gnb-v5__l1-menu-inner">
                 {displayMenu.highlights.length > 0 && (
                   <div className="nv00-gnb-v5__l1-highlights">
                     <p className="nv00-gnb-v5__l1-highlights-title">
@@ -574,14 +564,13 @@ export default function Navbar({
 
                   <ul className="nv00-gnb-v5__mobile-l0-list">
                     <li>
-                      <button
-                        type="button"
+                      <SmartLink
+                        href="/pk/support/"
                         className="nv00-gnb-v5__mobile-l0-btn"
-                        onClick={() => setMobileActiveCategory('support')}
+                        onClick={() => setMobileMenuOpen(false)}
                       >
                         <span>Support</span>
-                        <NextChevronIcon className="icon" />
-                      </button>
+                      </SmartLink>
                     </li>
                   </ul>
 
@@ -596,8 +585,14 @@ export default function Navbar({
                         navigate(user ? '/pk/profile' : '/pk/signin');
                       }}
                     >
-                      <UserIcon className="icon" />
-                      <span>{user ? `${user.name} (Account)` : 'Log-In / Sign-Up'}</span>
+                      {user ? (
+                        <span className="nv00-gnb-v5__user-avatar" aria-hidden="true">
+                          {userInitials}
+                        </span>
+                      ) : (
+                        <UserIcon className="icon" />
+                      )}
+                      <span>{user ? user.name : 'Log-In / Sign-Up'}</span>
                     </button>
                     {user ? (
                       <>
@@ -607,13 +602,6 @@ export default function Navbar({
                           onClick={() => setMobileMenuOpen(false)}
                         >
                           My Orders
-                        </SmartLink>
-                        <SmartLink
-                          className="nv00-gnb-v5__mobile-sub-link"
-                          href="/pk/addresses"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          Saved Addresses
                         </SmartLink>
                         <button
                           type="button"
