@@ -358,8 +358,10 @@ export default function ProfilePage({ initialTab = 'orders' }) {
                 <span className="profile-hero__provider">{user.provider || 'Samsung Account'}</span>
                 <h1 className="profile-hero__name">{user.name}</h1>
                 <p className="profile-hero__email">
-                  {user.email}
-                  {user.phone ? ` · ${user.phone}` : ''}
+                  <span>{user.email}</span>
+                  {user.phone ? (
+                    <span style={{ whiteSpace: 'nowrap' }}>{` · ${user.phone}`}</span>
+                  ) : null}
                 </p>
               </div>
             </div>

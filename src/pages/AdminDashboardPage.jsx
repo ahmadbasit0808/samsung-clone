@@ -212,6 +212,9 @@ export default function AdminDashboardPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [chartPeriod, setChartPeriod] = useState('year');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedRows, setExpandedRows] = useState({});
+  const toggleMobileRow = (key) =>
+    setExpandedRows((prev) => ({ ...prev, [key]: !prev[key] }));
 
   // Products filters & editor
   const [prodCategory, setProdCategory] = useState('all');
@@ -1022,6 +1025,148 @@ export default function AdminDashboardPage() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Mobile Collapsible Rows: Products */}
+              <div className="adm-mcard-list">
+                {filteredCatalog.slice(0, 40).map((item) => {
+                  const rowKey = `prod-${item.sku}`;
+                  const isOpen = !!expandedRows[rowKey];
+                  const isEditing = editingPriceSku === item.sku;
+                  const effectivePrice =
+                    item.price != null && item.salePercent > 0
+                      ? Math.round(item.price * (1 - item.salePercent / 100))
+                      : item.price;
+                  return (
+                    <div key={item.sku} className={`adm-mcard ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="adm-mcard__head"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleMobileRow(rowKey)}
+                      >
+                        <div className="adm-mcard__lead">
+                          <img src={item.img} alt={item.name} className="adm-mcard__thumb" />
+                          <div className="adm-mcard__titles">
+                            <strong>{item.name}</strong>
+                            <span>
+                              {item.series} &middot;{' '}
+                              <em className={item.inStock === false ? 'is-out' : 'is-in'}>
+                                {item.inStock === false ? 'Out of Stock' : 'In Stock'}
+                              </em>
+                            </span>
+                          </div>
+                        </div>
+                        <div className="adm-mcard__right">
+                          <div className="adm-mcard__price-col">
+                            <strong>
+                              {effectivePrice != null ? formatPKR(effectivePrice) : 'Retail'}
+                            </strong>
+                            {item.salePercent > 0 && (
+                              <span className="adm-mcard__sale-pill">-{item.salePercent}%</span>
+                            )}
+                          </div>
+                          <span className="adm-mcard__chev" aria-hidden="true">▾</span>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="adm-mcard__body">
+                          <div className="adm-mcard__grid">
+                            <div className="adm-mcard__field">
+                              <label>SKU</label>
+                              <code>{item.sku}</code>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Category</label>
+                              <span className="adm-cap">{item.category}</span>
+                            </div>
+                            <div className="adm-mcard__field adm-mcard__field--full">
+                              <label>Price (PKR)</label>
+                              {item.price == null ? (
+                                <span className="adm-muted">Retail Store Only</span>
+                              ) : isEditing ? (
+                                <div className="adm-inline-edit">
+                                  <input
+                                    type="number"
+                                    value={priceDraft}
+                                    onChange={(e) => setPriceDraft(e.target.value)}
+                                  />
+                                  <button
+                                    type="button"
+                                    className="adm-btn-primary"
+                                    onClick={() => handleSavePrice(item.sku)}
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="adm-price-link"
+                                  onClick={() => {
+                                    setEditingPriceSku(item.sku);
+                                    setPriceDraft(String(item.price));
+                                  }}
+                                >
+                                  {formatPKR(item.price)} <small>(Tap to edit)</small>
+                                </button>
+                              )}
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Sale Discount</label>
+                              {item.price == null ? (
+                                <span className="adm-muted">&mdash;</span>
+                              ) : (
+                                <select
+                                  className="adm-mini-select"
+                                  value={item.salePercent || 0}
+                                  onChange={(e) =>
+                                    updateProductOverride(item.sku, {
+                                      salePercent: Number(e.target.value) || 0,
+                                    })
+                                  }
+                                >
+                                  <option value={0}>No Sale</option>
+                                  <option value={5}>5% OFF</option>
+                                  <option value={10}>10% OFF</option>
+                                  <option value={15}>15% OFF</option>
+                                  <option value={20}>20% OFF</option>
+                                  <option value={25}>25% OFF</option>
+                                  <option value={30}>30% OFF</option>
+                                </select>
+                              )}
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Stock Status</label>
+                              <button
+                                type="button"
+                                className="adm-stock-btn"
+                                onClick={() =>
+                                  updateProductOverride(item.sku, {
+                                    inStock: item.inStock === false ? true : false,
+                                  })
+                                }
+                              >
+                                <StatusBadge
+                                  status={item.inStock === false ? 'Out of Stock' : 'In Stock'}
+                                />
+                              </button>
+                            </div>
+                          </div>
+                          <div className="adm-mcard__actions">
+                            <SmartLink
+                              href={item.buyHref || `/pk/product/${item.slug}`}
+                              className="adm-btn-outline"
+                            >
+                              Open on Storefront
+                            </SmartLink>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </section>
           )}
 
@@ -1122,6 +1267,94 @@ export default function AdminDashboardPage() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Mobile Collapsible Rows: Orders */}
+              <div className="adm-mcard-list">
+                {filteredOrders.map((o) => {
+                  const rowKey = `ord-${o.id}`;
+                  const isOpen = !!expandedRows[rowKey];
+                  return (
+                    <div key={o.id} className={`adm-mcard ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="adm-mcard__head"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleMobileRow(rowKey)}
+                      >
+                        <div className="adm-mcard__lead">
+                          <div className="adm-mcard__titles">
+                            <strong>{o.id}</strong>
+                            <span>
+                              {o.customerName} &middot; {o.city}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="adm-mcard__right">
+                          <div className="adm-mcard__price-col">
+                            <strong>{formatPKR(o.total)}</strong>
+                            <StatusBadge status={o.status} />
+                          </div>
+                          <span className="adm-mcard__chev" aria-hidden="true">▾</span>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="adm-mcard__body">
+                          <div className="adm-mcard__grid">
+                            <div className="adm-mcard__field">
+                              <label>Order Date</label>
+                              <span>{o.date}</span>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>City / Address</label>
+                              <span>{o.address ? `${o.address}, ${o.city}` : o.city}</span>
+                            </div>
+                            <div className="adm-mcard__field adm-mcard__field--full">
+                              <label>Items &amp; Feedback</label>
+                              <span>{o.itemsSummary}</span>
+                              {o.tradeIn && <div className="adm-mini-tag">{o.tradeIn}</div>}
+                              {o.review && (
+                                <div className="adm-mini-tag">
+                                  ★ {o.review.rating}/5: {o.review.comment || 'Verified rating'}
+                                </div>
+                              )}
+                              {o.returnRequest && (
+                                <div className="adm-mini-tag">
+                                  Return {o.returnRequest.id}: {o.returnRequest.reason}
+                                </div>
+                              )}
+                            </div>
+                            <div className="adm-mcard__field adm-mcard__field--full">
+                              <label>Update Fulfillment Status</label>
+                              <select
+                                className="adm-mini-select"
+                                value={o.status}
+                                onChange={(e) => updateOrderStatus(o.id, e.target.value)}
+                              >
+                                <option value="Processing">Processing</option>
+                                <option value="Dispatched">Dispatched</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Return Requested">Return Requested</option>
+                                <option value="Returned">Returned</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div className="adm-mcard__actions">
+                            <button
+                              type="button"
+                              className="adm-btn-outline"
+                              onClick={() => setSelectedOrder(o)}
+                            >
+                              View Full Order Details
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </section>
           )}
 
@@ -1170,6 +1403,68 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Collapsible Rows: Customers */}
+              <div className="adm-mcard-list">
+                {allCustomers.map((c) => {
+                  const rowKey = `cust-${c.id}`;
+                  const isOpen = !!expandedRows[rowKey];
+                  const initials = String(c.name || 'S')
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() || '')
+                    .join('');
+                  return (
+                    <div key={c.id} className={`adm-mcard ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="adm-mcard__head"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleMobileRow(rowKey)}
+                      >
+                        <div className="adm-mcard__lead">
+                          <span className="adm-mcard__avatar">{initials}</span>
+                          <div className="adm-mcard__titles">
+                            <strong>{c.name}</strong>
+                            <span>{c.email}</span>
+                          </div>
+                        </div>
+                        <div className="adm-mcard__right">
+                          <div className="adm-mcard__price-col">
+                            <strong>{formatPKR(c.spent)}</strong>
+                            <span className="adm-muted" style={{ fontSize: 11 }}>
+                              {c.orders} {c.orders === 1 ? 'order' : 'orders'}
+                            </span>
+                          </div>
+                          <span className="adm-mcard__chev" aria-hidden="true">▾</span>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="adm-mcard__body">
+                          <div className="adm-mcard__grid">
+                            <div className="adm-mcard__field">
+                              <label>City</label>
+                              <span>{c.city}</span>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Account Tier</label>
+                              <StatusBadge status={c.tier} />
+                            </div>
+                            <div className="adm-mcard__field adm-mcard__field--full">
+                              <label>Saved Profile</label>
+                              <span className="adm-muted">
+                                {c.addressCount} addr &middot; {c.paymentCount} pay &middot;{' '}
+                                {c.promosOn ? 'Promos On' : 'Promos Off'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -1264,6 +1559,75 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Collapsible Rows: Support Tickets */}
+              <div className="adm-mcard-list">
+                {filteredTickets.map((t) => {
+                  const rowKey = `tkt-${t.id}`;
+                  const isOpen = !!expandedRows[rowKey];
+                  return (
+                    <div key={t.id} className={`adm-mcard ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="adm-mcard__head"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleMobileRow(rowKey)}
+                      >
+                        <div className="adm-mcard__lead">
+                          <div className="adm-mcard__titles">
+                            <strong>{t.subject}</strong>
+                            <span>
+                              {t.id} &middot; {t.customer}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="adm-mcard__right">
+                          <StatusBadge status={t.status} />
+                          <span className="adm-mcard__chev" aria-hidden="true">▾</span>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="adm-mcard__body">
+                          <div className="adm-mcard__grid">
+                            <div className="adm-mcard__field">
+                              <label>Created</label>
+                              <span>{t.createdAt}</span>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>City</label>
+                              <span>{t.city}</span>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Type</label>
+                              <span>{t.type}</span>
+                            </div>
+                            <div className="adm-mcard__field">
+                              <label>Model Code</label>
+                              <code>{t.modelCode || 'General'}</code>
+                            </div>
+                            {t.reply && (
+                              <div className="adm-mcard__field adm-mcard__field--full">
+                                <label>Latest Reply</label>
+                                <div className="adm-table-reply-preview">{t.reply}</div>
+                              </div>
+                            )}
+                          </div>
+                          <div className="adm-mcard__actions">
+                            <button
+                              type="button"
+                              className="adm-btn-primary"
+                              onClick={() => handleOpenTicketModal(t)}
+                            >
+                              Manage &amp; Draft AI Reply
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -1435,6 +1799,51 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Collapsible Rows: Sitemap Pages */}
+              <div className="adm-mcard-list">
+                {SITE_ROUTE_INVENTORY.map((page) => {
+                  const rowKey = `page-${page.route}`;
+                  const isOpen = !!expandedRows[rowKey];
+                  return (
+                    <div key={page.route} className={`adm-mcard ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="adm-mcard__head"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleMobileRow(rowKey)}
+                      >
+                        <div className="adm-mcard__lead">
+                          <div className="adm-mcard__titles">
+                            <strong>{page.name}</strong>
+                            <span>{page.section}</span>
+                          </div>
+                        </div>
+                        <div className="adm-mcard__right">
+                          <StatusBadge status={page.status} />
+                          <span className="adm-mcard__chev" aria-hidden="true">▾</span>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="adm-mcard__body">
+                          <div className="adm-mcard__grid">
+                            <div className="adm-mcard__field adm-mcard__field--full">
+                              <label>Internal Route</label>
+                              <code>{page.route}</code>
+                            </div>
+                          </div>
+                          <div className="adm-mcard__actions">
+                            <SmartLink href={page.route} className="adm-btn-outline">
+                              Open Page
+                            </SmartLink>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}

@@ -593,36 +593,48 @@ export default function Navbar({
                       className="nv00-gnb-v5__mobile-user-link"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        navigate('/pk/signin');
+                        navigate(user ? '/pk/profile' : '/pk/signin');
                       }}
                     >
                       <UserIcon className="icon" />
-                      <span>{user ? `${user.name} (Account)` : 'Log-In/Sign-Up'}</span>
+                      <span>{user ? `${user.name} (Account)` : 'Log-In / Sign-Up'}</span>
                     </button>
-                    {user && (
-                      <button
-                        type="button"
+                    {user ? (
+                      <>
+                        <SmartLink
+                          className="nv00-gnb-v5__mobile-sub-link"
+                          href="/pk/orders"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          My Orders
+                        </SmartLink>
+                        <SmartLink
+                          className="nv00-gnb-v5__mobile-sub-link"
+                          href="/pk/addresses"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Saved Addresses
+                        </SmartLink>
+                        <button
+                          type="button"
+                          className="nv00-gnb-v5__mobile-sub-link nv00-gnb-v5__mobile-signout-btn"
+                          onClick={() => {
+                            signOut();
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          Sign out
+                        </button>
+                      </>
+                    ) : (
+                      <SmartLink
                         className="nv00-gnb-v5__mobile-sub-link"
-                        onClick={() => {
-                          signOut();
-                          setMobileMenuOpen(false);
-                        }}
+                        href="/pk/orders"
+                        onClick={() => setMobileMenuOpen(false)}
                       >
-                        Sign out
-                      </button>
+                        My Orders &amp; Profile
+                      </SmartLink>
                     )}
-                    <SmartLink
-                      className="nv00-gnb-v5__mobile-sub-link"
-                      href="/pk/cart"
-                    >
-                      Shopping Basket
-                    </SmartLink>
-                    <SmartLink
-                      className="nv00-gnb-v5__mobile-sub-link"
-                      href="/pk/admin"
-                    >
-                      Admin Console
-                    </SmartLink>
                   </div>
                 </>
               ) : (

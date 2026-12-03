@@ -450,7 +450,8 @@ video {
 }
 
 .nv00-gnb-v5__l1-highlights {
-  width: 420px;
+  width: auto;
+  max-width: 420px;
   flex-shrink: 0;
   padding-right: 28px;
   border-right: 1px solid #ececec;
@@ -466,12 +467,12 @@ video {
 
 .nv00-gnb-v5__l2-highlights-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, 122px);
   gap: 12px;
 }
 
 .nv00-gnb-v5__l2-highlights-grid.is-compact {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, 122px);
 }
 
 .nv00-gnb-v5__l2-highlights-link {
@@ -483,7 +484,8 @@ video {
 }
 
 .nv00-gnb-v5__l2-highlights-image {
-  width: 100%;
+  width: 122px;
+  height: 122px;
   aspect-ratio: 1 / 1;
   background-color: #f4f4f4;
   border-radius: 14px;
@@ -495,7 +497,7 @@ video {
 }
 
 .nv00-gnb-v5__l2-highlights-image--full-bleed {
-  aspect-ratio: 300 / 208;
+  aspect-ratio: 1 / 1;
   padding: 0;
 }
 
@@ -587,7 +589,7 @@ video {
 .nv00-gnb-v5__mobile-drawer {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 10000;
   display: flex;
   justify-content: flex-end;
 }
@@ -686,27 +688,54 @@ video {
 .nv00-gnb-v5__mobile-user-links {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
   padding-top: 6px;
 }
 
 .nv00-gnb-v5__mobile-user-link {
-  display: inline-flex;
+  width: 100%;
+  display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  padding: 6px 2px;
+  font-size: 14.5px;
   font-weight: 700;
+  text-align: left;
+  color: #000000;
 }
 
 .nv00-gnb-v5__mobile-user-link .icon {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
 }
 
 .nv00-gnb-v5__mobile-sub-link {
-  font-size: 14px;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 500;
   color: #333333;
-  padding-left: 28px;
+  padding: 6px 4px 6px 28px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nv00-gnb-v5__mobile-sub-link:hover {
+  background-color: #f4f5f7;
+  color: #000000;
+}
+
+.nv00-gnb-v5__mobile-signout-btn {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.nv00-gnb-v5__mobile-signout-btn:hover {
+  background-color: #fdecec;
+  color: #b71c1c;
 }
 
 .nv00-gnb-v5__mobile-section-label {
@@ -9814,10 +9843,10 @@ body,
 
 @media (max-width: 640px) {
   .adm-topbar {
-    padding: 12px 14px;
-    gap: 10px;
-    flex-wrap: wrap;
-    height: auto;
+    padding: 0 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    height: 56px;
   }
 
   .adm-topbar__left {
@@ -9826,14 +9855,30 @@ body,
   }
 
   .adm-topbar__left h1 {
-    font-size: 17px;
-    line-height: 1.25;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .adm-topbar__left p {
-    font-size: 11.5px;
-    white-space: normal;
-    line-height: 1.35;
+    display: none;
+  }
+
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .adm-kpi-card {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .adm-kpi-sub {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
   }
 
   .adm-topbar__right {
@@ -10025,22 +10070,21 @@ body,
   }
 
   .profile-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .profile-tabs::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   .profile-tab {
-    flex-shrink: 0;
-    padding: 8px 14px;
-    font-size: 12.5px;
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .profile-panel {
@@ -10250,15 +10294,98 @@ body,
     gap: 12px !important;
   }
 
+  .pdp-anchor-bar__inner {
+    height: 48px !important;
+    gap: 8px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .pdp-anchor-nav {
+    gap: 11px !important;
+    flex: 1;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+
+  .pdp-anchor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdp-anchor-nav__link {
+    font-size: 12px !important;
+    padding: 14px 0 !important;
+  }
+
+  .pdp-anchor-bar__cta {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .pdp-anchor-bar__cta .cta {
+    padding: 6px 12px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+  }
+
+  .pdp-compare-section {
+    padding: 28px 0 !important;
+  }
+
   .pdp-compare-table-wrap {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    border-radius: 16px !important;
+    margin-bottom: 20px !important;
   }
 
   .pdp-compare-table {
-    min-width: 520px;
-    font-size: 12.5px;
+    min-width: 580px !important;
+    font-size: 12px !important;
+  }
+
+  .pdp-compare-table th,
+  .pdp-compare-table td {
+    padding: 10px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    vertical-align: top;
+  }
+
+  .pdp-compare-table th:first-child,
+  .pdp-compare-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    width: 82px;
+    min-width: 82px;
+    max-width: 82px;
+    font-size: 11.5px !important;
+    font-weight: 700;
+    color: #333333;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
+  }
+
+  .pdp-compare-table th:not(:first-child),
+  .pdp-compare-table td:not(:first-child) {
+    min-width: 160px;
+  }
+
+  .pdp-compare-table thead img {
+    height: 54px !important;
+    margin: 0 auto 6px !important;
+  }
+
+  .pdp-compare-table tbody tr:first-child td:not(:first-child) {
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .pdp-compare-table .cta {
+    padding: 6px 14px !important;
+    font-size: 11.5px !important;
   }
 
   .pdp-faq-item__q {
@@ -10317,5 +10444,887 @@ body,
 
   .nv00-gnb-v5__mobile-l2-link {
     font-size: 13px;
+  }
+}
+
+/* ---------- 5. UNIFIED MOBILE TYPOGRAPHY SCALE (<= 768px & <= 480px) ---------- */
+@media (max-width: 768px) {
+  /* Tier 1: Page Hero Titles (23px) */
+  .su07-hero__title,
+  .pdp-hero__title,
+  .buy-options__header h1,
+  .buy-hero__title,
+  .s26-buy-title,
+  .co76-feature-kv__headline,
+  .co77-text-block-home__headline,
+  .info-hero__text h1,
+  .pd22-shop-product-category__headline,
+  .cart-items-header h1,
+  .cart-order-success h1,
+  .cart-empty-state h1,
+  .profile-guest-card h1,
+  .profile-hero__name,
+  .adm-auth-card h1 {
+    font-size: 23px !important;
+    line-height: 1.24 !important;
+    letter-spacing: -0.015em !important;
+  }
+
+  /* Tier 2: Section Headings — Key Features, Compare Galaxy Models, Support, FAQs, Specs (19.5px) */
+  .pdp-section-header h2,
+  .pdp-spec-header h2,
+  .pdp-faq-section__title,
+  .pdp-review-section__title,
+  .pdp-support-section__title,
+  .pdp-features__headline,
+  .pdp-compare-section__title,
+  .support-section__head h2,
+  .co80-reasons-to-buy__headline,
+  .co74-offer-cards-tab__headline,
+  .co78-recommended-product-carousel__headline,
+  .co75-explore-carousel__headline,
+  .st-offer-banner__overlay h2,
+  .auth-card__title,
+  .cart-summary-card h2,
+  .cart-modal__header h2,
+  .compare-modal__header h2,
+  .info-calc-box h2,
+  .info-highlights h2,
+  .profile-panel__header h2,
+  .adm-greeting h2 {
+    font-size: 19.5px !important;
+    line-height: 1.28 !important;
+  }
+
+  /* Tier 3: Card, Feature & Item Sub-Headings (15px — clearly stepped below Tier 2 h2) */
+  .pdp-dynamic-highlight-card h3,
+  .pdp-feature-block__text h3,
+  .pdp-experience-block__title,
+  .pdp-feature-card__title,
+  .pdp-rich-feat-card h3,
+  .pdp-ecosystem-card__overlay h3,
+  .pdp-review-highlights h3,
+  .pdp-support-card h3,
+  .co73-feature-cards__headline,
+  .co78-recommended-product-carousel__name,
+  .co75-explore-carousel__name,
+  .pd22-card__title,
+  .co80-reason-card h3,
+  .co74-card__content h3,
+  .pd21-sidebar__header h2,
+  .pd21-card__title,
+  .pd21-spotify-banner__overlay h3,
+  .pf-card__title,
+  .compare-modal__col h3,
+  .buy-step__title,
+  .buy-checkout-box__top h3,
+  .cart-item-card__top h2,
+  .cart-tradein-box__text h3,
+  .support-topic-card__trigger h3,
+  .info-card h2,
+  .profile-empty h3,
+  .profile-addr-card h3,
+  .profile-addr-form h3,
+  .profile-prefs-box h3,
+  .profile-danger-box h3,
+  .adm-panel__head h3,
+  .footer-category__title,
+  .layer-popup__title,
+  .spr-chat-popover__title {
+    font-size: 15px !important;
+    line-height: 1.32 !important;
+  }
+
+  /* Tier 4: Small Sub-Headings, Accordion Triggers & Captions (14px) */
+  .pdp-experience-card__caption h4,
+  .pdp-spec-group__trigger,
+  .pdp-spec-group__header,
+  .pdp-faq-item__q,
+  .pdp-anchor-bar__title strong,
+  .buy-summary-bar__title strong,
+  .cart-items-header h1 span {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Tier 5: Section Subtitles, Card Descriptions & Body Copy (13px) */
+  .pdp-section-header p,
+  .pdp-dynamic-highlight-card p,
+  .pdp-feature-block__text p,
+  .pdp-feature-card__desc,
+  .pdp-rich-feat-card p,
+  .pdp-support-card p,
+  .pdp-hero__desc,
+  .pdp-faq-item__a,
+  .support-section__head p,
+  .su07-hero__sub,
+  .co76-feature-kv__desc,
+  .co80-reason-card p,
+  .co74-card__content p,
+  .info-hero__text p,
+  .info-hero__subtitle,
+  .info-card p,
+  .pd21-promo-side__overlay p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Card Prices (15.5px) & Hero/Summary Prices & KPIs (19px) */
+  .pf-card__price,
+  .pd22-card__price,
+  .pd21-card__price,
+  .co78-recommended-product-carousel__price,
+  .compare-modal__price,
+  .cart-item-card__price,
+  .profile-order-card__total strong,
+  .buy-summary-bar__price strong {
+    font-size: 15.5px !important;
+  }
+
+  .pdp-hero__price,
+  .buy-checkout-box__total strong,
+  .cart-summary-total > strong,
+  .info-calc-result strong,
+  .adm-kpi-val,
+  .adm-donut-hole strong {
+    font-size: 19px !important;
+  }
+
+  .pdp-review-score__num {
+    font-size: 32px !important;
+  }
+
+  .su07-hero {
+    padding: 26px 0 30px !important;
+  }
+
+  .pdp-section-header {
+    margin-bottom: 18px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Tier 1: Page Hero Titles (21px) */
+  .su07-hero__title,
+  .pdp-hero__title,
+  .buy-options__header h1,
+  .buy-hero__title,
+  .s26-buy-title,
+  .co76-feature-kv__headline,
+  .co77-text-block-home__headline,
+  .info-hero__text h1,
+  .pd22-shop-product-category__headline,
+  .cart-items-header h1,
+  .cart-order-success h1,
+  .cart-empty-state h1,
+  .profile-guest-card h1,
+  .profile-hero__name,
+  .adm-auth-card h1 {
+    font-size: 21px !important;
+  }
+
+  /* Tier 2: Section Headings (18px) */
+  .pdp-section-header h2,
+  .pdp-spec-header h2,
+  .pdp-faq-section__title,
+  .pdp-review-section__title,
+  .pdp-support-section__title,
+  .pdp-features__headline,
+  .pdp-compare-section__title,
+  .support-section__head h2,
+  .co80-reasons-to-buy__headline,
+  .co74-offer-cards-tab__headline,
+  .co78-recommended-product-carousel__headline,
+  .co75-explore-carousel__headline,
+  .st-offer-banner__overlay h2,
+  .auth-card__title,
+  .cart-summary-card h2,
+  .cart-modal__header h2,
+  .compare-modal__header h2,
+  .info-calc-box h2,
+  .info-highlights h2,
+  .profile-panel__header h2,
+  .adm-greeting h2 {
+    font-size: 18px !important;
+  }
+
+  /* Tier 3: Card, Feature & Item Sub-Headings (14.5px) */
+  .pdp-dynamic-highlight-card h3,
+  .pdp-feature-block__text h3,
+  .pdp-experience-block__title,
+  .pdp-feature-card__title,
+  .pdp-rich-feat-card h3,
+  .pdp-ecosystem-card__overlay h3,
+  .pdp-review-highlights h3,
+  .pdp-support-card h3,
+  .co73-feature-cards__headline,
+  .co78-recommended-product-carousel__name,
+  .co75-explore-carousel__name,
+  .pd22-card__title,
+  .co80-reason-card h3,
+  .co74-card__content h3,
+  .pd21-sidebar__header h2,
+  .pd21-card__title,
+  .pd21-spotify-banner__overlay h3,
+  .pf-card__title,
+  .compare-modal__col h3,
+  .buy-step__title,
+  .buy-checkout-box__top h3,
+  .cart-item-card__top h2,
+  .cart-tradein-box__text h3,
+  .support-topic-card__trigger h3,
+  .info-card h2,
+  .profile-empty h3,
+  .profile-addr-card h3,
+  .profile-addr-form h3,
+  .profile-prefs-box h3,
+  .profile-danger-box h3,
+  .adm-panel__head h3,
+  .footer-category__title {
+    font-size: 14.5px !important;
+  }
+
+  /* Tier 4: Small Sub-Headings / FAQ / Specs (13.5px) */
+  .pdp-experience-card__caption h4,
+  .pdp-spec-group__trigger,
+  .pdp-spec-group__header,
+  .pdp-faq-item__q {
+    font-size: 13.5px !important;
+  }
+
+  /* Tier 5: Descriptions & Body (12.5px) */
+  .pdp-section-header p,
+  .pdp-dynamic-highlight-card p,
+  .pdp-feature-block__text p,
+  .pdp-feature-card__desc,
+  .pdp-rich-feat-card p,
+  .pdp-support-card p,
+  .pdp-hero__desc,
+  .pdp-faq-item__a,
+  .support-section__head p,
+  .su07-hero__sub,
+  .co76-feature-kv__desc,
+  .co80-reason-card p,
+  .co74-card__content p,
+  .info-hero__text p,
+  .info-hero__subtitle,
+  .info-card p {
+    font-size: 12.5px !important;
+  }
+
+  .pf-card__price,
+  .pd22-card__price,
+  .pd21-card__price,
+  .co78-recommended-product-carousel__price,
+  .cart-item-card__price {
+    font-size: 15px !important;
+  }
+
+  .pdp-hero__price,
+  .buy-checkout-box__total strong,
+  .cart-summary-total > strong,
+  .adm-kpi-val {
+    font-size: 18px !important;
+  }
+}
+
+/* ---------- 6. COMPACT MOBILE LAYOUTS & VERTICAL DENSITY (<= 768px) ---------- */
+@media (max-width: 768px) {
+  /* 6a. Offers "Samsung essentials" Category Tabs: compact wrapping icon pills instead of 3 giant rows */
+  .pd22-shop-product-category {
+    padding: 24px 0 36px !important;
+  }
+
+  .pd22-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .pd22-tab-btn {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    border-radius: 9999px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: auto !important;
+  }
+
+  .pd22-tab-btn img {
+    width: 20px !important;
+    height: 20px !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+  }
+
+  .pd22-tab-btn span {
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
+
+  .pd22-subtabs {
+    gap: 6px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .pd22-subtab-chip {
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+  }
+
+  .pd22-grid {
+    gap: 12px !important;
+  }
+
+  .pd22-card {
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+  }
+
+  .pd22-card__img-wrap {
+    height: 140px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .pd22-card__img-wrap img {
+    max-height: 132px !important;
+  }
+
+  /* 6b. Offers "Reasons to buy" & Featured Offer Cards */
+  .co80-reasons-to-buy,
+  .co74-offer-cards-tab {
+    padding: 28px 0 36px !important;
+  }
+
+  .co80-reasons-grid {
+    gap: 10px !important;
+  }
+
+  .co80-reason-card {
+    padding: 14px 14px !important;
+    border-radius: 14px !important;
+    gap: 8px !important;
+  }
+
+  .co80-reason-card__icon-wrap {
+    width: 34px !important;
+    height: 34px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .co80-reason-card__icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .co74-tabs {
+    margin-bottom: 16px !important;
+  }
+
+  .co74-tab-btn {
+    padding: 7px 14px !important;
+    font-size: 12.5px !important;
+  }
+
+  .co74-cards-grid {
+    gap: 12px !important;
+  }
+
+  .co74-card__img {
+    aspect-ratio: 16 / 10 !important;
+  }
+
+  .co74-card__content {
+    padding: 14px !important;
+  }
+
+  /* 6c. Support Page Category Grid, Topics & Contact Cards */
+  .support-section {
+    padding: 28px 0 !important;
+  }
+
+  .support-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .support-cat-card {
+    padding: 10px 10px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  .support-cat-card__icon {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .support-cat-card span,
+  .support-cat-card strong {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .support-cat-detail,
+  .support-mini-card,
+  .support-contact-card {
+    padding: 14px !important;
+    border-radius: 14px !important;
+  }
+
+  .support-topics-grid,
+  .support-contact-grid,
+  .support-faq-grid {
+    gap: 10px !important;
+  }
+
+  .support-topic-card__trigger {
+    padding: 14px !important;
+  }
+
+  .support-topic-card__body {
+    padding: 0 14px 14px !important;
+  }
+
+  /* 6d. PDP Feature Cards, Ecosystem Banners & Support Cards */
+  .pdp-dynamic-highlight-card,
+  .pdp-feature-block,
+  .pdp-support-card {
+    padding: 14px 14px !important;
+    border-radius: 16px !important;
+    gap: 10px !important;
+  }
+
+  .pdp-ecosystem-grid {
+    gap: 10px !important;
+  }
+
+  .pdp-ecosystem-card {
+    min-height: 130px !important;
+    border-radius: 16px !important;
+  }
+
+  .pdp-ecosystem-card img {
+    height: 145px !important;
+  }
+
+  .pdp-ecosystem-card__overlay {
+    padding: 16px !important;
+  }
+
+  .pdp-support-section {
+    padding: 0 0 32px !important;
+  }
+
+  /* 6e. Info / Legal / Trade-in / Installment Pages */
+  .info-hero {
+    padding: 24px 0 24px !important;
+  }
+
+  .info-hero__visual img {
+    max-height: 180px !important;
+  }
+
+  .info-sections {
+    padding: 24px 0 20px !important;
+  }
+
+  .info-cards-grid {
+    gap: 10px !important;
+  }
+
+  .info-card,
+  .info-calc-box {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  /* 6f. Profile Hero Compact Density */
+  .profile-hero {
+    padding: 16px 14px !important;
+    gap: 14px !important;
+  }
+
+  .profile-stat {
+    padding: 8px 6px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* ---------- 7. ADMIN DASHBOARD MOBILE COLLAPSIBLE ROWS (<= 768px) ---------- */
+.adm-mcard-list {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .adm-panel .adm-table-wrap {
+    display: none;
+  }
+
+  .adm-mcard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .adm-mcard {
+    background: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .adm-mcard.is-open {
+    border-color: #1428a0;
+    box-shadow: 0 6px 18px rgba(20, 40, 160, 0.08);
+  }
+
+  .adm-mcard__head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .adm-mcard__lead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .adm-mcard__thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #f5f6f8;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .adm-mcard__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1428a0;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .adm-mcard__titles {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .adm-mcard__titles strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .adm-mcard__titles span {
+    font-size: 11.5px;
+    color: #666666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .adm-mcard__titles em {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .adm-mcard__titles em.is-in {
+    color: #0d7a3f;
+  }
+
+  .adm-mcard__titles em.is-out {
+    color: #c62828;
+  }
+
+  .adm-mcard__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .adm-mcard__price-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .adm-mcard__price-col strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+  }
+
+  .adm-mcard__sale-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    background: #fdecec;
+    color: #c62828;
+    padding: 1px 6px;
+    border-radius: 9999px;
+  }
+
+  .adm-mcard__chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f2f4f8;
+    color: #444444;
+    font-size: 12px;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .adm-mcard.is-open .adm-mcard__chev {
+    transform: rotate(180deg);
+    background: #1428a0;
+    color: #ffffff;
+  }
+
+  .adm-mcard__body {
+    padding: 12px 13px 14px;
+    border-top: 1px solid #eef0f4;
+    background: #fafbfd;
+  }
+
+  .adm-mcard__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .adm-mcard__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .adm-mcard__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .adm-mcard__field label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #777777;
+  }
+
+  .adm-mcard__field span,
+  .adm-mcard__field code {
+    font-size: 12.5px;
+    color: #1a1a1a;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-mcard__field .adm-mini-select {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+
+  .adm-mcard__field .adm-price-link {
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .adm-mcard__field .adm-price-link small {
+    color: #1428a0;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+
+  .adm-mcard__actions {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #e3e6ec;
+    display: flex;
+    gap: 8px;
+  }
+
+  .adm-mcard__actions > * {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Dark Mode support for Admin Mobile Collapsible Rows */
+  .adm-shell.is-dark .adm-mcard {
+    background: #171c26;
+    border-color: #273042;
+  }
+
+  .adm-shell.is-dark .adm-mcard.is-open {
+    border-color: #4f7cff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .adm-shell.is-dark .adm-mcard__titles strong,
+  .adm-shell.is-dark .adm-mcard__price-col strong,
+  .adm-shell.is-dark .adm-mcard__field span,
+  .adm-shell.is-dark .adm-mcard__field code {
+    color: #f3f6fc;
+  }
+
+  .adm-shell.is-dark .adm-mcard__titles span,
+  .adm-shell.is-dark .adm-mcard__field label {
+    color: #9aa6be;
+  }
+
+  .adm-shell.is-dark .adm-mcard__thumb {
+    background: #222938;
+  }
+
+  .adm-shell.is-dark .adm-mcard__chev {
+    background: #222938;
+    color: #cdd6ea;
+  }
+
+  .adm-shell.is-dark .adm-mcard__body {
+    background: #121720;
+    border-top-color: #252e3f;
+  }
+
+  .adm-shell.is-dark .adm-mcard__actions {
+    border-top-color: #273042;
+  }
+}
+
+/* ---------- 8. PRODUCT FINDER FILTER & SORT BAR MOBILE (<= 768px) ---------- */
+@media (max-width: 768px) {
+  .pd21-product-finder {
+    padding: 18px 0 36px !important;
+  }
+
+  .pd21-top__header {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px 10px !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .pd21-top__left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0;
+  }
+
+  .pd21-mobile-filter-btn {
+    padding: 7px 14px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+  }
+
+  .pd21-top__result-count {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #555555;
+    white-space: nowrap !important;
+  }
+
+  .pd21-sort-wrap {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+
+  .pd21-sort-label {
+    font-size: 12px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pd21-sort-select {
+    width: auto !important;
+    max-width: 155px !important;
+    min-width: 0 !important;
+    padding: 7px 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 9999px !important;
+    border-color: #d6d9e0 !important;
+    text-overflow: ellipsis;
+  }
+
+  .pd21-sidebar.is-open {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .pd21-filter-group {
+    padding: 10px 0 !important;
+  }
+
+  .nv19-eco-item {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .nv19-eco-item img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .pd21-sort-label {
+    display: none !important;
+  }
+
+  .pd21-sort-select {
+    max-width: 140px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
   }
 }
