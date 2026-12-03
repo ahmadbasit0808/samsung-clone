@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import SmartLink from '../components/SmartLink';
 import {
@@ -8,6 +9,7 @@ import {
 } from '../data/tier1Data';
 import { useCart } from '../context/CartContext';
 import { useAdmin } from '../context/AdminContext';
+import { useAuth } from '../context/AuthContext';
 import { CloseIcon } from '../components/Icons';
 
 const TRADE_IN_MODELS = [
@@ -50,6 +52,7 @@ export default function CartPage() {
     resetSampleCart,
   } = useCart();
   const { vouchers, settings, recordOrder } = useAdmin();
+  const { user, defaultAddress, addAddress, updateProfile } = useAuth();
 
   const [showNotif, setShowNotif] = useState(true);
   const [voucherInput, setVoucherInput] = useState(voucher?.code || '');
@@ -59,11 +62,68 @@ export default function CartPage() {
   const [selectedTradeId, setSelectedTradeId] = useState(TRADE_IN_MODELS[0].id);
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedAddrId, setSelectedAddrId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerCity, setCustomerCity] = useState('Lahore');
+  const [customerAddress, setCustomerAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Credit / Debit Card');
+  const [saveAddressToProfile, setSaveAddressToProfile] = useState(true);
   const [orderPlacedRef, setOrderPlacedRef] = useState('');
+  const [lastOrderCity, setLastOrderCity] = useState('Lahore');
+
+  // Auto-fill checkout fields from saved Samsung Profile & default address when modal opens
+  useEffect(() => {
+    if (!checkoutOpen) return;
+    if (defaultAddress) {
+      setSelectedAddrId(defaultAddress.id);
+      setCustomerName(defaultAddress.fullName || user?.name || '');
+      setCustomerPhone(defaultAddress.phone || user?.phone || '');
+      setCustomerCity(defaultAddress.city || 'Lahore');
+      setCustomerAddress(defaultAddress.street || '');
+      setSaveAddressToProfile(false);
+    } else if (user) {
+      setSelectedAddrId('new');
+      setCustomerName(user.name || '');
+      setCustomerPhone(user.phone || '');
+      setCustomerCity('Lahore');
+      setCustomerAddress('');
+      setSaveAddressToProfile(true);
+    }
+    if (user?.defaultPayment) {
+      setPaymentMethod(user.defaultPayment);
+    }
+  }, [checkoutOpen, user, defaultAddress]);
+
+  const handleSelectSavedAddress = (addrId) => {
+    setSelectedAddrId(addrId);
+    if (addrId === 'new') {
+      setCustomerName(user?.name || '');
+      setCustomerPhone(user?.phone || '');
+      setCustomerCity('Lahore');
+      setCustomerAddress('');
+      setSaveAddressToProfile(true);
+      return;
+    }
+    const found = (user?.addresses || []).find((a) => a.id === addrId);
+    if (found) {
+      setCustomerName(found.fullName || user?.name || '');
+      setCustomerPhone(found.phone || user?.phone || '');
+      setCustomerCity(found.city || 'Lahore');
+      setCustomerAddress(found.street || '');
+      setSaveAddressToProfile(false);
+    }
+  };
+
+  // Freeze background page scroll while any basket modal is open
+  useEffect(() => {
+    if (!checkoutOpen && !tradeInModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [checkoutOpen, tradeInModalOpen]);
 
   const handleApplyVoucher = (e) => {
     e.preventDefault();
@@ -90,19 +150,47 @@ export default function CartPage() {
   const handleSubmitOrder = (e) => {
     e.preventDefault();
     const refId = `PK-SAM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const cleanName = customerName.trim() || user?.name || 'Online Guest';
+    const cleanPhone = customerPhone.trim() || user?.phone || '+92 300 0000000';
+    const cleanAddress = customerAddress.trim();
+
     recordOrder({
       id: refId,
-      customerName: customerName.trim() || 'Online Guest',
-      phone: customerPhone.trim() || '+92 300 0000000',
+      userId: user?.id || null,
+      customerName: cleanName,
+      customerEmail: user?.email || '',
+      phone: cleanPhone,
       city: customerCity,
+      address: cleanAddress,
       paymentMethod,
+      items,
       itemsSummary: items.map((i) => `${i.name} (x${i.qty})`).join(', ') || 'Galaxy Device',
       itemCount: totalCount || 1,
       total: grandTotal,
       tradeIn: tradeIn ? `${tradeIn.device} (-Rs. ${tradeInDiscount.toLocaleString()})` : null,
       status: 'Processing',
     });
+
+    // Save address & phone to profile if user opted in so they don't re-enter next time
+    if (user && saveAddressToProfile && cleanAddress) {
+      addAddress({
+        label: user.addresses.length === 0 ? 'Home' : 'Delivery',
+        fullName: cleanName,
+        phone: cleanPhone,
+        city: customerCity,
+        street: cleanAddress,
+        isDefault: user.addresses.length === 0,
+      });
+    } else if (user && cleanPhone && !user.phone) {
+      updateProfile({ phone: cleanPhone });
+    }
+
+    setLastOrderCity(customerCity);
     setOrderPlacedRef(refId);
+    setCheckoutOpen(false);
+    setCustomerName('');
+    setCustomerPhone('');
+    setCustomerAddress('');
     clearCart();
   };
 
@@ -146,10 +234,22 @@ export default function CartPage() {
               <h1>Thank you for shopping with Samsung Pakistan</h1>
               <p>
                 Your order reference is <strong>{orderPlacedRef}</strong>. Delivery to{' '}
-                <strong>{customerCity}</strong> will be dispatched with free official courier
+                <strong>{lastOrderCity}</strong> will be dispatched with free official courier
                 tracking.
               </p>
               <div className="cart-order-success__actions">
+                {user && (
+                  <button
+                    type="button"
+                    className="cta cta--contained cta--blue"
+                    onClick={() => {
+                      setOrderPlacedRef('');
+                      navigate('/pk/orders');
+                    }}
+                  >
+                    View My Orders
+                  </button>
+                )}
                 <button
                   type="button"
                   className="cta cta--contained"
@@ -189,13 +289,6 @@ export default function CartPage() {
                 <SmartLink href="/pk/offer/" className="cta cta--outlined cta--black">
                   View Current Offers
                 </SmartLink>
-                <button
-                  type="button"
-                  className="cta cta--underline"
-                  onClick={resetSampleCart}
-                >
-                  Restore Sample Item (Galaxy S26 FE)
-                </button>
               </div>
             </div>
           ) : (
@@ -433,116 +526,176 @@ export default function CartPage() {
         </div>
       </section>
 
-      {/* Trade-In Selection Modal */}
-      {tradeInModalOpen && (
-        <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Samsung Trade-In">
-          <div className="cart-modal__backdrop" onClick={() => setTradeInModalOpen(false)} />
-          <div className="cart-modal__dialog">
-            <div className="cart-modal__header">
-              <h2>Select Trade-In Device</h2>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => setTradeInModalOpen(false)}
-              >
-                <CloseIcon className="icon" />
-              </button>
-            </div>
-            <div className="cart-modal__body">
-              <p>Choose your current device for an instant Trade-In valuation:</p>
-              <div className="cart-tradein-options">
-                {TRADE_IN_MODELS.map((m) => (
-                  <label
-                    key={m.id}
-                    className={`cart-tradein-option ${selectedTradeId === m.id ? 'is-selected' : ''}`}
-                  >
-                    <input
-                      type="radio"
-                      name="tradein-model"
-                      checked={selectedTradeId === m.id}
-                      onChange={() => setSelectedTradeId(m.id)}
-                    />
-                    <span>{m.label}</span>
-                    <strong>&minus; {formatBasketCurrency(m.discount)}</strong>
-                  </label>
-                ))}
-              </div>
-              <div className="cart-modal__footer">
+      {/* Trade-In Selection Modal (portaled to body for true viewport centering) */}
+      {tradeInModalOpen &&
+        createPortal(
+          <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Samsung Trade-In">
+            <div className="cart-modal__backdrop" />
+            <div className="cart-modal__dialog">
+              <div className="cart-modal__header">
+                <h2>Select Trade-In Device</h2>
                 <button
                   type="button"
-                  className="cta cta--contained cta--blue"
-                  onClick={handleConfirmTradeIn}
+                  aria-label="Close"
+                  onClick={() => setTradeInModalOpen(false)}
                 >
-                  Apply Trade-In Valuation
+                  <CloseIcon className="icon" />
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Express Checkout Modal */}
-      {checkoutOpen && (
-        <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Checkout">
-          <div className="cart-modal__backdrop" onClick={() => setCheckoutOpen(false)} />
-          <div className="cart-modal__dialog">
-            <div className="cart-modal__header">
-              <h2>Samsung Express Checkout</h2>
-              <button type="button" aria-label="Close" onClick={() => setCheckoutOpen(false)}>
-                <CloseIcon className="icon" />
-              </button>
-            </div>
-            <form className="cart-modal__body cart-checkout-form" onSubmit={handleSubmitOrder}>
-              <label>
-                Full Name
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter full name"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                />
-              </label>
-              <label>
-                Mobile Number
-                <input
-                  type="tel"
-                  required
-                  placeholder="03XX-XXXXXXX"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                />
-              </label>
-              <label>
-                City
-                <select value={customerCity} onChange={(e) => setCustomerCity(e.target.value)}>
-                  <option value="Lahore">Lahore</option>
-                  <option value="Karachi">Karachi</option>
-                  <option value="Islamabad">Islamabad</option>
-                  <option value="Rawalpindi">Rawalpindi</option>
-                  <option value="Faisalabad">Faisalabad</option>
-                </select>
-              </label>
-              <label>
-                Payment Method
-                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                  <option value="Credit / Debit Card">Credit / Debit Card (Visa / Mastercard)</option>
-                  <option value="Cash on Delivery">Cash on Delivery</option>
-                  <option value="Easypaisa / JazzCash">Easypaisa / JazzCash</option>
-                  <option value="0% Markup Bank Installment">0% Markup Bank Installment</option>
-                </select>
-              </label>
-              <div className="cart-checkout-summary-line">
-                <span>Payable Total:</span>
-                <strong>{formatBasketCurrency(grandTotal)}</strong>
+              <div className="cart-modal__body">
+                <p>Choose your current device for an instant Trade-In valuation:</p>
+                <div className="cart-tradein-options">
+                  {TRADE_IN_MODELS.map((m) => (
+                    <label
+                      key={m.id}
+                      className={`cart-tradein-option ${selectedTradeId === m.id ? 'is-selected' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="tradein-model"
+                        checked={selectedTradeId === m.id}
+                        onChange={() => setSelectedTradeId(m.id)}
+                      />
+                      <span>{m.label}</span>
+                      <strong>&minus; {formatBasketCurrency(m.discount)}</strong>
+                    </label>
+                  ))}
+                </div>
+                <div className="cart-modal__footer">
+                  <button
+                    type="button"
+                    className="cta cta--outlined cta--black"
+                    onClick={() => setTradeInModalOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="cta cta--contained cta--blue"
+                    onClick={handleConfirmTradeIn}
+                  >
+                    Apply Trade-In Valuation
+                  </button>
+                </div>
               </div>
-              <button type="submit" className="cta cta--contained cta--blue">
-                Place Order
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Express Checkout Modal (portaled to body, locked until Place Order or Cancel) */}
+      {checkoutOpen &&
+        createPortal(
+          <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+            <div className="cart-modal__backdrop" />
+            <div className="cart-modal__dialog">
+              <div className="cart-modal__header">
+                <h2>Samsung Express Checkout</h2>
+                <button type="button" aria-label="Close" onClick={() => setCheckoutOpen(false)}>
+                  <CloseIcon className="icon" />
+                </button>
+              </div>
+              <form className="cart-modal__body cart-checkout-form" onSubmit={handleSubmitOrder}>
+                {user && user.addresses.length > 0 && (
+                  <label>
+                    Saved Delivery Address
+                    <select
+                      value={selectedAddrId}
+                      onChange={(e) => handleSelectSavedAddress(e.target.value)}
+                    >
+                      {user.addresses.map((addr) => (
+                        <option key={addr.id} value={addr.id}>
+                          {addr.label} — {addr.street}, {addr.city}
+                          {addr.isDefault ? ' (Default)' : ''}
+                        </option>
+                      ))}
+                      <option value="new">+ Enter a different address</option>
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Full Name
+                  <input
+                    type="text"
+                    required
+                    placeholder="Enter full name"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Mobile Number
+                  <input
+                    type="tel"
+                    required
+                    placeholder="03XX-XXXXXXX"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                  />
+                </label>
+                <label>
+                  City
+                  <select value={customerCity} onChange={(e) => setCustomerCity(e.target.value)}>
+                    <option value="Lahore">Lahore</option>
+                    <option value="Karachi">Karachi</option>
+                    <option value="Islamabad">Islamabad</option>
+                    <option value="Rawalpindi">Rawalpindi</option>
+                    <option value="Faisalabad">Faisalabad</option>
+                    <option value="Multan">Multan</option>
+                    <option value="Peshawar">Peshawar</option>
+                    <option value="Quetta">Quetta</option>
+                  </select>
+                </label>
+                <label>
+                  Street Address
+                  <input
+                    type="text"
+                    required
+                    placeholder="House / Street / Sector / Area"
+                    value={customerAddress}
+                    onChange={(e) => setCustomerAddress(e.target.value)}
+                  />
+                </label>
+                {user && selectedAddrId === 'new' && (
+                  <label className="cart-checkout-save-addr">
+                    <input
+                      type="checkbox"
+                      checked={saveAddressToProfile}
+                      onChange={(e) => setSaveAddressToProfile(e.target.checked)}
+                    />
+                    <span>Save this address to my profile for faster checkout</span>
+                  </label>
+                )}
+                <label>
+                  Payment Method
+                  <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+                    <option value="Credit / Debit Card">Credit / Debit Card (Visa / Mastercard)</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="Easypaisa / JazzCash">Easypaisa / JazzCash</option>
+                    <option value="0% Markup Bank Installment">0% Markup Bank Installment</option>
+                  </select>
+                </label>
+                <div className="cart-checkout-summary-line">
+                  <span>Payable Total:</span>
+                  <strong>{formatBasketCurrency(grandTotal)}</strong>
+                </div>
+                <div className="cart-checkout-actions">
+                  <button
+                    type="button"
+                    className="cta cta--outlined cta--black"
+                    onClick={() => setCheckoutOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="cta cta--contained cta--blue">
+                    Place Order
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </main>
   );
 }

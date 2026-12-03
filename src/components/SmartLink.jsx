@@ -1,9 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { OFFER_PRODUCTS } from '../data/tier1Data.js';
-import { ALL_PRIORITY1_PRODUCTS } from '../data/priority1Data.js';
-
-const ALL_CATALOG_WITH_LINKS = [...ALL_PRIORITY1_PRODUCTS, ...OFFER_PRODUCTS];
 
 export function resolveInternalRoute(href) {
   if (!href) return null;
@@ -28,6 +24,11 @@ export function resolveInternalRoute(href) {
     }
     if (p === '/pk/signin/' || p === '/pk/account/signin/') return '/pk/signin';
     if (p === '/pk/signup/' || p === '/pk/account/signup/') return '/pk/signup';
+    if (p === '/pk/profile/' || p === '/pk/mypage/' || p === '/pk/account/profile/') {
+      return `/pk/profile${search}`;
+    }
+    if (p === '/pk/orders/') return `/pk/orders${search}`;
+    if (p === '/pk/addresses/') return `/pk/addresses${search}`;
     if (p === '/pk/admin/' || p.startsWith('/pk/admin/')) return '/pk/admin';
     if (p === '/pk/support/' || p.startsWith('/pk/support/')) return '/pk/support/';
     if (p === '/pk/info/privacy/' || p === '/pk/privacy/') return '/pk/info/privacy/';
@@ -138,20 +139,6 @@ export function resolveInternalRoute(href) {
         return u.pathname + u.search;
       }
 
-      // Match individual TV/Monitor/Watch/Buds/Tablet/Offer product URLs
-      const matched = ALL_CATALOG_WITH_LINKS.find((item) => {
-        const ref = item.officialUrl || item.href;
-        if (!ref) return false;
-        const op = new URL(ref, 'https://www.samsung.com').pathname;
-        const opNorm = op.endsWith('/') ? op : `${op}/`;
-        return opNorm === p;
-      });
-      if (matched) {
-        return p.endsWith('/buy/')
-          ? `/pk/buy/${matched.slug}?modelCode=${matched.sku}`
-          : `/pk/product/${matched.slug}?modelCode=${matched.sku}`;
-      }
-
       // Catch-all product routes within cloned categories (Watches, Buds, Tablets, TVs, Monitors)
       if (
         (p.startsWith('/pk/watches/') && !p.endsWith('/all-watches/') && !p.endsWith('/compare/')) ||
@@ -164,7 +151,8 @@ export function resolveInternalRoute(href) {
           !p.endsWith('/compare/') &&
           !p.endsWith('/galaxy-tab-s/') &&
           !p.endsWith('/galaxy-tab-a/')) ||
-        ((p.startsWith('/pk/monitors/') || p.startsWith('/pk/tvs/')) && p.endsWith('/buy/'))
+        (p.startsWith('/pk/monitors/') && !p.endsWith('/all-monitors/')) ||
+        (p.startsWith('/pk/tvs/') && !p.endsWith('/all-tvs/'))
       ) {
         const parts = p.split('/').filter(Boolean);
         const isBuy = p.endsWith('/buy/');
@@ -174,25 +162,45 @@ export function resolveInternalRoute(href) {
           modelParam ? `?modelCode=${modelParam}` : ''
         }`;
       }
+
+      // Final safety fallback: NEVER redirect any samsung.com URL off-site
+      if (p.includes('/tvs/') || p.includes('/lifestyle-tvs/')) return '/pk/tvs/all-tvs/';
+      if (p.includes('/monitors/')) return '/pk/monitors/all-monitors/';
+      if (p.includes('/watches/')) return '/pk/watches/all-watches/';
+      if (p.includes('/audio-sound/')) return '/pk/audio-sound/all-audio-sound/';
+      if (p.includes('/tablets/')) return '/pk/tablets/all-tablets/';
+      if (p.includes('/smartphones/')) return '/pk/smartphones/all-smartphones/';
+      if (p.includes('/offer/')) return '/pk/offer/';
+      if (p.includes('/support/')) return '/pk/support/';
+      return '/';
+    }
+
+    // Any other *.samsung.com host stays inside our app
+    if (u.hostname.endsWith('samsung.com')) {
+      return '/pk/offer/';
     }
   } catch {
-    return null;
+    return href.startsWith('/') ? href : null;
+  }
+
+  // Relative paths starting with '/' always stay inside our React Router app
+  if (href.startsWith('/')) {
+    return href;
   }
   return null;
 }
 
 export default function SmartLink({ href, children, className, target, rel, onClick, ...rest }) {
   const internal = resolveInternalRoute(href);
-  if (internal && target !== '_blank') {
+  if (internal) {
     return (
       <Link to={internal} className={className} onClick={onClick} {...rest}>
         {children}
       </Link>
     );
   }
-  const externalHref = href && href.startsWith('/') ? `https://www.samsung.com${href}` : href;
   return (
-    <a href={externalHref} className={className} target={target} rel={rel} onClick={onClick} {...rest}>
+    <a href={href} className={className} target={target} rel={rel} onClick={onClick} {...rest}>
       {children}
     </a>
   );

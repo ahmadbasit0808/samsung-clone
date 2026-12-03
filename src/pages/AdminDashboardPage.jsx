@@ -4,6 +4,7 @@ import { useAdmin } from '../context/AdminContext';
 import { useAuth } from '../context/AuthContext';
 import { formatPKR } from '../context/CartContext';
 import { SamsungLogo, CloseIcon } from '../components/Icons';
+import '../styles/adminAuth.css';
 
 const SIDEBAR_GROUPS = [
   {
@@ -47,6 +48,9 @@ const SITE_ROUTE_INVENTORY = [
   { section: 'Commerce & Auth', name: 'Shopping Basket & Checkout', route: '/pk/cart', status: 'Live' },
   { section: 'Commerce & Auth', name: 'Samsung Account Sign In', route: '/pk/signin', status: 'Live' },
   { section: 'Commerce & Auth', name: 'Create Samsung Account', route: '/pk/signup', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'My Profile, Payments & Privacy', route: '/pk/profile', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'My Orders, Tracking & Returns', route: '/pk/orders', status: 'Live' },
+  { section: 'Commerce & Auth', name: 'Saved Delivery Addresses', route: '/pk/addresses', status: 'Live' },
   { section: 'Support & Programs', name: 'Samsung Support Hub', route: '/pk/support/', status: 'Live' },
   { section: 'Support & Programs', name: 'Mobile Trade-In Estimator', route: '/pk/trade-in/', status: 'Live' },
   { section: 'Support & Programs', name: '0% Credit Card Installments', route: '/pk/installment-program/', status: 'Live' },
@@ -132,7 +136,7 @@ function StatusBadge({ status }) {
   let cls = 'is-neutral';
   if (/delivered|resolved|live|active|in stock|verified|vip|gold/.test(s)) cls = 'is-success';
   else if (/dispatched|diagnostics|signed/.test(s)) cls = 'is-info';
-  else if (/processing|open|pending/.test(s)) cls = 'is-warn';
+  else if (/processing|open|pending|return/.test(s)) cls = 'is-warn';
   else if (/cancel|out|paused/.test(s)) cls = 'is-danger';
   return <span className={`adm-badge ${cls}`}>{status}</span>;
 }
@@ -146,6 +150,8 @@ export default function AdminDashboardPage() {
     catalog,
     stores,
     customers,
+    dbProfiles,
+    dbSyncStatus,
     updateOrderStatus,
     updateTicket,
     updateProductOverride,
@@ -157,7 +163,32 @@ export default function AdminDashboardPage() {
     toggleStoreActive,
     resetAdminStore,
   } = useAdmin();
-  const { user } = useAuth();
+  const { user, isAdmin, authLoading, signIn, signOut } = useAuth();
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminAuthErr, setAdminAuthErr] = useState('');
+  const [adminSigningIn, setAdminSigningIn] = useState(false);
+
+  const handleAdminSignIn = async (e) => {
+    e.preventDefault();
+    setAdminAuthErr('');
+    setAdminSigningIn(true);
+    const res = await signIn({
+      email: adminEmail.trim(),
+      password: adminPassword,
+      rememberId: true,
+      provider: 'Samsung Account',
+    });
+    setAdminSigningIn(false);
+    if (res?.error) {
+      setAdminAuthErr(res.error);
+      return;
+    }
+    const signedEmail = String(res?.user?.email || adminEmail).toLowerCase();
+    if (res?.user?.role !== 'admin' && signedEmail !== 'ahmadbasit.dev@gmail.com') {
+      setAdminAuthErr('This account does not have Administrator privileges.');
+    }
+  };
 
   const [activeTab, setActiveTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -237,22 +268,76 @@ export default function AdminDashboardPage() {
   }, [orders, tickets, catalog]);
 
   const allCustomers = useMemo(() => {
-    if (!user) return customers;
-    const exists = customers.some((c) => c.email.toLowerCase() === user.email.toLowerCase());
-    if (exists) return customers;
-    return [
-      {
-        id: 'auth-live',
-        name: user.name,
-        email: user.email,
-        city: 'Active Web Session',
-        tier: `Signed in (${user.provider})`,
-        orders: orders.filter((o) => o.customerName === user.name).length,
-        spent: 0,
-      },
-      ...customers,
-    ];
-  }, [customers, user, orders]);
+    const mappedDbProfiles = (dbProfiles || []).map((p) => ({
+      email: p.email,
+      name: p.full_name,
+      provider: p.provider || 'Supabase Auth',
+      emailPreferences: p.email_preferences,
+      addresses: [],
+      paymentMethods: [],
+    }));
+    const accountList = [...(user ? [user] : []), ...mappedDbProfiles];
+    const seenEmails = new Set();
+    const mergedAccounts = [];
+
+    accountList.forEach((acc) => {
+      if (!acc?.email) return;
+      const key = acc.email.toLowerCase();
+      if (seenEmails.has(key)) return;
+      seenEmails.add(key);
+
+      const userOrders = orders.filter(
+        (o) =>
+          (o.customerEmail && o.customerEmail.toLowerCase() === key) ||
+          (o.customerName && acc.name && o.customerName.toLowerCase() === acc.name.toLowerCase())
+      );
+      const totalSpent = userOrders
+        .filter((o) => o.status !== 'Cancelled')
+        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      const defAddr =
+        acc.addresses?.find((a) => a.isDefault) || acc.addresses?.[0] || null;
+
+      mergedAccounts.push({
+        id: `acc-${key}`,
+        name: acc.name || 'Samsung Member',
+        email: acc.email,
+        city: defAddr?.city || userOrders[0]?.city || 'Pakistan',
+        tier: user && user.email.toLowerCase() === key ? `Signed in (${acc.provider || 'Samsung'})` : 'Registered Account',
+        orders: userOrders.length,
+        spent: totalSpent,
+        addressCount: acc.addresses?.length || 0,
+        paymentCount: acc.paymentMethods?.length || 0,
+        promosOn: acc.emailPreferences?.promotions !== false,
+      });
+    });
+
+    // Also include distinct buyers from DB orders who checked out as guests
+    orders.forEach((ord) => {
+      const emailKey = (ord.customerEmail || ord.customerName || '').toLowerCase();
+      if (!emailKey || seenEmails.has(emailKey)) return;
+      seenEmails.add(emailKey);
+      const buyerOrders = orders.filter(
+        (o) => (o.customerEmail || o.customerName || '').toLowerCase() === emailKey
+      );
+      const totalSpent = buyerOrders
+        .filter((o) => o.status !== 'Cancelled')
+        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      mergedAccounts.push({
+        id: `ord-buyer-${emailKey}`,
+        name: ord.customerName,
+        email: ord.customerEmail || 'Guest Checkout',
+        city: ord.city || 'Pakistan',
+        tier: 'Order Customer',
+        orders: buyerOrders.length,
+        spent: totalSpent,
+        addressCount: ord.address ? 1 : 0,
+        paymentCount: 1,
+        promosOn: false,
+      });
+    });
+
+    return mergedAccounts;
+  }, [user, orders, dbProfiles]);
 
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -365,6 +450,98 @@ export default function AdminDashboardPage() {
     .slice(0, 2)
     .toUpperCase();
 
+  // Strict Supabase Admin Authentication Gate
+  if (authLoading) {
+    return (
+      <div className="adm-auth-gate">
+        <div className="adm-auth-card">
+          <SamsungLogo className="adm-brand-logo" />
+          <p className="adm-auth-sub">Verifying Supabase administrator session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="adm-auth-gate">
+        <div className="adm-auth-card">
+          <div className="adm-auth-brand">
+            <SamsungLogo className="adm-brand-logo" />
+            <span>STORE ADMIN</span>
+          </div>
+          <h1>Admin Sign In</h1>
+          <p className="adm-auth-sub">Sign in with your administrator credentials.</p>
+          <form className="adm-auth-form" onSubmit={handleAdminSignIn}>
+            <label>
+              Email
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                placeholder="Enter admin email"
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete="current-password"
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="Enter password"
+              />
+            </label>
+            {adminAuthErr && <p className="adm-auth-err">{adminAuthErr}</p>}
+            <button
+              type="submit"
+              className="adm-btn-primary adm-auth-submit"
+              disabled={adminSigningIn}
+            >
+              {adminSigningIn ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+          <div className="adm-auth-links">
+            <SmartLink href="/">&larr; Back to Storefront</SmartLink>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="adm-auth-gate">
+        <div className="adm-auth-card">
+          <div className="adm-auth-brand">
+            <SamsungLogo className="adm-brand-logo" />
+            <span>ACCESS RESTRICTED</span>
+          </div>
+          <h1>Administrator Access Required</h1>
+          <p className="adm-auth-sub">
+            Your account (<strong>{user.email}</strong>) does not have administrator permissions.
+          </p>
+          <div className="adm-auth-actions">
+            <button
+              type="button"
+              className="adm-btn-primary"
+              onClick={() => signOut()}
+            >
+              Sign Out &amp; Switch Account
+            </button>
+            <SmartLink href="/" className="adm-btn-outline">
+              Return to Storefront
+            </SmartLink>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`adm-shell ${darkMode ? 'adm-dark' : ''}`}>
       {sidebarOpen && (
@@ -452,7 +629,18 @@ export default function AdminDashboardPage() {
             </button>
             <div>
               <h1>{activeNavLabel}</h1>
-              <p>Samsung Pakistan commerce dashboard</p>
+              <p>
+                Samsung Pakistan commerce dashboard &middot;{' '}
+                <strong>
+                  {dbSyncStatus === 'connected'
+                    ? 'Supabase Live DB'
+                    : dbSyncStatus === 'connecting'
+                    ? 'Connecting to Supabase...'
+                    : dbSyncStatus === 'error'
+                    ? 'Supabase Sync Error (Local Fallback)'
+                    : 'Local Mode (Configure .env for Supabase)'}
+                </strong>
+              </p>
             </div>
           </div>
 
@@ -802,7 +990,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="adm-pills-row">
-                {['All', 'Processing', 'Dispatched', 'Delivered', 'Cancelled'].map((st) => (
+                {['All', 'Processing', 'Dispatched', 'Delivered', 'Return Requested', 'Returned', 'Cancelled'].map((st) => (
                   <button
                     key={st}
                     type="button"
@@ -821,7 +1009,7 @@ export default function AdminDashboardPage() {
                       <th>Order Ref</th>
                       <th>Date</th>
                       <th>Customer</th>
-                      <th>Items</th>
+                      <th>Items &amp; Feedback</th>
                       <th>Total</th>
                       <th>Status</th>
                     </tr>
@@ -842,11 +1030,23 @@ export default function AdminDashboardPage() {
                         <td>
                           <strong>{o.customerName}</strong>
                           <br />
-                          <span className="adm-muted">{o.city}</span>
+                          <span className="adm-muted">
+                            {o.address ? `${o.address}, ${o.city}` : o.city}
+                          </span>
                         </td>
                         <td>
                           <span>{o.itemsSummary}</span>
                           {o.tradeIn && <div className="adm-mini-tag">{o.tradeIn}</div>}
+                          {o.review && (
+                            <div className="adm-mini-tag">
+                              ★ {o.review.rating}/5 Review: {o.review.comment || 'Verified rating'}
+                            </div>
+                          )}
+                          {o.returnRequest && (
+                            <div className="adm-mini-tag">
+                              Return {o.returnRequest.id}: {o.returnRequest.reason}
+                            </div>
+                          )}
                         </td>
                         <td><strong>{formatPKR(o.total)}</strong></td>
                         <td>
@@ -859,6 +1059,8 @@ export default function AdminDashboardPage() {
                             <option value="Processing">Processing</option>
                             <option value="Dispatched">Dispatched</option>
                             <option value="Delivered">Delivered</option>
+                            <option value="Return Requested">Return Requested</option>
+                            <option value="Returned">Returned</option>
                             <option value="Cancelled">Cancelled</option>
                           </select>
                         </td>
@@ -878,8 +1080,8 @@ export default function AdminDashboardPage() {
                   <h3>Customers &amp; Samsung Accounts</h3>
                   <p>Active authenticated accounts &amp; loyalty tiers</p>
                 </div>
-                <SmartLink href="/pk/signin" className="adm-btn-outline">
-                  Account Portal
+                <SmartLink href="/pk/profile" className="adm-btn-outline">
+                  Customer Profile
                 </SmartLink>
               </div>
 
@@ -889,7 +1091,8 @@ export default function AdminDashboardPage() {
                     <tr>
                       <th>Name</th>
                       <th>Email</th>
-                      <th>City / Session</th>
+                      <th>City</th>
+                      <th>Saved Profile</th>
                       <th>Tier</th>
                       <th>Orders</th>
                       <th>Spent</th>
@@ -901,6 +1104,12 @@ export default function AdminDashboardPage() {
                         <td><strong>{c.name}</strong></td>
                         <td>{c.email}</td>
                         <td>{c.city}</td>
+                        <td>
+                          <span className="adm-muted">
+                            {c.addressCount} addr &middot; {c.paymentCount} pay &middot;{' '}
+                            {c.promosOn ? 'Promos On' : 'Promos Off'}
+                          </span>
+                        </td>
                         <td><StatusBadge status={c.tier} /></td>
                         <td>{c.orders}</td>
                         <td><strong>{formatPKR(c.spent)}</strong></td>
@@ -1084,7 +1293,7 @@ export default function AdminDashboardPage() {
                     className="adm-btn-outline"
                     onClick={resetAdminStore}
                   >
-                    Reset Demo
+                    Sync DB
                   </button>
                 </div>
 
@@ -1273,8 +1482,27 @@ export default function AdminDashboardPage() {
             </p>
             <div className="adm-order-summary">
               <p><strong>Items:</strong> {selectedOrder.itemsSummary}</p>
+              {selectedOrder.customerEmail && (
+                <p><strong>Email:</strong> {selectedOrder.customerEmail}</p>
+              )}
+              {selectedOrder.address && (
+                <p><strong>Delivery Address:</strong> {selectedOrder.address}, {selectedOrder.city}</p>
+              )}
               <p><strong>Payment:</strong> {selectedOrder.paymentMethod}</p>
               {selectedOrder.tradeIn && <p><strong>Trade-In:</strong> {selectedOrder.tradeIn}</p>}
+              {selectedOrder.review && (
+                <p>
+                  <strong>Customer Review:</strong> ★ {selectedOrder.review.rating}/5 —{' '}
+                  {selectedOrder.review.comment || 'Verified rating'} ({selectedOrder.review.submittedAt})
+                </p>
+              )}
+              {selectedOrder.returnRequest && (
+                <p>
+                  <strong>Return Request ({selectedOrder.returnRequest.id}):</strong>{' '}
+                  {selectedOrder.returnRequest.reason}
+                  {selectedOrder.returnRequest.notes ? ` — ${selectedOrder.returnRequest.notes}` : ''}
+                </p>
+              )}
               <p><strong>Total:</strong> {formatPKR(selectedOrder.total)}</p>
             </div>
             <div className="layer-popup__cta-wrap">

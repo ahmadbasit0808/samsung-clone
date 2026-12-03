@@ -2,18 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 
 const CartContext = createContext(null);
 
-const DEFAULT_CART = [
-  {
-    sku: 'SM-S741BLGGPKD',
-    name: 'Galaxy S26 FE',
-    variant: 'Pistachio, 256 GB',
-    price: 249999,
-    qty: 1,
-    inStock: true,
-    img: '/assets/cart/pk-galaxy-s26-fe-sm-s741-605636-sm-s741blggpkd-5544889_b_nb.avif',
-    href: 'https://www.samsung.com/pk/smartphones/galaxy-s/galaxy-s26-fe-pistachio-256gb-sm-s741blggpkd/',
-  },
-];
+const DEFAULT_CART = [];
 
 export function formatPKR(amount, symbol = 'Rs.') {
   const num = Number(amount) || 0;

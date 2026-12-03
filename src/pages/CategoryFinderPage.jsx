@@ -6,11 +6,22 @@ import { PRIORITY1_CATEGORIES } from '../data/priority1Data';
 import { SMARTPHONES_NOTIFICATION } from '../data/tier1Data';
 import { CloseIcon, StarIcon } from '../components/Icons';
 import { useCart, formatPKR } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 
 export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   const config = PRIORITY1_CATEGORIES[categoryId] || PRIORITY1_CATEGORIES.tvs;
   const [searchParams, setSearchParams] = useSearchParams();
   const { addItem } = useCart();
+  const { catalog } = useAdmin();
+
+  const dbCategoryItems = useMemo(() => {
+    const dbItems = (catalog || []).filter((p) => p.category === categoryId);
+    const metaBySku = new Map((config.items || []).map((it) => [it.sku, it]));
+    return dbItems.map((item) => {
+      const meta = metaBySku.get(item.sku);
+      return meta ? { ...meta, ...item } : item;
+    });
+  }, [catalog, categoryId, config]);
 
   const [showNotif, setShowNotif] = useState(true);
   const [selectedSeries, setSelectedSeries] = useState('All');
@@ -80,7 +91,7 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   };
 
   const filteredItems = useMemo(() => {
-    let list = [...config.items];
+    let list = [...dbCategoryItems];
 
     if (selectedSeries && selectedSeries !== 'All') {
       list = list.filter((item) => item.series === selectedSeries);
@@ -132,7 +143,7 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
 
     return list;
   }, [
-    config.items,
+    dbCategoryItems,
     config.secondaryField,
     config.priceRanges,
     selectedSeries,
@@ -142,7 +153,7 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
     sortBy,
   ]);
 
-  const comparedItems = config.items.filter((item) => compareSkus.includes(item.sku));
+  const comparedItems = dbCategoryItems.filter((item) => compareSkus.includes(item.sku));
 
   return (
     <main id="content" className="inner-page" role="main">

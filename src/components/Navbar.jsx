@@ -26,9 +26,10 @@ export default function Navbar({
   const location = useLocation();
   const navigate = useNavigate();
   const { totalCount } = useCart();
-  const { user, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
 
   const [activeDesktopMenu, setActiveDesktopMenu] = useState(null);
+  const [renderedMenuId, setRenderedMenuId] = useState(null);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileActiveCategory, setMobileActiveCategory] = useState(null);
@@ -53,7 +54,15 @@ export default function Navbar({
     ...NAV_LEFT_ITEMS,
     ...NAV_RIGHT_ITEMS.filter((item) => item.groups.length > 0),
   ];
-  const currentMenu = allMegamenus.find((m) => m.id === activeDesktopMenu) || null;
+  const isDesktopMenuOpen = Boolean(activeDesktopMenu);
+  const displayMenu =
+    allMegamenus.find((m) => m.id === (activeDesktopMenu || renderedMenuId)) || null;
+
+  useEffect(() => {
+    if (activeDesktopMenu) {
+      setRenderedMenuId(activeDesktopMenu);
+    }
+  }, [activeDesktopMenu]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -307,38 +316,59 @@ export default function Navbar({
                     <UserIcon className="nv00-gnb-v5__utility-icon" />
                   </button>
 
-                  {accountDropdownOpen && (
-                    <div
-                      className="nv00-gnb-v5__utility-menu-list"
-                      role="menu"
-                      aria-label="account"
-                    >
-                      <ul className="nv00-gnb-v5__utility-menu-wrap">
-                        {user ? (
-                          <>
-                            <li>
-                              <SmartLink
-                                className="nv00-gnb-v5__utility-menu nv00-gnb-v5__utility-menu--sign-in"
-                                href="/pk/signin"
-                                onClick={() => setAccountDropdownOpen(false)}
-                              >
-                                {user.name}
-                              </SmartLink>
-                            </li>
-                            <li>
-                              <button
-                                type="button"
-                                className="nv00-gnb-v5__utility-menu"
-                                onClick={() => {
-                                  signOut();
-                                  setAccountDropdownOpen(false);
-                                }}
-                              >
-                                Sign out
-                              </button>
-                            </li>
-                          </>
-                        ) : (
+                  <div
+                    className={`nv00-gnb-v5__utility-menu-list ${
+                      accountDropdownOpen ? 'is-open' : ''
+                    }`}
+                    role="menu"
+                    aria-label="account"
+                    aria-hidden={!accountDropdownOpen}
+                  >
+                    <ul className="nv00-gnb-v5__utility-menu-wrap">
+                      {user ? (
+                        <>
+                          <li>
+                            <SmartLink
+                              className="nv00-gnb-v5__utility-menu nv00-gnb-v5__utility-menu--sign-in"
+                              href="/pk/profile"
+                              onClick={() => setAccountDropdownOpen(false)}
+                            >
+                              {user.name}
+                            </SmartLink>
+                          </li>
+                          <li>
+                            <SmartLink
+                              className="nv00-gnb-v5__utility-menu"
+                              href="/pk/orders"
+                              onClick={() => setAccountDropdownOpen(false)}
+                            >
+                              My Orders
+                            </SmartLink>
+                          </li>
+                          <li>
+                            <SmartLink
+                              className="nv00-gnb-v5__utility-menu"
+                              href="/pk/addresses"
+                              onClick={() => setAccountDropdownOpen(false)}
+                            >
+                              Saved Addresses
+                            </SmartLink>
+                          </li>
+                          <li>
+                            <button
+                              type="button"
+                              className="nv00-gnb-v5__utility-menu"
+                              onClick={() => {
+                                signOut();
+                                setAccountDropdownOpen(false);
+                              }}
+                            >
+                              Sign out
+                            </button>
+                          </li>
+                        </>
+                      ) : (
+                        <>
                           <li>
                             <button
                               type="button"
@@ -351,16 +381,27 @@ export default function Navbar({
                               Log-In/Sign-Up
                             </button>
                           </li>
-                        )}
-                        <li>
-                          <SmartLink
-                            className="nv00-gnb-v5__utility-menu"
-                            href="/pk/cart"
-                            onClick={() => setAccountDropdownOpen(false)}
-                          >
-                            Shopping Basket
-                          </SmartLink>
-                        </li>
+                          <li>
+                            <SmartLink
+                              className="nv00-gnb-v5__utility-menu"
+                              href="/pk/orders"
+                              onClick={() => setAccountDropdownOpen(false)}
+                            >
+                              My Orders &amp; Profile
+                            </SmartLink>
+                          </li>
+                        </>
+                      )}
+                      <li>
+                        <SmartLink
+                          className="nv00-gnb-v5__utility-menu"
+                          href="/pk/cart"
+                          onClick={() => setAccountDropdownOpen(false)}
+                        >
+                          Shopping Basket
+                        </SmartLink>
+                      </li>
+                      {isAdmin && (
                         <li>
                           <SmartLink
                             className="nv00-gnb-v5__utility-menu"
@@ -370,9 +411,9 @@ export default function Navbar({
                             Admin Console
                           </SmartLink>
                         </li>
-                      </ul>
-                    </div>
-                  )}
+                      )}
+                    </ul>
+                  </div>
                 </li>
 
                 <li className="nv00-gnb-v5__utility-list-item nv00-gnb-v5--mobile-only">
@@ -394,27 +435,28 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Desktop Megamenu Container */}
-          {currentMenu && (
-            <div
-              className="nv00-gnb-v5__l1-menu-container"
-              onMouseEnter={cancelMenuClose}
-            >
+          {/* Desktop Megamenu Container (always mounted for silky open & close transitions) */}
+          <div
+            className={`nv00-gnb-v5__l1-menu-container ${isDesktopMenuOpen ? 'is-open' : ''}`}
+            aria-hidden={!isDesktopMenuOpen}
+            onMouseEnter={cancelMenuClose}
+          >
+            {displayMenu && (
               <div
-                key={activeDesktopMenu}
+                key={displayMenu.id}
                 className="nv00-gnb-v5__inner-max nv00-gnb-v5__l1-menu-inner"
               >
-                {currentMenu.highlights.length > 0 && (
+                {displayMenu.highlights.length > 0 && (
                   <div className="nv00-gnb-v5__l1-highlights">
                     <p className="nv00-gnb-v5__l1-highlights-title">
-                      {currentMenu.highlightsTitle}
+                      {displayMenu.highlightsTitle}
                     </p>
                     <ul
                       className={`nv00-gnb-v5__l2-highlights-grid ${
-                        currentMenu.highlights.length <= 4 ? 'is-compact' : ''
+                        displayMenu.highlights.length <= 4 ? 'is-compact' : ''
                       }`}
                     >
-                      {currentMenu.highlights.map((hl) => (
+                      {displayMenu.highlights.map((hl) => (
                         <li key={hl.text} className="nv00-gnb-v5__l2-highlights-item">
                           <SmartLink className="nv00-gnb-v5__l2-highlights-link" href={hl.href}>
                             <div
@@ -438,12 +480,12 @@ export default function Navbar({
 
                 <div
                   className={`nv00-gnb-v5__l1-groups ${
-                    currentMenu.highlights.length === 0
+                    displayMenu.highlights.length === 0
                       ? 'nv00-gnb-v5__l1-groups--wide'
                       : ''
                   }`}
                 >
-                  {currentMenu.groups.map((group, idx) => (
+                  {displayMenu.groups.map((group, idx) => (
                     <div key={`${group.title}-${idx}`} className="nv00-gnb-v5__l1-menu">
                       {group.title && (
                         <p className="nv00-gnb-v5__l1-menu-title">
@@ -471,19 +513,17 @@ export default function Navbar({
                   ))}
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </nav>
       </header>
 
       {/* Backdrop dim rendered outside <header> so it NEVER covers <nav> */}
-      {activeDesktopMenu && (
-        <div
-          className="nv00-gnb-v5__dim"
-          onClick={() => setActiveDesktopMenu(null)}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        className={`nv00-gnb-v5__dim ${isDesktopMenuOpen ? 'is-open' : ''}`}
+        onClick={() => setActiveDesktopMenu(null)}
+        aria-hidden="true"
+      />
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (

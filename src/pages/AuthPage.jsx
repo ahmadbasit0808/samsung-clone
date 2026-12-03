@@ -8,7 +8,7 @@ import { CloseIcon } from '../components/Icons';
 export default function AuthPage({ initialMode = 'signin' }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, rememberedId, signIn, signOut } = useAuth();
+  const { user, rememberedId, signIn, signUp, signOut } = useAuth();
 
   const [mode, setMode] = useState(initialMode);
   const [step, setStep] = useState(1);
@@ -67,36 +67,52 @@ export default function AuthPage({ initialMode = 'signin' }) {
     setStep(2);
   };
 
-  const handleSignInSubmit = (e) => {
+  const handleSignInSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
-    if (password.trim().length < 4) {
-      setAuthError('Please enter your password (minimum 4 characters).');
+    if (password.trim().length < 6) {
+      setAuthError('Please enter your password (minimum 6 characters).');
       return;
     }
-    signIn({ email, rememberId: rememberMe, provider: 'Samsung Account' });
-    navigate('/');
+    const res = await signIn({
+      email,
+      password,
+      rememberId: rememberMe,
+      provider: 'Samsung Account',
+    });
+    if (res?.error) {
+      setAuthError(res.error);
+      return;
+    }
+    const isAdminLogin =
+      res?.user?.role === 'admin' ||
+      String(res?.user?.email || email || '').trim().toLowerCase() === 'ahmadbasit.dev@gmail.com';
+    navigate(isAdminLogin ? '/pk/admin' : '/pk/profile');
   };
 
-  const handleGoogleSignIn = () => {
-    signIn({
+  const handleGoogleSignIn = async () => {
+    const res = await signIn({
       email: 'ahmad.galaxy@gmail.com',
       name: 'Ahmad (Google)',
       rememberId: true,
       provider: 'Google',
     });
-    navigate('/');
+    if (res?.error) {
+      setAuthError(res.error);
+      return;
+    }
+    if (res?.user) navigate('/pk/profile');
   };
 
-  const handleQrComplete = () => {
+  const handleQrComplete = async () => {
     setShowQrModal(false);
-    signIn({
+    await signIn({
       email: 'galaxy.s26.owner@samsung-pk.demo',
       name: 'Galaxy Mobile Session',
       rememberId: true,
       provider: 'QR Code',
     });
-    navigate('/');
+    navigate('/pk/profile');
   };
 
   const handleCreateAccountConsent = (e) => {
@@ -109,7 +125,7 @@ export default function AuthPage({ initialMode = 'signin' }) {
     setStep(2);
   };
 
-  const handleCreateAccountSubmit = (e) => {
+  const handleCreateAccountSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
     if (!email.trim() || !email.includes('@')) {
@@ -124,13 +140,22 @@ export default function AuthPage({ initialMode = 'signin' }) {
       setAuthError('Passwords do not match.');
       return;
     }
-    signIn({
+    const res = await signUp({
       email,
+      password: signupPassword,
       name: fullName || undefined,
       rememberId: true,
-      provider: 'Samsung Account',
+      marketingOffers: consents.marketingOffers,
     });
-    navigate('/');
+    if (res?.error) {
+      setAuthError(res.error);
+      return;
+    }
+    if (res?.needsEmailConfirmation) {
+      setAuthError('Account created! Please check your email to confirm your Samsung Account, then sign in.');
+      return;
+    }
+    navigate('/pk/profile');
   };
 
   if (user) {

@@ -5,10 +5,10 @@ import {
   SMARTPHONES_NOTIFICATION,
   SMARTPHONES_QUICK_FILTERS,
   SMARTPHONES_ECOSYSTEM_BAR,
-  SMARTPHONES_CATALOG,
 } from '../data/tier1Data';
 import { CloseIcon, StarIcon } from '../components/Icons';
 import { useCart, formatPKR } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 
 const PRICE_RANGES = [
   { id: 'under-100k', label: 'Under Rs. 100,000', min: 0, max: 99999 },
@@ -30,6 +30,12 @@ export default function SmartphonesPage() {
   const [compareModalOpen, setCompareModalOpen] = useState(false);
 
   const { addItem } = useCart();
+  const { catalog } = useAdmin();
+
+  const dbSmartphones = useMemo(
+    () => (catalog || []).filter((p) => p.category === 'smartphones'),
+    [catalog]
+  );
 
   useEffect(() => {
     const s = searchParams.get('series');
@@ -59,7 +65,7 @@ export default function SmartphonesPage() {
   };
 
   const filteredPhones = useMemo(() => {
-    let list = [...SMARTPHONES_CATALOG];
+    let list = [...dbSmartphones];
 
     if (selectedSeries && selectedSeries !== 'All') {
       list = list.filter((p) => p.series === selectedSeries);
@@ -97,9 +103,9 @@ export default function SmartphonesPage() {
     }
 
     return list;
-  }, [selectedSeries, selectedPriceRange, inStockOnly, sortBy]);
+  }, [dbSmartphones, selectedSeries, selectedPriceRange, inStockOnly, sortBy]);
 
-  const comparedPhones = SMARTPHONES_CATALOG.filter((p) => compareSkus.includes(p.sku));
+  const comparedPhones = dbSmartphones.filter((p) => compareSkus.includes(p.sku));
 
   const clearFilters = () => {
     handleSeriesSelect('All');

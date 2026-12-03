@@ -2,18 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import SmartLink from '../components/SmartLink';
 import StoreLocatorModal from '../components/StoreLocatorModal';
-import {
-  SMARTPHONES_CATALOG,
-  GALAXY_A08_VARIANTS,
-  GALAXY_A08_FEATURES,
-  GALAXY_A08_ECOSYSTEM_BANNERS,
-  GALAXY_A08_FAQS,
-  GALAXY_A08_SPECS,
-} from '../data/tier1Data';
-import { S26_FAQS, S26_ULTRA_FAQS } from '../data/s26AndSupportData';
 import { resolveProduct, getProductConfigOptions, getCategoryMeta } from '../utils/productLookup';
-import { ALL_PRIORITY1_PRODUCTS } from '../data/priority1Data';
 import { useCart, formatPKR } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 import { StarIcon, OpenDownIcon } from '../components/Icons';
 
 const SECTION_TABS = [
@@ -29,9 +20,24 @@ export default function ProductDetailPage() {
   const modelCode = searchParams.get('modelCode') || '';
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const { catalog, productConfigurators, productRichDetails } = useAdmin();
 
-  const product = useMemo(() => resolveProduct(slug, modelCode), [slug, modelCode]);
-  const options = useMemo(() => getProductConfigOptions(product), [product]);
+  const product = useMemo(
+    () => resolveProduct(slug, modelCode, catalog, productConfigurators, productRichDetails),
+    [slug, modelCode, catalog, productConfigurators, productRichDetails]
+  );
+  const options = useMemo(
+    () => getProductConfigOptions(product, productConfigurators),
+    [product, productConfigurators]
+  );
+
+  const a08Rich = productRichDetails?.['galaxy-a08'] || {};
+  const a08Features = a08Rich.features || [];
+  const a08EcosystemBanners = a08Rich.ecosystemBanners || [];
+  const a08Faqs = a08Rich.faqs || [];
+  const a08Specs = a08Rich.specs || [];
+  const s26Faqs = productRichDetails?.['s26-faqs']?.items || [];
+  const s26UltraFaqs = productRichDetails?.['s26-ultra-faqs']?.items || [];
 
   const [activeAnchor, setActiveAnchor] = useState('features');
   const [selectedColor, setSelectedColor] = useState(0);
@@ -57,13 +63,13 @@ export default function ProductDetailPage() {
     : `/pk/buy/${product.slug}?modelCode=${product.sku}`;
 
   const compareModels = useMemo(() => {
-    const pool = [...SMARTPHONES_CATALOG, ...ALL_PRIORITY1_PRODUCTS];
+    const pool = catalog || [];
     const sameCategory = pool.filter(
       (p) => p.sku !== product.sku && p.category === product.category
     );
-    const others = (sameCategory.length > 0 ? sameCategory : SMARTPHONES_CATALOG.filter((p) => p.sku !== product.sku)).slice(0, 2);
+    const others = (sameCategory.length > 0 ? sameCategory : pool.filter((p) => p.sku !== product.sku)).slice(0, 2);
     return [product, ...others];
-  }, [product]);
+  }, [product, catalog]);
 
   const categoryMeta = getCategoryMeta(product.category);
 
@@ -88,7 +94,7 @@ export default function ProductDetailPage() {
   };
 
   const specsList = useMemo(() => {
-    if (isA08) return GALAXY_A08_SPECS;
+    if (isA08 && a08Specs.length > 0) return a08Specs;
     if (product.richSpecs && product.richSpecs.length > 0) return product.richSpecs;
     return [
       {
@@ -309,7 +315,7 @@ export default function ProductDetailPage() {
 
           {isA08 ? (
             <div className="pdp-feature-stack">
-              {GALAXY_A08_FEATURES.map((feat, idx) => (
+              {a08Features.map((feat, idx) => (
                 <article
                   key={feat.title}
                   className={`pdp-feature-block ${idx % 2 === 1 ? 'is-reversed' : ''}`}
@@ -426,7 +432,7 @@ export default function ProductDetailPage() {
 
           {/* Ecosystem Pairings (Galaxy Fit3, Galaxy Buds Core) */}
           <div className="pdp-ecosystem-grid">
-            {GALAXY_A08_ECOSYSTEM_BANNERS.map((banner) => (
+            {a08EcosystemBanners.map((banner) => (
               <div key={banner.title} className="pdp-ecosystem-card">
                 <img src={banner.img} alt={banner.title} loading="lazy" />
                 <div className="pdp-ecosystem-card__overlay">
@@ -449,10 +455,10 @@ export default function ProductDetailPage() {
             {(product.richFaqs && product.richFaqs.length > 0
               ? product.richFaqs
               : product.s26ConfigGroup === 'ultra'
-              ? S26_ULTRA_FAQS
+              ? s26UltraFaqs
               : product.s26ConfigGroup === 'series'
-              ? S26_FAQS
-              : GALAXY_A08_FAQS
+              ? s26Faqs
+              : a08Faqs
             ).map((faq, idx) => {
               const isOpen = openFaqIndices.includes(idx);
               return (

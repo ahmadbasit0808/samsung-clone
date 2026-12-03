@@ -4,7 +4,6 @@ import SmartLink from '../components/SmartLink';
 import ProductCarousel from '../components/ProductCarousel';
 import {
   OFFER_PRIMARY_TABS,
-  OFFER_PRODUCTS,
   REASONS_TO_BUY,
   LIMITED_BENEFITS_TABS,
 } from '../data/tier1Data';
@@ -16,6 +15,7 @@ import {
   TradeInIcon,
 } from '../components/Icons';
 import { useCart, formatPKR } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 
 const REASON_ICON_MAP = {
   shipping: ShippingIcon,
@@ -25,13 +25,71 @@ const REASON_ICON_MAP = {
   tradein: TradeInIcon,
 };
 
+function mapCatalogItemToOffer(item) {
+  let offerCategory = 'mobile';
+  let subCategory = item.series || 'Galaxy S';
+
+  if (item.category === 'tablets') {
+    offerCategory = 'mobile';
+    subCategory = 'Tablets';
+  } else if (item.category === 'tvs') {
+    offerCategory = 'tv-av';
+    const s = item.series || '';
+    if (s.startsWith('Neo QLED')) subCategory = 'Neo QLED';
+    else if (s === 'OLED') subCategory = 'OLED';
+    else if (s === 'QLED') subCategory = 'QLED';
+    else if (s === 'The Frame') subCategory = 'The Frame';
+    else subCategory = 'Crystal UHD';
+  } else if (item.category === 'monitors') {
+    offerCategory = 'computing';
+    subCategory = item.series || 'Odyssey Gaming';
+  } else if (item.category === 'watches') {
+    offerCategory = 'wearables';
+    subCategory = 'Watches';
+  } else if (item.category === 'buds') {
+    offerCategory = 'wearables';
+    subCategory = 'Galaxy Buds';
+  }
+
+  const colorName = item.colorName || item.colors?.[0]?.name || 'Standard';
+  const storage = item.storage || item.storageOptions?.[0] || item.sizeLabel || '';
+
+  return {
+    sku: item.sku,
+    name: item.name,
+    slug: item.slug,
+    category: offerCategory,
+    subCategory,
+    featured: Boolean(item.isNew || (item.popularScore && item.popularScore >= 94)),
+    badge: item.badge || (item.isNew ? 'New' : item.popularScore >= 96 ? 'Best Seller' : ''),
+    price: item.price ?? null,
+    inStock: item.inStock !== false,
+    retailOnly: Boolean(item.retailOnly),
+    description:
+      item.description ||
+      (Array.isArray(item.highlights) ? item.highlights.join(' · ') : ''),
+    colorName,
+    storage,
+    img: item.img,
+    href: item.learnMoreHref || `/pk/product/${item.slug}?modelCode=${item.sku}`,
+    buyHref: item.buyHref || `/pk/buy/${item.slug}?modelCode=${item.sku}`,
+  };
+}
+
 export default function OfferPage() {
   const [activePrimaryTab, setActivePrimaryTab] = useState('new-featured');
-  const [activeSubTab, setActiveSubTab] = useState('');
+  const [activeSubTab, setActiveSubTab] = useState(
+    OFFER_PRIMARY_TABS[0].subTabs[0] || ''
+  );
   const [activeBenefitTab, setActiveBenefitTab] = useState('mobile');
 
   const { addItem } = useCart();
+  const { catalog } = useAdmin();
   const navigate = useNavigate();
+
+  const allOfferProducts = useMemo(() => {
+    return (catalog || []).map((item) => mapCatalogItemToOffer(item));
+  }, [catalog]);
 
   const currentTabObj =
     OFFER_PRIMARY_TABS.find((t) => t.id === activePrimaryTab) || OFFER_PRIMARY_TABS[0];
@@ -43,14 +101,17 @@ export default function OfferPage() {
 
   const filteredProducts = useMemo(() => {
     if (activePrimaryTab === 'new-featured') {
-      return OFFER_PRODUCTS.filter((p) => p.featured);
+      if (activeSubTab === 'All Products') {
+        return allOfferProducts;
+      }
+      return allOfferProducts.filter((p) => p.featured);
     }
-    let list = OFFER_PRODUCTS.filter((p) => p.category === activePrimaryTab);
+    let list = allOfferProducts.filter((p) => p.category === activePrimaryTab);
     if (activeSubTab && !activeSubTab.startsWith('All ')) {
       list = list.filter((p) => p.subCategory === activeSubTab);
     }
     return list;
-  }, [activePrimaryTab, activeSubTab]);
+  }, [activePrimaryTab, activeSubTab, allOfferProducts]);
 
   const activeBenefitGroup =
     LIMITED_BENEFITS_TABS.find((b) => b.id === activeBenefitTab) ||
@@ -124,53 +185,77 @@ export default function OfferPage() {
             </div>
           ) : (
             <div className="pd22-grid">
-              {filteredProducts.map((product) => (
-                <article key={product.sku} className="pd22-card">
-                  {product.badge && <span className="pd22-card__badge">{product.badge}</span>}
-                  <SmartLink href={product.href} className="pd22-card__img-wrap">
-                    <img src={product.img} alt={product.name} loading="lazy" />
-                  </SmartLink>
+              {filteredProducts.map((product) => {
+                const canBuyOnline = product.price != null && !product.retailOnly && product.inStock;
+                return (
+                  <article key={product.sku} className="pd22-card">
+                    {product.badge && <span className="pd22-card__badge">{product.badge}</span>}
+                    <SmartLink href={product.href} className="pd22-card__img-wrap">
+                      <img src={product.img} alt={product.name} loading="lazy" />
+                    </SmartLink>
 
-                  <div className="pd22-card__body">
-                    <p className="pd22-card__meta">
-                      {product.colorName} &middot; {product.storage}
-                    </p>
-                    <h2 className="pd22-card__title">
-                      <SmartLink href={product.href}>{product.name}</SmartLink>
-                    </h2>
-                    <p className="pd22-card__desc">{product.description}</p>
-                    <p className="pd22-card__price">{formatPKR(product.price)}</p>
+                    <div className="pd22-card__body">
+                      <p className="pd22-card__meta">
+                        {product.colorName}
+                        {product.storage ? <> &middot; {product.storage}</> : null}
+                      </p>
+                      <h2 className="pd22-card__title">
+                        <SmartLink href={product.href}>{product.name}</SmartLink>
+                      </h2>
+                      <p className="pd22-card__desc">{product.description}</p>
+                      <p className="pd22-card__price">
+                        {product.price != null
+                          ? formatPKR(product.price)
+                          : 'Available at Samsung Stores'}
+                      </p>
 
-                    <div className="pd22-card__actions">
-                      <button
-                        type="button"
-                        className="cta cta--contained"
-                        onClick={() => {
-                          addItem({
-                            sku: product.sku,
-                            name: product.name,
-                            variant: `${product.colorName}, ${product.storage}`,
-                            price: product.price,
-                            img: product.img,
-                            href: product.href,
-                          });
-                        }}
-                      >
-                        Add to cart
-                      </button>
-                      <button
-                        type="button"
-                        className="cta cta--outlined cta--black"
-                        onClick={() => {
-                          navigate(`/pk/buy/${product.slug}?modelCode=${product.sku}`);
-                        }}
-                      >
-                        Buy now
-                      </button>
+                      <div className="pd22-card__actions">
+                        {canBuyOnline ? (
+                          <>
+                            <button
+                              type="button"
+                              className="cta cta--contained"
+                              onClick={() => {
+                                addItem({
+                                  sku: product.sku,
+                                  name: product.name,
+                                  variant: product.storage
+                                    ? `${product.colorName}, ${product.storage}`
+                                    : product.colorName,
+                                  price: product.price,
+                                  img: product.img,
+                                  href: product.href,
+                                });
+                              }}
+                            >
+                              Add to cart
+                            </button>
+                            <button
+                              type="button"
+                              className="cta cta--outlined cta--black"
+                              onClick={() => {
+                                navigate(product.buyHref);
+                              }}
+                            >
+                              Buy now
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="cta cta--outlined cta--black"
+                            onClick={() => {
+                              navigate(product.href);
+                            }}
+                          >
+                            {product.retailOnly ? 'Learn more' : 'View details'}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>

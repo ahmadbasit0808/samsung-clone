@@ -1,10 +1,31 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import SmartLink from './SmartLink';
-import { RECOMMENDED_PRODUCTS } from '../data/samsungData';
+import { useAdmin } from '../context/AdminContext';
+import { formatPKR } from '../context/CartContext';
 import { useHorizontalCarousel } from '../hooks/useHorizontalCarousel';
 import { CarouselArrowIcon, PrevChevronIcon, NextChevronIcon } from './Icons';
 
 export default function ProductCarousel() {
+  const { catalog } = useAdmin();
+
+  const recommended = useMemo(() => {
+    return (catalog || [])
+      .filter((p) => p.price != null && p.inStock !== false)
+      .slice()
+      .sort((a, b) => (b.popularScore || 0) - (a.popularScore || 0))
+      .slice(0, 10)
+      .map((p) => ({
+        modelCode: p.sku,
+        fullName: p.name,
+        displayName: p.name,
+        img: p.img,
+        mobileImg: p.img,
+        alt: p.name,
+        href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
+        price: formatPKR(p.price),
+      }));
+  }, [catalog]);
+
   const {
     trackRef,
     progress,
@@ -12,7 +33,9 @@ export default function ProductCarousel() {
     canNext,
     syncScrollState,
     scrollByStep,
-  } = useHorizontalCarousel(RECOMMENDED_PRODUCTS.length);
+  } = useHorizontalCarousel(recommended.length);
+
+  if (recommended.length === 0) return null;
 
   return (
     <section className="co78-recommended-product-carousel bg-white">
@@ -29,7 +52,7 @@ export default function ProductCarousel() {
               role="list"
               onScroll={syncScrollState}
             >
-              {RECOMMENDED_PRODUCTS.map((product) => (
+              {recommended.map((product) => (
                 <article
                   key={product.modelCode}
                   className="co78-recommended-product-carousel__item"

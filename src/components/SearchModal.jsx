@@ -3,17 +3,16 @@ import SmartLink from './SmartLink';
 import { SearchIcon, CloseIcon } from './Icons';
 import {
   POPULAR_SEARCHES,
-  RECOMMENDED_PRODUCTS,
   FEATURE_GROUPS,
 } from '../data/samsungData';
-import { SMARTPHONES_CATALOG, OFFER_PRODUCTS } from '../data/tier1Data';
-import { ALL_PRIORITY1_PRODUCTS } from '../data/priority1Data';
 import { formatPKR } from '../context/CartContext';
+import { useAdmin } from '../context/AdminContext';
 
 export default function SearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState([]);
   const inputRef = useRef(null);
+  const { catalog } = useAdmin();
 
   useEffect(() => {
     if (isOpen) {
@@ -43,45 +42,40 @@ export default function SearchModal({ isOpen, onClose }) {
         price: null,
       }))
     );
-    const recMapped = RECOMMENDED_PRODUCTS.map((p) => ({
-      title: p.fullName,
-      img: p.img,
-      href: p.href,
-      price: p.price,
-    }));
-    const phoneMapped = SMARTPHONES_CATALOG.map((p) => ({
+    const dbMapped = (catalog || []).map((p) => ({
       title: p.name,
       img: p.img,
-      href: p.learnMoreHref,
-      price: formatPKR(p.price),
-    }));
-    const priority1Mapped = ALL_PRIORITY1_PRODUCTS.map((p) => ({
-      title: p.name,
-      img: p.img,
-      href: p.learnMoreHref,
-      price: p.price != null ? formatPKR(p.price) : 'Where to buy',
-    }));
-    const offerMapped = OFFER_PRODUCTS.map((o) => ({
-      title: o.name,
-      img: o.img,
-      href: `/pk/product/${o.slug}?modelCode=${o.sku}`,
-      price: formatPKR(o.price),
+      href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
+      price: p.price != null ? formatPKR(p.price) : 'Available at Samsung Stores',
     }));
     const seen = new Set();
-    return [...phoneMapped, ...priority1Mapped, ...offerMapped, ...recMapped, ...featureCards].filter((item) => {
+    return [...dbMapped, ...featureCards].filter((item) => {
       if (seen.has(item.title)) return false;
       seen.add(item.title);
       return true;
     });
-  }, []);
+  }, [catalog]);
 
   const trimmed = query.trim().toLowerCase();
   const matchingProducts = useMemo(() => {
-    if (!trimmed) return RECOMMENDED_PRODUCTS.slice(0, 4);
+    if (!trimmed) {
+      return (catalog || [])
+        .slice()
+        .sort((a, b) => (b.popularScore || 0) - (a.popularScore || 0))
+        .slice(0, 4)
+        .map((p) => ({
+          modelCode: p.sku,
+          fullName: p.name,
+          displayName: p.name,
+          img: p.img,
+          href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
+          price: p.price != null ? formatPKR(p.price) : 'Available at Samsung Stores',
+        }));
+    }
     return searchableItems.filter((item) =>
       item.title.toLowerCase().includes(trimmed)
     );
-  }, [trimmed, searchableItems]);
+  }, [trimmed, searchableItems, catalog]);
 
   const matchingTerms = useMemo(() => {
     if (!trimmed) return [];

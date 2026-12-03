@@ -14,6 +14,7 @@ import ProductBuyPage from './pages/ProductBuyPage';
 import CartPage from './pages/CartPage';
 import SupportPage from './pages/SupportPage';
 import AuthPage from './pages/AuthPage';
+import ProfilePage from './pages/ProfilePage';
 import InfoProgramPage from './pages/InfoProgramPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import { useCart } from './context/CartContext';
@@ -128,6 +129,15 @@ export default function App() {
         <Route path="/pk/account/signin" element={<AuthPage initialMode="signin" />} />
         <Route path="/pk/signup" element={<AuthPage initialMode="signup" />} />
         <Route path="/pk/account/signup" element={<AuthPage initialMode="signup" />} />
+
+        {/* User Profile, My Orders & Saved Addresses */}
+        <Route path="/pk/profile" element={<ProfilePage initialTab="profile" />} />
+        <Route path="/pk/profile/" element={<ProfilePage initialTab="profile" />} />
+        <Route path="/pk/mypage" element={<ProfilePage initialTab="profile" />} />
+        <Route path="/pk/orders" element={<ProfilePage initialTab="orders" />} />
+        <Route path="/pk/orders/" element={<ProfilePage initialTab="orders" />} />
+        <Route path="/pk/addresses" element={<ProfilePage initialTab="addresses" />} />
+        <Route path="/pk/addresses/" element={<ProfilePage initialTab="addresses" />} />
 
         {/* Legal & Privacy (Footer + Auth links) */}
         <Route path="/pk/info/privacy" element={<InfoProgramPage pageKey="privacy" />} />

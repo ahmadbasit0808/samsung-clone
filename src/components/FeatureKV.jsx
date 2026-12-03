@@ -3,8 +3,11 @@ import SmartLink from './SmartLink';
 import { PlayIcon, PauseIcon } from './Icons';
 
 export default function FeatureKV({ data }) {
+  const sectionRef = useRef(null);
   const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const wasInViewRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMobile, setIsMobile] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 767 : false
@@ -20,15 +23,60 @@ export default function FeatureKV({ data }) {
 
   const videoSrc = isMobile ? data.mobileVideo : data.desktopVideo;
 
+  // Play once completely each time the user scrolls into view (no continuous loop).
+  useEffect(() => {
+    if (!videoSrc || videoFailed) return;
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const inView = Boolean(entry?.isIntersecting);
+        const justEntered = inView && !wasInViewRef.current;
+        wasInViewRef.current = inView;
+
+        const vid = videoRef.current;
+        if (!vid) return;
+
+        if (justEntered && !userPausedRef.current && (vid.paused || vid.ended)) {
+          if (vid.ended) {
+            vid.currentTime = 0;
+          }
+          vid
+            .play()
+            .then(() => setIsPlaying(true))
+            .catch(() => {});
+        }
+        // When scrolling out of view, do NOT pause: let the current play finish completely.
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [videoSrc, videoFailed]);
+
+  const handleVideoEnded = () => {
+    setIsPlaying(false);
+  };
+
   const togglePlay = (e) => {
     e.preventDefault();
     e.stopPropagation();
     const vid = videoRef.current;
     if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setIsPlaying(true);
+    if (vid.paused || vid.ended) {
+      userPausedRef.current = false;
+      if (vid.ended) {
+        vid.currentTime = 0;
+      }
+      vid
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     } else {
+      userPausedRef.current = true;
       vid.pause();
       setIsPlaying(false);
     }
@@ -40,6 +88,7 @@ export default function FeatureKV({ data }) {
 
   return (
     <section
+      ref={sectionRef}
       className={`co76-feature-kv bg-white co76-feature-kv--text-${data.theme} co76-feature-kv--text-align-desktop-${data.desktopAlign}`}
       data-pnz-value={data.category}
     >
@@ -58,11 +107,13 @@ export default function FeatureKV({ data }) {
                 ref={videoRef}
                 className="co76-feature-kv__video"
                 src={videoSrc}
-                autoPlay
                 muted
                 playsInline
+                preload="metadata"
                 poster={isMobile ? data.mobileImg : data.desktopImg}
-                onEnded={() => setIsPlaying(false)}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={handleVideoEnded}
                 onError={() => setVideoFailed(true)}
               />
             ) : (

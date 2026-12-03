@@ -3,18 +3,6 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import SmartLink from '../components/SmartLink';
 import StoreLocatorModal from '../components/StoreLocatorModal';
 import { REASONS_TO_BUY, SMARTPHONES_NOTIFICATION } from '../data/tier1Data';
-import {
-  S26_SERIES_BUY_DATA,
-  S26_ULTRA_BUY_DATA,
-  S26_COMPARE_GUIDE,
-  S26_FAQS,
-  S26_ULTRA_FAQS,
-} from '../data/s26AndSupportData';
-import {
-  BUDS4_BUY_DATA,
-  TAB_S12_BUY_DATA,
-  WATCH9_BUY_DATA,
-} from '../data/newPagesData';
 import { resolveProduct, getProductConfigOptions, getCategoryMeta } from '../utils/productLookup';
 import { useCart, formatPKR } from '../context/CartContext';
 import { useAdmin } from '../context/AdminContext';
@@ -85,31 +73,33 @@ export default function ProductBuyPage() {
   const navigate = useNavigate();
 
   const { addItem, setTradeIn } = useCart();
-  const { settings } = useAdmin();
+  const { settings, catalog, productConfigurators, productRichDetails } = useAdmin();
 
-  const product = useMemo(() => resolveProduct(slug, modelCode), [slug, modelCode]);
-  const isS26 = Boolean(product.s26ConfigGroup);
+  const product = useMemo(
+    () => resolveProduct(slug, modelCode, catalog, productConfigurators, productRichDetails),
+    [slug, modelCode, catalog, productConfigurators, productRichDetails]
+  );
+  const isS26 = Boolean(product.s26ConfigGroup && productConfigurators?.[product.s26ConfigGroup]);
   const isPhoneHybris =
     product.s26ConfigGroup === 'ultra' || product.s26ConfigGroup === 'series';
 
   const s26Dataset = useMemo(() => {
-    switch (product.s26ConfigGroup) {
-      case 'ultra':
-        return S26_ULTRA_BUY_DATA;
-      case 'series':
-        return S26_SERIES_BUY_DATA;
-      case 'buds4':
-        return BUDS4_BUY_DATA;
-      case 'tabs12':
-        return TAB_S12_BUY_DATA;
-      case 'watch9':
-        return WATCH9_BUY_DATA;
-      default:
-        return null;
-    }
-  }, [product.s26ConfigGroup]);
+    if (!product.s26ConfigGroup) return null;
+    return productConfigurators?.[product.s26ConfigGroup] || null;
+  }, [product.s26ConfigGroup, productConfigurators]);
 
-  const options = useMemo(() => getProductConfigOptions(product), [product]);
+  const compareGuide = productRichDetails?.['s26-compare-guide'] || {
+    title: 'Compare Galaxy S26 Models',
+    subtitle: '',
+    cards: [],
+  };
+  const s26Faqs = productRichDetails?.['s26-faqs']?.items || [];
+  const s26UltraFaqs = productRichDetails?.['s26-ultra-faqs']?.items || [];
+
+  const options = useMemo(
+    () => getProductConfigOptions(product, productConfigurators),
+    [product, productConfigurators]
+  );
 
   const [showNotif, setShowNotif] = useState(true);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
@@ -253,9 +243,9 @@ export default function ProductBuyPage() {
       product.richFaqs && product.richFaqs.length > 0
         ? product.richFaqs
         : product.s26ConfigGroup === 'ultra'
-        ? S26_ULTRA_FAQS
+        ? s26UltraFaqs
         : product.s26ConfigGroup === 'series'
-        ? S26_FAQS
+        ? s26Faqs
         : [];
 
     return {
@@ -938,7 +928,7 @@ export default function ProductBuyPage() {
           className="samsung-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={S26_COMPARE_GUIDE.title}
+          aria-label={compareGuide.title}
           onClick={() => setCompareOpen(false)}
         >
           <div className="layer-popup buy-compare-modal" onClick={(e) => e.stopPropagation()}>
@@ -950,10 +940,10 @@ export default function ProductBuyPage() {
             >
               <CloseIcon className="icon" />
             </button>
-            <p className="layer-popup__title">{S26_COMPARE_GUIDE.title}</p>
-            <p className="layer-popup__desc">{S26_COMPARE_GUIDE.subtitle}</p>
+            <p className="layer-popup__title">{compareGuide.title}</p>
+            <p className="layer-popup__desc">{compareGuide.subtitle}</p>
             <div className="buy-compare-grid">
-              {S26_COMPARE_GUIDE.cards.map((card) => (
+              {(compareGuide.cards || []).map((card) => (
                 <div key={card.name} className="buy-compare-card">
                   <img src={card.img} alt={card.name} />
                   <strong>{card.name}</strong>

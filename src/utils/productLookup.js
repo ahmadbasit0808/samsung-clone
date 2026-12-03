@@ -1,19 +1,23 @@
-import {
-  SMARTPHONES_CATALOG,
-  OFFER_PRODUCTS,
-  GALAXY_A08_VARIANTS,
-} from '../data/tier1Data.js';
-import { ALL_PRIORITY1_PRODUCTS } from '../data/priority1Data.js';
-import {
-  S26_SERIES_BUY_DATA,
-  S26_ULTRA_BUY_DATA,
-} from '../data/s26AndSupportData.js';
-import {
-  BUDS4_BUY_DATA,
-  TAB_S12_BUY_DATA,
-  WATCH9_BUY_DATA,
-  RICH_PDP_EXTRA,
-} from '../data/newPagesData.js';
+const FALLBACK_PRODUCT = {
+  sku: 'SM-A085FDBDPKD',
+  name: 'Galaxy A08',
+  series: 'Galaxy A',
+  category: 'smartphones',
+  slug: 'galaxy-a08-dark-blue-64gb-sm-a085fdbdpkd',
+  price: null,
+  rating: 4.5,
+  reviewCount: 0,
+  inStock: true,
+  isNew: false,
+  popularScore: 80,
+  description: '',
+  highlights: [],
+  colors: [],
+  storageOptions: [],
+  img: '',
+  learnMoreHref: '/pk/smartphones/galaxy-a/galaxy-a08-dark-blue-64gb-sm-a085fdbdpkd/',
+  buyHref: '/pk/smartphones/galaxy-a/galaxy-a08-dark-blue-64gb-sm-a085fdbdpkd/buy/',
+};
 
 function normalizeSlug(value = '') {
   return decodeURIComponent(String(value))
@@ -35,24 +39,8 @@ export function getCategoryMeta(category = '') {
   return CATEGORY_META_MAP[category] || CATEGORY_META_MAP.smartphones;
 }
 
-function applyAdminOverride(product) {
-  if (!product) return product;
-  try {
-    const raw = localStorage.getItem('samsung_pk_admin_store_v1');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const ov = parsed?.productOverrides?.[product.sku];
-      if (ov) return { ...product, ...ov };
-    }
-  } catch {
-    // ignore storage read error
-  }
-  return product;
-}
-
-function attachProductFlags(item, normSlug = '', normCode = '') {
+function attachProductFlags(item, normSlug = '', normCode = '', productRichDetails = {}) {
   if (!item) return item;
-  item = applyAdminOverride(item);
   const isGalaxyA08 = Boolean(item.sku?.startsWith('SM-A085'));
   const code = String(normCode || item.sku || '').toUpperCase();
   const s = `${normSlug} ${normalizeSlug(item.slug)} ${normalizeSlug(item.name)}`;
@@ -100,13 +88,13 @@ function attachProductFlags(item, normSlug = '', normCode = '') {
     isTabS12 ? 'galaxy-tab-s12' :
     null;
 
-  const rich = richKey ? RICH_PDP_EXTRA[richKey] : null;
+  const rich = richKey ? productRichDetails?.[richKey] : null;
 
   return {
     ...item,
     isGalaxyA08,
     s26ConfigGroup,
-    highlights: rich?.highlights || item.highlights,
+    highlights: rich?.highlights || item.highlights || [],
     richSpecs: rich?.specs || null,
     richFeatures: rich?.features || null,
     richFaqs: rich?.faqs || null,
@@ -114,12 +102,19 @@ function attachProductFlags(item, normSlug = '', normCode = '') {
 }
 
 /**
- * Resolves a product from SMARTPHONES_CATALOG, ALL_PRIORITY1_PRODUCTS, or OFFER_PRODUCTS
- * by route slug and optional ?modelCode query param.
+ * Resolves a product 100% from the live Supabase DB catalog,
+ * configurators, and rich details.
  */
-export function resolveProduct(slug = '', modelCode = '') {
+export function resolveProduct(
+  slug = '',
+  modelCode = '',
+  dbCatalog = [],
+  productConfigurators = {},
+  productRichDetails = {}
+) {
   const normSlug = normalizeSlug(slug);
   const normCode = String(modelCode || '').trim().toUpperCase();
+  const combined = Array.isArray(dbCatalog) ? dbCatalog : [];
 
   const isA08Requested =
     !normSlug ||
@@ -127,105 +122,69 @@ export function resolveProduct(slug = '', modelCode = '') {
     normCode.startsWith('SM-A085');
 
   if (isA08Requested) {
-    const baseA08 = SMARTPHONES_CATALOG[0];
+    const baseA08 =
+      combined.find((p) => p.sku?.startsWith('SM-A085')) || FALLBACK_PRODUCT;
     return {
       ...baseA08,
       category: 'smartphones',
       isGalaxyA08: true,
       s26ConfigGroup: null,
-      variants: GALAXY_A08_VARIANTS,
+      variants: productConfigurators?.['galaxy-a08'] || null,
     };
   }
 
-  const combined = [
-    ...SMARTPHONES_CATALOG.map((p) => ({ ...p, category: 'smartphones' })),
-    ...ALL_PRIORITY1_PRODUCTS,
-    ...OFFER_PRODUCTS.map((item) => ({
-      ...item,
-      series: item.subCategory || item.category || 'Samsung',
-      rating: 4.6,
-      reviewCount: 18,
-      isNew: Boolean(item.badge),
-      highlights: [item.colorName, item.storage, 'Samsung Official Warranty'].filter(Boolean),
-      colors: [{ name: item.colorName || 'Standard', hex: '#222429' }],
-      storageOptions: item.storage ? [item.storage] : ['Standard'],
-      learnMoreHref: `/pk/product/${item.slug}`,
-      buyHref: `/pk/buy/${item.slug}?modelCode=${item.sku}`,
-    })),
-  ];
-
-  // 1. Exact SKU match (including any official S26/Ultra Hybris SKU)
+  // 1. Exact SKU match in DB catalog or DB configurator variants
   if (normCode) {
-    const bySku = combined.find((p) => p.sku.toUpperCase() === normCode);
+    const bySku = combined.find((p) => p.sku?.toUpperCase() === normCode);
     if (bySku) {
-      return attachProductFlags(bySku, normSlug, normCode);
+      return attachProductFlags(bySku, normSlug, normCode, productRichDetails);
     }
 
-    const s26Match =
-      S26_ULTRA_BUY_DATA.products.find((p) => p.modelCode.toUpperCase() === normCode) ||
-      S26_SERIES_BUY_DATA.products.find((p) => p.modelCode.toUpperCase() === normCode) ||
-      BUDS4_BUY_DATA.products.find((p) => p.modelCode.toUpperCase() === normCode) ||
-      TAB_S12_BUY_DATA.products.find((p) => p.modelCode.toUpperCase() === normCode) ||
-      WATCH9_BUY_DATA.products.find((p) => p.modelCode.toUpperCase() === normCode);
-    if (s26Match) {
+    const cfgGroups = ['ultra', 'series', 'buds4', 'tabs12', 'watch9'];
+    let cfgMatch = null;
+    for (const g of cfgGroups) {
+      const list = productConfigurators?.[g]?.products || [];
+      const found = list.find((p) => p.modelCode?.toUpperCase() === normCode);
+      if (found) {
+        cfgMatch = found;
+        break;
+      }
+    }
+
+    if (cfgMatch) {
       const baseCatalog = combined.find((c) =>
-        s26Match.modelCode.startsWith('SM-S948')
+        cfgMatch.modelCode.startsWith('SM-S948')
           ? normalizeSlug(c.slug) === 'galaxy-s26-ultra'
-          : s26Match.modelCode.startsWith('SM-S947')
+          : cfgMatch.modelCode.startsWith('SM-S947')
           ? normalizeSlug(c.slug) === 'galaxy-s26-plus'
-          : s26Match.modelCode.startsWith('SM-S741')
+          : cfgMatch.modelCode.startsWith('SM-S741')
           ? normalizeSlug(c.slug).includes('galaxy-s26-fe')
-          : s26Match.modelCode.startsWith('SM-X940')
+          : cfgMatch.modelCode.startsWith('SM-X940')
           ? normalizeSlug(c.slug).includes('galaxy-tab-s12-ultra')
-          : s26Match.modelCode.startsWith('SM-L340')
+          : cfgMatch.modelCode.startsWith('SM-L340')
           ? normalizeSlug(c.slug).includes('galaxy-watch9')
           : normalizeSlug(c.slug) === 'galaxy-s26'
-      ) || SMARTPHONES_CATALOG[1];
+      ) || FALLBACK_PRODUCT;
       return attachProductFlags(
         {
           ...baseCatalog,
           category:
-            s26Match.modelCode.startsWith('SM-R') ? 'buds' :
-            s26Match.modelCode.startsWith('SM-L') ? 'watches' :
-            s26Match.modelCode.startsWith('SM-X') ? 'tablets' :
+            cfgMatch.modelCode.startsWith('SM-R') ? 'buds' :
+            cfgMatch.modelCode.startsWith('SM-L') ? 'watches' :
+            cfgMatch.modelCode.startsWith('SM-X') ? 'tablets' :
             'smartphones',
-          slug: normSlug || s26Match.modelCode.toLowerCase(),
-          sku: s26Match.modelCode,
-          name: s26Match.deviceName,
-          price: s26Match.price,
-          inStock: s26Match.inStock,
-          img: s26Match.gallery[0] || baseCatalog.img,
+          slug: normSlug || cfgMatch.modelCode.toLowerCase(),
+          sku: cfgMatch.modelCode,
+          name: cfgMatch.deviceName,
+          price: cfgMatch.price,
+          inStock: cfgMatch.inStock,
+          img: cfgMatch.gallery?.[0] || baseCatalog.img,
         },
         normSlug,
-        normCode
+        normCode,
+        productRichDetails
       );
     }
-  }
-
-  // Buds4 Pro direct slug fallback (featured on Homepage card)
-  if (normSlug.includes('buds4')) {
-    const firstBuds = BUDS4_BUY_DATA.products[1] || BUDS4_BUY_DATA.products[0];
-    return attachProductFlags(
-      {
-        category: 'buds',
-        series: 'Galaxy Buds',
-        slug: normSlug,
-        sku: firstBuds.modelCode,
-        name: firstBuds.deviceName,
-        price: firstBuds.price,
-        inStock: true,
-        rating: 4.8,
-        reviewCount: 34,
-        description: 'Hi-Fi 2-way speaker audio with Dual Amplifier and Galaxy AI Interpreter.',
-        img: firstBuds.gallery[0] || firstBuds.fallbackImg,
-        colors: BUDS4_BUY_DATA.colors,
-        storageOptions: ['Bluetooth · Hi-Fi Audio'],
-        learnMoreHref: `/pk/product/${normSlug}`,
-        buyHref: `/pk/buy/${normSlug}`,
-      },
-      normSlug,
-      firstBuds.modelCode
-    );
   }
 
   // 2. Exact slug or learnMoreHref match
@@ -236,7 +195,7 @@ export function resolveProduct(slug = '', modelCode = '') {
       (p.learnMoreHref && normalizeSlug(p.learnMoreHref).endsWith(normSlug))
   );
   if (exactMatch) {
-    return attachProductFlags(exactMatch, normSlug, normCode);
+    return attachProductFlags(exactMatch, normSlug, normCode, productRichDetails);
   }
 
   // 3. Partial token match
@@ -250,24 +209,25 @@ export function resolveProduct(slug = '', modelCode = '') {
     );
   });
   if (partialMatch) {
-    return attachProductFlags(partialMatch, normSlug, normCode);
+    return attachProductFlags(partialMatch, normSlug, normCode, productRichDetails);
   }
 
-  // 4. Fallback to Galaxy A08
+  // 4. Fallback to first DB product
+  const fallback = combined[0] || FALLBACK_PRODUCT;
   return {
-    ...SMARTPHONES_CATALOG[0],
-    category: 'smartphones',
-    isGalaxyA08: true,
-    variants: GALAXY_A08_VARIANTS,
+    ...fallback,
+    category: fallback.category || 'smartphones',
+    isGalaxyA08: Boolean(fallback.sku?.startsWith('SM-A085')),
+    variants: productConfigurators?.['galaxy-a08'] || null,
   };
 }
 
 /**
- * Generates Buy Configurator options for any catalog product.
+ * Generates Buy Configurator options for any DB catalog product.
  */
-export function getProductConfigOptions(product) {
-  if (product.isGalaxyA08) {
-    return GALAXY_A08_VARIANTS;
+export function getProductConfigOptions(product, productConfigurators = {}) {
+  if (product.isGalaxyA08 && productConfigurators?.['galaxy-a08']) {
+    return productConfigurators['galaxy-a08'];
   }
 
   const colors =
