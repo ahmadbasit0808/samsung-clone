@@ -62,7 +62,8 @@ export default function App() {
         onClose={() => setDialogMode(null)}
       />
 
-      <Routes>
+      <div key={location.pathname} className="page-transition-wrap">
+        <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/pk" element={<HomePage />} />
         <Route path="/pk/" element={<HomePage />} />
@@ -157,7 +158,8 @@ export default function App() {
         <Route path="/pk/admin/*" element={<AdminDashboardPage />} />
 
         <Route path="*" element={<HomePage />} />
-      </Routes>
+        </Routes>
+      </div>
 
       {toast && (
         <div className="pk-cart-toast" role="status" aria-live="polite">

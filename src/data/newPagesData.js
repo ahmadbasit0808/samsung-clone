@@ -664,28 +664,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Upscale your viewing experience",
-        "desc": "The display's color depth processing precision makes a leap by 4 times, leveraging our advanced mobile Digital Natural Image engine (mDNIe) to ensure you see color and gradation exactly as the creator intended. From the deepest tones to the most vibrant hues, it enables a substantial boost in graphical performance. ProScaler also enhances details thanks to AI processing improvements, resulting in clearer images. 15"
+        "title": "Hardware Privacy Display",
+        "desc": "Built-in 6.9-inch QHD+ Dynamic AMOLED 2X screen shields sensitive content from side angles while staying bright and vivid head-on."
       },
       {
-        "title": "Play it cool with our largest Vapor Chamber ever 8 Play A new Vapor Chamber is seen horizontally. Galaxy S26 Ultra comes into view underneath and Vapor Chamber is seen dissipating heat more efficiently. It then disappears into the device and a game is seen being played on the main screen. Powered by Snapdragon 8 Elite Gen 5 for Galaxy. Galaxy S26 Ultra is built for demanding sessions, whether you're running heavy-spec games or using Galaxy AI. Powered by Snapdragon® 8 Elite Gen 5 for Galaxy, it delivers amplified gaming performance with fast, smooth and highly responsive gameplay. And with advanced thermal management from the new Vapor Chamber design, heat is dissipated faster and more efficiently than ever before. Alongside the tailored thermal interface material (TIM), the enhanced cooling system enables 21% greater thermal performance. Vulkan-optimized games also effectively render light and shadows while ray tracing creates 3D images with more realistic colors and reflections — further enhanced by the device’s powerful Snapdragon processor customized for Galaxy. 16 , 17 , 18 ...See more *Copyright © COGNOSPHERE. All Rights Reserved. Ultra-fast charge. Ultra-long lasting",
-        "desc": "Galaxy S26 Ultra supports Super Fast Charging 3.0, engineered to refuel your device at blazing speeds without impacting battery health or your time. 19"
+        "title": "200 MP ProVisual Camera",
+        "desc": "Capture razor-sharp detail day and night with a 200 MP Wide lens, AI ISP selfies, and up to 100x AI-powered Space Zoom."
       },
       {
-        "title": "See how long Galaxy S26 Ultra's battery lasts Galaxy S26 Ultra 31 hrs of video playback 9 , 19 Up to 75 % charge in around 30 mins Comparison 9 hrs longer video playback 9 not provide - 5 hrs longer video playback 9 not provide - 1 hr longer video playback 9 not provide - 0 hrs longer video playback 9 not provide - Compare with Galaxy S24 Ultra Galaxy S22 Ultra Galaxy S23 Ultra Galaxy S24 Ultra Galaxy S25 Ultra 22 hrs of video playback 9 not provide - 26 hrs of video playback 9 Up to 69 % charge in around 30 mins 30 hrs of video playback 9 Up to 69 % charge in around 30 mins 31 hrs of video playback 9 Up to 69 % charge in around 30 mins Keep your favorites close with up to 1 TB",
-        "desc": "Galaxy S26 Ultra comes with three storage options: up to 1 TB with 16 GB of memory and 512 GB or 256 GB with 12 GB of memory, so you can choose the capacity that fits how you use your phone. Choose 1 TB if you are a power user who loves gaming, captures hi-res videos often or downloads large apps without slowing down your phone. Or pick between 256 GB and 512 GB to keep your favorite photos and essential apps for daily use. 20"
+        "title": "Snapdragon 8 Elite Cooling",
+        "desc": "Customized Snapdragon 8 Elite Gen 5 for Galaxy paired with our largest Vapor Chamber delivers 21% better thermal performance."
       },
       {
-        "title": "High resolution with Ultra 200 MP",
-        "desc": "Built around a 200 MP Wide camera sensor and enhanced by our ProVisual Engine, Galaxy S26 Ultra is engineered to capture the finest details. High-resolution image data is analyzed in real time to maintain crisp textures and clarity across the whole scene for rich, true-to-life photos. 4"
-      },
-      {
-        "title": "Space Zoom. See the unseen",
-        "desc": "Bring far away into focus, from 1x optical perfection to staggering 100x AI-powered Space Zoom — stabilizing your view and enhancing clarity instantly. 23"
-      },
-      {
-        "title": "Make every selfie your best shot",
-        "desc": "Galaxy S26 Ultra's front camera now features an AI image signal processor (ISP) for more natural selfies with highlights and shadows where they should be — true to your natural skin tone and other details such as hair and eyebrows, just as your eyes see them. 4"
+        "title": "Super Fast Charging 3.0",
+        "desc": "Power through up to 31 hours of video playback and refuel up to 75% in around 30 minutes, with up to 1 TB storage and 16 GB RAM."
       }
     ],
     "faqs": [
@@ -768,28 +760,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Play longer. Stay cooler Play A new Vapor Chamber is seen horizontally. Galaxy S26 plus comes into view underneath and Vapor Chamber is seen dissipating heat more efficiently. It then disappears into the device and then a video plays on the screen. Stay cool when the action heats up. The redesigned Vapor Chamber and tailored thermal interface material (TIM) support the high-performing customized processor during demanding sessions. By spreading heat more efficiently, they provide up to 29% enhanced heat dissipation for cooler operation. Further supported by ray tracing and Vulkan optimization, your device maintains peak performance while watching hours of videos and delivers smooth visuals and lightning-fast rendering without breaking a sweat. 17 , 18 , 19 ...See more Power up quickly",
-        "desc": "Your day, uninterrupted. Fast wired charging gets you back to full power in no time – up to 69% charge in around 30 minutes – and keeps you in your flow. 3 , 20"
+        "title": "Redesigned Vapor Chamber",
+        "desc": "Spreads heat more evenly for 29% greater thermal efficiency so gaming, multitasking, and Galaxy AI stay cool and smooth."
       },
       {
-        "title": "See how long Galaxy S26 | S26+'s batteries last Galaxy S26 30 hrs of video playback 6 , 20 Up to 55 % charge in around 30 mins Galaxy S26+ 31 hrs of video playback 6 , 20 Up to 69 % charge in around 30 mins Comparison 9 hrs longer video playback 6 not provide - 12 hrs longer video playback 6 not provide - 4 hrs longer video playback 6 not provide - 9 hrs longer video playback 6 not provide - 0 hrs longer video playback 6 not provide - 2 hrs longer video playback 6 not provide - Compare with Galaxy S24+ Galaxy S22+ Galaxy S22 Galaxy S23+ Galaxy S23 Galaxy S24+ Galaxy S24 22 hrs of video playback 6 not provide - 19 hrs of video playback 6 not provide - 27 hrs of video playback 6 Up to 69 % charge in around 30 mins 22 hrs of video playback 6 Up to 55 % charge in around 30 mins 31 hrs of video playback 6 Up to 69 % charge in around 30 mins 29 hrs of video playback 6 Up to 55 % charge in around 30 mins *Compared with Galaxy S26+ only. Storage for everyday moments",
-        "desc": "Galaxy S26 and S26+ come with 12 GB of memory and two storage options: 256 GB or 512 GB so you can choose the capacity that fits how you use your phone. Choose 256 GB to keep your favorite photos and essential apps for daily use. Or upgrade to 512 GB if you like gaming, capture hi-res photos often or download larger apps without slowing down your phone. 21"
+        "title": "50 MP Nightography Camera",
+        "desc": "Powered by ProVisual Engine and an upgraded front AI ISP for crisp low-light video and natural, lifelike portraits."
       },
       {
-        "title": "Clear and bright, even at night Play A scenic video is being shot in low light. Details in the background are vivid and clear thanks to Nightography. From city lights to candlelight, Nightography lets nights shine so you can capture special moments more clearly. The next-gen camera system captures a broader dynamic range, ensuring shadows and highlights remain clear and vivid. The advanced AP then provides noise reduction based on individual noise patterns unique to each sensor type, delivering footage that feels natural and cinematic even in low-light environments. 1 , 5 , 22 ...See more Check the specs on our powerful camera system",
-        "desc": "Powered by ProVisual Engine, the advanced 50 MP camera elevates every shot, enhancing your subjects with smarter detail, richer color and clarity that keeps up with your imagination. 1 , 23"
+        "title": "Super Steady Horizontal Lock",
+        "desc": "Keep handheld videos smooth and level even when moving fast, backed by expanded optical stabilization."
       },
       {
-        "title": "Super Steady Video. Even on the go",
-        "desc": "Super Steady's new Horizontal Lock feature combines expanded optical angles with gyro and acceleration sensors to recognize the direction of gravity and keep your shots level, even if you rotate a full 360°. Whether you're on rocky trails or chasing your fastest finish, get smoother, shake-free videos every time. 24 , 25 How to use Super Steady with Horizontal Lock How to use Super Steady Video on Galaxy S26 Series. Capture dynamic moments with confidence using Super Steady Video. 1. Activate Super Steady Video. Want to take a smooth video on the go? No problem! Super Steady Video is here to help. Whether you’re standing, walking or even running. First, make sure your phone is in horizontal mode. Galaxy S26 Ultra is seen horizontally from the front. Home Screen is active. Tap the Camera icon to open the camera. The Camera icon is tapped and the app opens. Switch to video mode. A dog outside is seen on the screen in Photo mode. User swipes down to change to Video mode. Find the Super Steady icon. Tap the Super Steady with Horizontal Lock icon. Super Steady with horizontal lock is now on! The phone tilts from side to side, but the horizon stays level with the screen. All set to capture steady, level videos. Disclaimer: Video simulated for illustrative purposes. Actual UI may be different. Super Steady Video results may vary depending on editing method and/or shooting conditions. 2. Get smooth results with Super Steady Video. The video is now recording. The corgi and human are seen walking. Super Steady with horizontal lock recognizes the direction of gravity and keeps your shots steady even if you run while filming. Device is tilted at an angle but the video of the dog remains level. Disclaimer: Video simulated for illustrative purposes. Actual UI may be different. Super Steady Video results may vary depending on editing method and/or shooting conditions. 3. See the difference at a glance. Check out how much difference horizontal lock makes. Two Galaxy S26 Ultra phones are seen horizontally from the front to compare the footage quality. Super steady with horizontal lock Off. The footage of the dog running doesn’t stay level. Super steady with horizontal lock On. The footage of the dog running remains level. Look, the background stays level as you run. Now, one Galaxy S26 Ultra is seen horizontally from the front with the video of the corgi running. Ready to capture all the vibrant moments! Get smooth videos anytime. Disclaimer: Video simulated for illustrative purposes. Actual UI may be different. Super Steady Video results may vary depending on editing method and/or shooting conditions. Super Steady Video. Even on the go, Galaxy S26 Ultra phone in Cobalt Violet comes up into view and rotates, showing off its slim side profile and stopping at an angled back view that shows its rear cameras. An S pen slides up to rest against the back of the phone. Galaxy S26 Ultra. Galaxy AI. Disclaimer: Video simulated for illustrative purposes. Samsung account login may be required for certain AI features. Visit samsung.com for details. samsung.com. SAMSUNG."
-      },
-      {
-        "title": "Make every selfie your best shot",
-        "desc": "Galaxy S26 and S26+'s front cameras now feature an AI image signal processor (ISP) for more natural selfies with highlights and shadows where they should be — true to your natural skin tone and other details such as hair and eyebrows, just as your eyes see them. 1 , 26"
-      },
-      {
-        "title": "Now Nudge",
-        "desc": "Powered by Galaxy AI, all-new Now Nudge can pick up on context on your screen and prompt you with helpful shortcuts. It intelligently minimizes the steps to your next action and even provides Autofill suggestions. Photos can be found and sent more easily. If someone asks for pictures from a recent trip, Now Nudge will understand which snaps you'll need and find them for you. It'll then take you to these specific photos in your Gallery, allowing you to select and send in just a few taps. 28 ...See more"
+        "title": "All-Day Battery & Galaxy AI",
+        "desc": "Up to 4,900 mAh battery on S26+ (4,300 mAh on S26) with fast wired charging, 12 GB memory, and intuitive Now Nudge assistance."
       }
     ],
     "faqs": [
@@ -871,28 +855,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Welcome to Galaxy S.",
-        "desc": "Time to upgrade your Galaxy. Next-gen Galaxy AI simplifies your daily tasks, while more powerful performance and an extended battery keep you ready for whatever comes next. Enjoy your favorite content on a stunning display and capture high-resolution photos with an advanced camera system. Everything you need, everything you want — all in one incredible device."
+        "title": "Essential Galaxy AI",
+        "desc": "Simplify daily tasks with Photo Assist, Circle to Search, and smart tools built into a sleek, durable aluminum frame."
       },
       {
-        "title": "See the highlights Previous Three musicians perform on an outdoor stage. Followed by detection boxes around all three performers after the prompt says “Select someone to follow.” The lead singer is selected. The edited video becomes a subject-centered tracking shot that follows the singer on Galaxy S26 FE. Three musicians perform on an outdoor stage. Followed by detection boxes around all three performers after the prompt says “Select someone to follow.” The lead singer is selected. The edited video becomes a subject-centered tracking shot that follows the singer on Galaxy S26 FE. Playing video Center your favorite. Every moment, captured in ProVisual detail. Super Steady Video. Now steadier. Galaxy S26 FE's customised chip is seen with NPU, GPU, and CPU. Galaxy S26 FE's customised chip is seen with NPU, GPU, and CPU. Playing video Turbocharged processing speed. Get a 6-month trial of Google AI Pro on us. Next Indicator 1 Indicator 2 Indicator 3 Indicator 4 Indicator 5 DESIGN Essential design to frame your everyday.",
-        "desc": "Galaxy S26 FE combines a slim, premium design with durable materials and the iconic Galaxy silhouette. Clean lines, balanced proportions, and a refined finish create a sleek look, with strong construction built for everyday reliability. It's a design that balances durability and modern style for those who value both what lasts and what's new."
+        "title": "Signature Shades & IP68",
+        "desc": "Choose Pistachio, Blueberry, or Graphite protected by Corning Gorilla Glass Victus+ and IP68 dust and water resistance."
       },
       {
-        "title": "Pick your signature shade.",
-        "desc": "Galaxy S26 FE comes in three distinctive colors, each thoughtfully selected to complement your everyday life. From the understated confidence of Graphite to the fresh energy of Pistachio and the vibrant character of Blueberry, each shade reflects its own unique vibe. Find your signature color and let it match your style."
+        "title": "50 MP ProVisual Detail",
+        "desc": "Capture vibrant photos and bright Nightography clips with sharp clarity and Super Steady video stabilization."
       },
       {
-        "title": "Pistachio *Color availability may vary depending on country/region or carrier. Graphite *Color availability may vary depending on country/region or carrier. Blueberry *Color availability may vary depending on country/region or carrier. Next Indicator 1 Indicator 2 Indicator 3 Looks sleek, built tough.",
-        "desc": "Galaxy S26 FE pairs a slim, comfortable design with dependable protection for everyday adventures. Encased in Corning® Gorilla® Glass Victus®+ and an aluminum alloy frame, it combines a refined look and feel with a build made to last. An IP68 rating for dust and water resistance gives you added confidence wherever the day takes you."
-      },
-      {
-        "title": "Check out our camera specs. PROVISUAL ENGINE Every moment, captured in ProVisual detail.",
-        "desc": "Capture clear, high-resolution photos and videos from the moment you shoot to the moment you look back on them. Powered by ProVisual Engine, Galaxy S26 FE enhances image quality and preserves detail across a wide range of shooting situations. Make every shot count with sharp detail, vibrant color, and true-to-life clarity — with less effort."
-      },
-      {
-        "title": "Nights to meet you.",
-        "desc": "Some of the best moments happen after sunset. Galaxy S26 FE helps keep photos and videos clear and bright in low-light environments, reducing noise while preserving the details that make nighttime memories worth sharing."
+        "title": "All-Day Power & Smooth Display",
+        "desc": "6.7-inch 120Hz Super AMOLED display paired with a 4,700 mAh battery for seamless streaming, gaming, and everyday endurance."
       }
     ],
     "faqs": [
@@ -963,28 +939,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Layer Popup Close --> 65\" The Frame 4K Samsung Vision AI Smart TV (2025) Previous Next Previous Next +12 more Gallery popup View more Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Click or tap to zoom out Zoom in Zoom out Move Thumbnail Image down Move Thumbnail Image up Move Thumbnail Image right Move Thumbnail Image left Close 65\" The Frame 4K Samsung Vision AI Smart TV (2025) Dimension (HxWxD, mm): 166.0 x 72.2 x 6.9 --> Close 0% Dimension Spin the angle AR popup close View with Augmented Reality Please scan the QR Code with your mobile device, and place the product image in desired place. --> popup close --> Choose your color Color : Black Choose your size 65\" Choose your Between Personalize your TV Preset your Smart TV by choosing your favorite apps before making your purchase. Learn more Layer Popup Close --> 65\" The Frame 4K Samsung Vision AI Smart TV (2025) {{price.priceWrapper.info.salePriceFormatted}} {{price.priceWrapper.info.salePriceFormatted}} Black 65\" {{price.priceWrapper.info.warrantyMessage}} {{price.summaryArea.bezel.colorName}} {{price.summaryArea.bezel.price}} {{item.name}} {{item.summaryPrice}} Samsung Reward points {{rewards.formatted.totalPoint}} {{rewards.rewardsDescription}} {{price.priceWrapper.info.totalPrice}} {{price.priceWrapper.info.vatText}} {{price.priceWrapper.info.orignalPriceAddText}} {{price.priceWrapper.info.lowestWasPricetext}} Was Price Price Was Price {{price.priceWrapper.info.orignalPrice}} Price {{price.priceWrapper.info.savePrice}} Earn 5% back in rewards {{price.priceWrapper.info.walkoutQtyText}} {{price.priceWrapper.info.homeDeliveryQtyText}} {{price.priceWrapper.info.salesPitch}} {{price.priceWrapper.info.text}} {{price.priceWrapper.info.text2}} {{price.priceWrapper.info.text3}} {{price.priceWrapper.info.shippingOrBack}} {{price.priceWrapper.info.taxPriceDisplay}} Not for sale {{price.bespokeAttr.text}} {{price.containedAttr.text}} {{price.reserveInStoreAttr.text}} {{price.outlinedAttr.text}} {{price.wtbAttr.text}} My Wishlist {{calculator.emiAttr.text}} {{between.purchase.text}} {{between.nonPurchase.text}} {{upgrade.title}} {{upgrade.learnMoreCta.text}} {{upgrade.description}} {{upgrade.yesAttr.text}} {{upgrade.yesAttr.subText}} {{upgrade.noAttr.text}} {{upgradeResult.displayModelName}} {{upgradeResult.discountText1}} {{upgradeResult.description1}} {{upgradeResult.description2}} Close {{upgradeResult.description1}} {{upgradeResult.description2}} {{offerFinance.title}}",
-        "desc": "{{offerFinance.description}}"
+        "title": "Modern Picture Frame Design",
+        "desc": "Elegantly slim profile designed to hang flush like a real gallery frame with optional magnetic customizable bezels."
       },
       {
-        "title": "{{galaxyForever.title}} {{galaxyForever.learnMoreCta.text}} {{galaxyForever.learnMoreCta.text}} {{galaxyForever.description}} {{galaxyForever.yesAttr.text}} {{galaxyForever.yesAttr.subText}} {{galaxyForever.noAttr.text}} {{galaxyForeverResult.displayModelName}} {{galaxyForeverResult.discountText1}} {{galaxyForeverResult.description1}} {{galaxyForeverResult.description2}} Close Choose your color",
-        "desc": "Customizable bezels sold separately"
+        "title": "Anti-Reflection Matte Display",
+        "desc": "Absorbs ambient glare so artwork and 4K QLED shows look like textured canvas even in sunlit living rooms."
       },
       {
-        "title": "Choose your skin color",
-        "desc": "Customizable skin sold separately"
+        "title": "Art Mode & Art Store",
+        "desc": "Transform your 65-inch screen into curated paintings and photography whenever you are not watching TV."
       },
       {
-        "title": "Bezel type Mordern type The Frame's custom bezels magnetically click into place. Now, you can switch between styles in a snap. Layer Popup Close Bezel type Beveled type The new Beveled type bezel design offers an elegant 45-degree angled inner edge bezel. Layer Popup Close {{shippingOrBack.shippingOrBack}} {{deliveryMessage.deliveryMessage}} {{tradeIn.title}} {{tradeIn.learnMoreCta.text}} {{tradeIn.learnMoreCta.text}} {{tradeIn.description}} {{tradeIn.yesAttr.text}} {{tradeIn.yesAttr.subText}} {{tradeIn.yesAttr.text}} {{tradeIn.yesAttr.subText}} {{tradeIn.noAttr.text}} {{tradeIn.noAttr.subText}} {{tradeIn.noAttr.text}} You have maximum number of Trade-in in cart already. If you wish to add in Trade-in, please remove from cart. Congratulations, your trade-in discount has been applied. {{item.discountPriceTextTile}} {{item.discountPriceText}} {{item.discountText1}} {{item.abondementAmountText}} {{item.spotGuaranteeAmountText}} {{item.tradeinValueText}} {{item.exclusiveTradeinUnitOfferText}} {{item.extraTradeinOfferText}} {{item.exclusiveChannerTradeinOfferText}} {{item.extraTradeinVoucherText}} {{item.specialDiscountText}} {{item.displayModelName}} Remove Edit * Values will vary based on model and condition of trade-in. T&Cs apply. The device you are trading in is more valuable than the phone you are buying. Unfortunately we cannot credit you the excess value, so please remove the trade in device, or change the device you are purchasing We require a minimum payment of {0} per item. By continuing you agree to forfeit {1}. Add Another Trade-in Dealer stock quantity",
-        "desc": "You can check the stock quantity for each region"
-      },
-      {
-        "title": "{{assuredBuyBack.title}} None {{assuredBuyBack.yesAttr.text}} {{assuredBuyBack.yesAttr.subText}} {{newAssuredBuyBack.title}} {{newAssuredBuyBack.learnMoreCta.text}} {{newAssuredBuyBack.description}} Please select Samsung Assured Buyback or no coverage {{item.title}} {{item.priceDisplay}} {{newAssuredBuyBack.noAttr.text}} {{care.title}} {{care.learnMoreCta.text}} {{care.learnMoreCta.text}} {{care.description}} Please select Samsung Care+ or No to continue {{item.optionName}} {{item.optionSalePrice}} al mese {{item.optionSalePrice}} {{item.optionOriPrice}} {{item.optionSavePrice}} {{item.specialText}} None {{warranty.title}} {{warranty.learnMoreCta.text}} {{warranty.learnMoreCta.text}} {{warranty.description}} {{warranty.yesAttr.text}} {{warranty.yesAttr.subText}} {{warranty.noAttr.text}} {{warrantyResult.displayModelName}} {{warrantyResult.discountText1}} {{warrantyResult.description1}} Close {{warrantyVd.title}} {{warrantyVd.learnMoreCta.learnMoreText}} {{warrantyVd.description}} {{warrantyVd.yesAttr.text}} {{warrantyVd.noAttr.text}} {{warrantyVdResult.title}} {{warrantyVdResult.priceDisplay}} Close {{delivery.headline}} {{delivery.label}} {{delivery.errorMessage}} Apply {{deliveryResult.priorityText}} {{deliveryResult.mainText}} {{deliveryResult.subText}} Standard installation charges may apply. Click here for more details. {{deliveryResult.decText}} {{item.disclaimer}} Close {{tariffOption.headline}} Learn more {{tariffOption.description}} {{tariffOption.yesAttr.text}} {{tariffOption.noAttr.text}} {{tariffOptionResult.displayModelName}} {{tariffOptionResult.discountText1}} {{tariffOptionResult.description1}} {{tariffOptionResult.description2}} Close {{tariffOptionResult.description}} {{tariffOptionResult.price}} {{tariffOptionResult.disclaimer}} {{embedAddon.title}}",
-        "desc": "{{embedAddon.description}}"
-      },
-      {
-        "title": "Highlights Modern Frame Design Designed to look like a slim picture frame Art Mode When The Frame is off, art is displayed Artful Picture Quality with QLED Stunning visuals for art and entertainment alike Samsung Vision AI Samsung Vision AI meets The Frame Previous Next Previous Next Features Your Art Gallery On TV Key features at a glance Design Designed to look like a slim picture frame",
-        "desc": "Elegantly minimal and modern, The Frame's design is a work of art in itself that blends beautifully into your home."
+        "title": "4K QLED Quantum Color",
+        "desc": "100% Color Volume with Quantum Dot delivers rich contrast, lifelike detail, and crisp 4K upscaling."
       }
     ],
     "faqs": [
@@ -1016,24 +984,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "See the Highlights Previous View more on a 10.9&#34; display Capture ideas with S Pen 1 Pair easily with Galaxy accessories Next Indicator 1 Indicator 2 Indicator 3 Easy-to-carry. Style-ready",
-        "desc": "Galaxy Tab S10 Lite is a slim tablet that's only 6.6 mm thin and lightweight, making it easy to carry in your tote, backpack, or hand. This large screen tablet comes in three stylish colors — Gray, Silver, and Coralred — that looks as good as it feels. Whether you're commuting or relaxing at home, this lightweight tablet is designed to fit your lifestyle with effortless portability. 2"
+        "title": "Slim 6.6 mm Portable Design",
+        "desc": "Ultra-thin, lightweight aluminum build designed to slip effortlessly into any backpack for study or travel."
       },
       {
-        "title": "Gray Silver Coralred Next Indicator 1 Indicator 2 Indicator 3 Vibrant as your vision. Expansive as your ideas",
-        "desc": "Galaxy Tab S10 Lite features a 10.9-inch large display with a 90 Hz refresh rate for smooth scrolling and responsive motion while you watch, read, or create. The screen also includes SGS-certified blue light reduction to help reduce eye strain during long viewing sessions. From streaming your favorite content to editing projects, this display keeps it vivid and clear. 3"
+        "title": "10.9-inch 90Hz Display",
+        "desc": "Expansive, vivid screen with smooth 90Hz motion for effortless reading, streaming, and split-screen notes."
       },
       {
-        "title": "Power to do more. Space to keep it all",
-        "desc": "Performance stays smooth while you stream, browse, or multitask thanks to up to 8 GB of memory. You get up to 256 GB of internal storage, expandable up to 2 TB with microSD card. This tablet with pen support makes it easy to capture ideas and work efficiently, giving you the space and speed you need to create without interruptions and keep everything in one place. 4"
+        "title": "S Pen with Solve Math",
+        "desc": "Write equations naturally with S Pen and get instant step-by-step solutions plus Handwriting Help."
       },
       {
-        "title": "Scribble with S Pen. Math instantly solved",
-        "desc": "Struggling with a complex math formula? Just write it out with S Pen and Solve Math will automatically calculate the answer for you. This tablet makes study sessions simpler by letting you tackle math problems quickly without switching apps or losing focus. Whether you're working on assignments or practicing equations, it helps you learn and move forward. 5"
-      },
-      {
-        "title": "Write it your way with S Pen.",
-        "desc": "Handwriting Help lets you quickly tidy up messy handwritten notes to keep your work looking polished. You can straighten uneven lines, make spacing consistent, align letters, and correct letter shapes in an instant. Jot down ideas, take study notes, or sketch freely with S Pen — your handwriting feels effortless. 6"
+        "title": "Smooth Multitasking Power",
+        "desc": "Up to 8 GB memory and 128 GB storage keep lectures, apps, and media running smoothly without lag."
       }
     ],
     "faqs": [
@@ -1081,24 +1045,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Modern, sleek and refined",
-        "desc": "Inspired by the iconic Galaxy S Series, the new Galaxy Tab A11+ looks sleek and refined. Its streamlined silhouette and clean finish complete a premium design that stays true to the Galaxy identity. Available in classic Gray and Silver, the Galaxy Tab A11+ blends well with your everyday style. 1"
+        "title": "Sleek Galaxy S-Inspired Look",
+        "desc": "Refined metal body with slim bezels crafted for comfortable everyday entertainment and productivity."
       },
       {
-        "title": "Boosted power. Optimized performance.",
-        "desc": "With a boosted CPU and GPU, Galaxy Tab A11+'s AP performance is consistently kept optimal for whichever purpose it is serving. Whether for smooth gaming, instant streaming, maximizing work productivity or efficient multitasking, the Galaxy Tab A11+ enables interruption-free usage. 2"
+        "title": "Boosted CPU & GPU Performance",
+        "desc": "Optimized processor power keeps streaming, browsing, and multi-window apps responsive all day."
       },
       {
-        "title": "Talk to Google Gemini about what you see",
-        "desc": "Go Live and share your camera with Gemini on your Galaxy Tab A11+ to get help about what you see. Just long press the side button to get started and share your screen or camera view with Google Gemini to ask for advice. Have a free-flowing conversation that can help you get the answers you're looking for. 3"
+        "title": "Google Gemini Live Ready",
+        "desc": "Share your screen or camera live with Gemini for instant study help, translations, and creative ideas."
       },
       {
-        "title": "Store more of what you love",
-        "desc": "The Galaxy Tab A11+ offers ample memory and storage capacity. With up to 8 GB of memory and 256 GB of storage, it enables fast, seamless multitasking and support for large files. If needed, you can even expand storage up to 2 TB with a microSD card. 4"
-      },
-      {
-        "title": "Plays long, powers quickly",
-        "desc": "Fueled speedily at 25 W charging power, Galaxy Tab A11+'s Super Fast Charging is built to sustain convenient usage for extended periods of time. Whether for work or play, tap into this reliable tablet that lasts long with its 7,040 mAh battery. 5"
+        "title": "25W Super Fast Charging",
+        "desc": "Large battery with 25W fast charging and up to 8 GB RAM + 128 GB storage keeps you powered longer."
       }
     ],
     "faqs": [
@@ -1146,24 +1106,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Modern, sleek and refined",
-        "desc": "Inspired by the iconic Galaxy S Series, the new Galaxy Tab A11 looks sleek and refined. Its streamlined silhouette and clean finish complete a premium design that stays true to the Galaxy identity. Available in classic Gray and Silver, the Galaxy Tab A11 blends well with your everyday style. 1"
+        "title": "Modern & Lightweight Build",
+        "desc": "Inspired by the iconic Galaxy S Series with a clean Gray finish that feels comfortable in hand."
       },
       {
-        "title": "Bright, clear display with smooth motion",
-        "desc": "Enjoy the Galaxy Tab A11's smooth and bright display, optimized for entertainment. Its high 90 Hz refresh rate delivers natural, fluid motion for watching videos, playing games, and browsing social media feeds. The display stays bright and clear even under direct sunlight, providing excellent visibility anytime, anywhere. 2"
+        "title": "Bright 90Hz Smooth Display",
+        "desc": "High refresh rate screen delivers clear, fluid visuals for videos, e-books, and casual games."
       },
       {
-        "title": "Store more of what you love",
-        "desc": "The Galaxy Tab A11 offers ample memory and storage capacity. With up to 8 GB of memory, it enables fast, seamless multitasking, while 128 GB of storage provides plenty of space for large files. Plus, if needed, you can expand the storage up to 2 TB with a microSD card. 3"
+        "title": "5 MP Clear Video Calls",
+        "desc": "Upgraded 5 MP front camera keeps online classes and family calls sharp and natural."
       },
       {
-        "title": "For your clearer face-to-face moments",
-        "desc": "Stay closer to everyone who matters, face to face. The Galaxy Tab A11 comes with a 5 MP front camera for sharper, clearer video calls. Whether you're catching up with family or working with your team, enhanced clarity lets you see every smile and expression in lifelike detail. 4"
-      },
-      {
-        "title": "Surround yourself with rich audio",
-        "desc": "The Galaxy Tab A11 features Dolby-engineered Dual Speakers that deliver a rich, multidimensional audio experience. From your favorite playlists to the latest movies, the immersive 3D sound draws you into a soundscape that’s crisp, clear, and deeply engaging. The Galaxy Tab A11 also comes with a 3.5 mm audio jack, so you can conveniently enjoy your content with wired headphones. 5"
+        "title": "Dolby Dual Speakers",
+        "desc": "Rich, balanced stereo audio with 64 GB storage and microSD expansion for your favorite content."
       }
     ],
     "faqs": [
@@ -1211,24 +1167,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Galaxy Tab A9 | Tab A9+ *Image simulated. Color and availability may vary depending on country or carrier. Highlights Screen Memory 5G Multi Tasking Previous Next Previous Next Classic and contemporary",
-        "desc": "Stylish with a touch of cool, the Galaxy Tab A9 and Tab A9+ features a sleek design and a smooth metal body. Enjoy Samsung’s signature tablet design in Graphite, Silver and Navy with each hue highlighting effortless charm."
+        "title": "Expansive Bright 90Hz Screen",
+        "desc": "Large, fluid display brings movies, games, and web browsing to life even in bright indoor light."
       },
       {
-        "title": "Expansive, bright visuals with smooth motion",
-        "desc": "Experience the joy of entertainment on the large, bright display. Galaxy Tab A9+'s high screen refresh rate lets you immerse in the visuals with smooth and fluid motion. Even when you are out in the sun, step into the captivating world of your favorite content."
+        "title": "Hyper-Fast 5G Connectivity",
+        "desc": "Stream HD video, join video calls, and download large files smoothly anywhere on 5G networks."
       },
       {
-        "title": "Store more of what you love",
-        "desc": "Galaxy Tab A9 and Tab A9+ come with up to 8GB of memory, ensuring less lag while you multi-task. Plus, the built-in 128GB storage saves all your hi-res videos, photos and files. You can expand the storage with a microSD card — up to 1TB. Store more of what you love and delete less."
+        "title": "3-Way Split Screen Multitasking",
+        "desc": "Open up to three apps side-by-side to take notes, browse, and chat without switching windows."
       },
       {
-        "title": "Stream, play, browse faster with 5G",
-        "desc": "Experience the power of hyper-fast 5G connectivity on Galaxy Tab A9+. Seamlessly connect to the online world so you can do more, faster. Enjoy a lag-free experience while streaming content, downloading large files and more."
-      },
-      {
-        "title": "Split the screen into three. Multiply your productivity",
-        "desc": "Conquer multiple tasks at once. With Galaxy Tab A9+, you can sketch out architectural plans and choose captivating visuals and video chat — up to three apps all on one screen without ever closing a window."
+        "title": "Ample Memory & Storage",
+        "desc": "Up to 8 GB RAM and 128 GB internal storage ensure smooth multitasking with room for everything."
       }
     ],
     "faqs": []
@@ -1251,24 +1203,20 @@ export const RICH_PDP_EXTRA = {
     ],
     "features": [
       {
-        "title": "Galaxy Tab A9 | Tab A9+ *Image simulated. Color and availability may vary depending on country or carrier. Highlights Screen Memory Multi Tasking Previous Next Previous Next Classic and contemporary",
-        "desc": "Stylish with a touch of cool, the Galaxy Tab A9 and Tab A9+ features a sleek design and a smooth metal body. Enjoy Samsung’s signature tablet design in Graphite, Silver and Navy with each hue highlighting effortless charm."
+        "title": "Compact Everyday Portability",
+        "desc": "Stylish Mystic Navy metal body built for easy one-handed reading, commuting, and family use."
       },
       {
-        "title": "Expansive, bright visuals with smooth motion",
-        "desc": "Experience the joy of entertainment on the large, bright display. Galaxy Tab A9+'s high screen refresh rate lets you immerse in the visuals with smooth and fluid motion. Even when you are out in the sun, step into the captivating world of your favorite content."
+        "title": "Always-On LTE Connectivity",
+        "desc": "Stay connected on the move with built-in cellular LTE support beyond Wi-Fi hotspots."
       },
       {
-        "title": "Store more of what you love",
-        "desc": "Galaxy Tab A9 and Tab A9+ come with up to 8GB of memory, ensuring less lag while you multi-task. Plus, the built-in 128GB storage saves all your hi-res videos, photos and files. You can expand the storage with a microSD card — up to 1TB. Store more of what you love and delete less."
+        "title": "Split-Screen Productivity",
+        "desc": "Run apps side-by-side effortlessly for messaging, research, and note-taking at the same time."
       },
       {
-        "title": "Split the screen into three. Multiply your productivity",
-        "desc": "Conquer multiple tasks at once. With Galaxy Tab A9+, you can sketch out architectural plans and choose captivating visuals and video chat — up to three apps all on one screen without ever closing a window."
-      },
-      {
-        "title": "Surround yourself with rich audio",
-        "desc": "Take a deep dive into a rich soundscape with speakers that provide an enveloping audio experience. Whether you're enjoying a movie or music, Galaxy Tab A9+ lets you fully engage in 3D sound with stunning clarity and depth."
+        "title": "Immersive Surround Speakers",
+        "desc": "Clear, rich stereo sound delivers an engaging experience for movies, podcasts, and music."
       }
     ],
     "faqs": []

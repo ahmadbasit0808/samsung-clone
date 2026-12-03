@@ -3462,34 +3462,40 @@ video {
 
 .pdp-dynamic-highlights-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
 }
 
 .pdp-dynamic-highlight-card {
   background-color: #f7f7f7;
-  border-radius: 20px;
-  padding: 28px;
+  border-radius: 18px;
+  padding: 24px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdp-dynamic-highlight-card:hover {
+  transform: translateY(-2px);
 }
 
 .pdp-dynamic-highlight-card__num {
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: #2189ff;
+  color: #1428a0;
   margin-bottom: 8px;
 }
 
 .pdp-dynamic-highlight-card h3 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: 17px;
+  line-height: 1.3;
 }
 
 .pdp-dynamic-highlight-card p {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: #555555;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .pdp-experience-block {
@@ -6261,7 +6267,8 @@ video {
   --adm-ink: #000000;
   --adm-muted: #555555;
   --adm-border: #e5e5e5;
-  --adm-sidebar: #000000;
+  --adm-sidebar: #ffffff;
+  --adm-sidebar-head: #fafafa;
   --adm-blue: #1428a0;
   --adm-accent: #2189ff;
   --adm-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.03);
@@ -6284,6 +6291,8 @@ video {
   --adm-ink: #f5f5f7;
   --adm-muted: #9a9aa2;
   --adm-border: #27272d;
+  --adm-sidebar: #141417;
+  --adm-sidebar-head: #18181c;
   --adm-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
@@ -6295,17 +6304,17 @@ video {
   margin: 0;
 }
 
-/* Deep Navy Left Sidebar */
+/* Minimal White-Shade Left Sidebar */
 .adm-sidebar {
   background: var(--adm-sidebar);
-  color: #ffffff;
+  color: var(--adm-ink);
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 0;
   height: 100vh;
   z-index: 40;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid var(--adm-border);
 }
 
 .adm-sidebar__head {
@@ -6315,15 +6324,15 @@ video {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--adm-border);
+  background: var(--adm-sidebar-head);
   position: relative;
 }
 
 .adm-sidebar__samsung-logo {
   width: 104px;
   height: auto;
-  color: #ffffff;
+  color: var(--adm-ink);
   display: block;
 }
 
@@ -6337,7 +6346,7 @@ video {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--adm-muted);
   margin-top: 2px;
 }
 
@@ -6346,7 +6355,7 @@ video {
   position: absolute;
   right: 10px;
   top: 18px;
-  color: #ffffff;
+  color: var(--adm-ink);
   padding: 6px;
 }
 
@@ -6367,9 +6376,10 @@ video {
 .adm-nav__group-title {
   padding: 0 10px 6px;
   font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.42);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--adm-muted);
+  opacity: 0.72;
   text-transform: uppercase;
 }
 
@@ -6388,18 +6398,24 @@ video {
   border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.68);
-  transition: background 0.15s ease, color 0.15s ease;
+  color: var(--adm-muted);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
   text-align: left;
 }
 
 .adm-nav__item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--adm-soft);
+  color: var(--adm-ink);
 }
 
 .adm-nav__item.is-active {
-  background: rgba(255, 255, 255, 0.14);
+  background: #eef3ff;
+  color: #1428a0;
+  font-weight: 600;
+}
+
+.adm-dark .adm-nav__item.is-active {
+  background: rgba(33, 137, 255, 0.16);
   color: #ffffff;
 }
 
@@ -6410,10 +6426,16 @@ video {
 }
 
 .adm-nav__icon {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--adm-muted);
+  opacity: 0.8;
 }
 
 .adm-nav__item.is-active .adm-nav__icon {
+  color: #1428a0;
+  opacity: 1;
+}
+
+.adm-dark .adm-nav__item.is-active .adm-nav__icon {
   color: #2189ff;
 }
 
@@ -6421,20 +6443,26 @@ video {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #2189ff;
+  background: #1428a0;
   margin-left: auto;
 }
 
+.adm-dark .adm-nav__dot {
+  background: #2189ff;
+}
+
 .adm-sidebar__foot {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--adm-border);
   padding: 12px;
+  background: var(--adm-sidebar-head);
 }
 
 .adm-sidebar__user-card {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
   border-radius: 12px;
   padding: 10px;
 }
@@ -6443,13 +6471,18 @@ video {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: #ffffff;
-  color: #000000;
+  background: #000000;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.adm-dark .adm-sidebar__avatar {
+  background: #ffffff;
+  color: #000000;
 }
 
 .adm-sidebar__user-meta {
@@ -6461,7 +6494,7 @@ video {
   display: block;
   font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--adm-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6470,7 +6503,7 @@ video {
 .adm-sidebar__user-meta span {
   display: block;
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--adm-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6482,13 +6515,13 @@ video {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--adm-muted);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .adm-sidebar__exit:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: var(--adm-soft);
+  color: var(--adm-ink);
 }
 
 /* Workspace & Topbar */
@@ -7091,135 +7124,13 @@ video {
 .adm-stack-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
-.adm-subcard {
-  border: 1px solid var(--adm-border);
-  border-radius: 12px;
-  padding: 18px 20px;
-  background: var(--adm-surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.adm-subcard:hover {
-  border-color: #d1d5db;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-}
-
-.adm-subcard__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.adm-subcard__head-left {
-  min-width: 0;
-  flex: 1;
-}
-
-.adm-subcard__meta-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.adm-ticket-id-pill {
-  font-size: 11px;
-  font-weight: 700;
+.adm-table-reply-preview {
+  font-size: 11.5px;
   color: #1428a0;
-  background: #eef3ff;
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.adm-ticket-type-pill {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--adm-muted);
-  background: var(--adm-soft);
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.adm-ticket-sku-pill {
-  font-size: 10.5px;
-  color: var(--adm-muted);
-  background: var(--adm-soft);
-  border: 1px solid var(--adm-border);
-  padding: 1px 7px;
-  border-radius: 6px;
-}
-
-.adm-subcard__top h4 {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--adm-ink);
-  line-height: 1.3;
-  margin-bottom: 4px;
-}
-
-.adm-subcard__customer {
-  font-size: 12px;
-  color: var(--adm-muted);
-  line-height: 1.4;
-}
-
-.adm-subcard__customer strong {
-  color: var(--adm-ink);
-  font-weight: 600;
-}
-
-.adm-subcard__body {
-  font-size: 12.5px;
-  color: var(--adm-ink);
-  line-height: 1.5;
-  background: var(--adm-soft);
-  border-left: 2.5px solid #1428a0;
-  border-radius: 0 8px 8px 0;
-  padding: 9px 12px;
-  margin: 14px 0 16px;
-}
-
-.adm-subcard__controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 14px;
-  border-top: 1px solid var(--adm-border);
-}
-
-.adm-subcard__controls input {
-  flex: 1;
-  min-width: 240px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--adm-border);
-  border-radius: 8px;
-  font-size: 12px;
-  background: var(--adm-soft);
-  color: var(--adm-ink);
-  outline: none;
-}
-
-.adm-subcard__controls input:focus {
-  border-color: #1428a0;
-  background: var(--adm-surface);
-}
-
-.adm-subcard__controls .adm-mini-select {
-  height: 34px;
-  padding: 0 12px;
-}
-
-.adm-subcard__controls .adm-btn-primary {
-  height: 34px;
-  padding: 0 18px;
+  margin-top: 4px;
 }
 
 .adm-cms-form {
@@ -7449,5 +7360,328 @@ video {
   .adm-topbar,
   .adm-main {
     padding: 16px;
+  }
+}
+
+
+/* ==========================================================================
+   MOTION SYSTEM — Samsung-style (calm, precise, short)
+   Page, navbar, cart, modals, cards
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Motion tokens — change timing site-wide from one place
+   -------------------------------------------------------------------------- */
+:root {
+  /* Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* smooth decelerate (main) */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  /* general UI */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* exits */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* tiny overshoot, badges only */
+
+  /* Durations */
+  --dur-xs: 120ms;
+  /* press feedback */
+  --dur-sm: 180ms;
+  /* dropdowns, backdrops */
+  --dur-md: 240ms;
+  /* modals, menus, pages */
+  --dur-lg: 400ms;
+  /* card lift */
+  --dur-xl: 600ms;
+  /* image zoom (slow = premium) */
+
+  /* Distances */
+  --lift-card: -4px;
+  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* --------------------------------------------------------------------------
+   2. Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Toast is centered with left: 50%, so translateX(-50%) is kept in every frame */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Page & admin tab transitions
+   -------------------------------------------------------------------------- */
+.page-transition-wrap,
+.adm-tab-fade {
+  animation: fadeUp var(--dur-md) var(--ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   4. Navbar mega menu & popovers
+   -------------------------------------------------------------------------- */
+.nv00-gnb-v5__l1-menu-container {
+  animation: fadeDown var(--dur-md) var(--ease-out) both;
+  transform-origin: top center;
+}
+
+/* Content arrives a beat after the panel — the Samsung "layered" feel */
+.nv00-gnb-v5__l1-menu-inner {
+  animation: fadeUp var(--dur-md) var(--ease-out) 60ms both;
+}
+
+.nv00-gnb-v5__utility-menu-list,
+.spr-chat-popover {
+  animation: popIn var(--dur-sm) var(--ease-out) both;
+  transform-origin: top right;
+}
+
+/* Highlight images: slow, subtle zoom */
+.nv00-gnb-v5__l2-highlights-image {
+  overflow: hidden;
+}
+
+.nv00-gnb-v5__l2-highlights-image img {
+  transition: transform var(--dur-xl) var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   5. Cart badge, toast & inline feedback
+   -------------------------------------------------------------------------- */
+.gnb-cart-count--pop {
+  animation: badgePop 320ms var(--ease-spring) both;
+}
+
+.pk-cart-toast {
+  animation: toastIn var(--dur-md) var(--ease-out) both;
+}
+
+.pk-cart-toast.is-leaving {
+  animation: toastOut var(--dur-sm) var(--ease-in) both;
+}
+
+.buy-checkout-box__feedback,
+.adm-saved-msg,
+.support-track-msg {
+  animation: fadeIn var(--dur-md) var(--ease-standard) both;
+}
+
+/* --------------------------------------------------------------------------
+   6. Modals & lightbox (add .is-closing before removing from DOM)
+   -------------------------------------------------------------------------- */
+.samsung-modal-backdrop,
+.buy-lightbox__backdrop {
+  animation: fadeIn var(--dur-sm) var(--ease-standard) both;
+}
+
+.layer-popup,
+.buy-lightbox__dialog {
+  animation: modalIn var(--dur-md) var(--ease-out) both;
+}
+
+.samsung-modal-backdrop.is-closing,
+.buy-lightbox__backdrop.is-closing {
+  animation: fadeOut var(--dur-sm) var(--ease-in) both;
+}
+
+.layer-popup.is-closing,
+.buy-lightbox__dialog.is-closing {
+  animation: modalOut var(--dur-sm) var(--ease-in) both;
+}
+
+/* --------------------------------------------------------------------------
+   7. Buttons — press feedback
+   -------------------------------------------------------------------------- */
+.cta,
+.adm-btn-primary,
+.adm-btn-outline {
+  transition:
+    transform var(--dur-xs) var(--ease-standard),
+    background-color var(--dur-sm) var(--ease-standard),
+    color var(--dur-sm) var(--ease-standard),
+    border-color var(--dur-sm) var(--ease-standard);
+}
+
+.cta:active,
+.adm-btn-primary:active,
+.adm-btn-outline:active {
+  transform: scale(0.97);
+}
+
+/* Keyboard users get a clean focus ring */
+.cta:focus-visible,
+.adm-btn-primary:focus-visible,
+.adm-btn-outline:focus-visible {
+  outline: 2px solid #2189ff;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Cards — lift on hover
+   -------------------------------------------------------------------------- */
+.pd21-card,
+.rec-card,
+.adm-kpi-card,
+.info-card {
+  box-shadow: var(--shadow-rest);
+  transition:
+    transform var(--dur-lg) var(--ease-out),
+    box-shadow var(--dur-lg) var(--ease-out),
+    border-color var(--dur-sm) var(--ease-standard);
+}
+
+/* Hover effects only on devices with a real pointer (no sticky hover on phones) */
+@media (hover: hover) and (pointer: fine) {
+  .nv00-gnb-v5__l2-highlights-link:hover .nv00-gnb-v5__l2-highlights-image img {
+    transform: scale(1.04);
+  }
+
+  .pd21-card:hover,
+  .rec-card:hover,
+  .adm-kpi-card:hover,
+  .info-card:hover {
+    transform: translateY(var(--lift-card));
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Reduced motion — keep fades, remove movement
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .pd21-card:hover,
+  .rec-card:hover,
+  .adm-kpi-card:hover,
+  .info-card:hover,
+  .nv00-gnb-v5__l2-highlights-link:hover .nv00-gnb-v5__l2-highlights-image img,
+  .cta:active,
+  .adm-btn-primary:active,
+  .adm-btn-outline:active {
+    transform: none !important;
   }
 }

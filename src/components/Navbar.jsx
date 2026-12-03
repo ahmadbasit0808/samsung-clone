@@ -281,7 +281,9 @@ export default function Navbar({
                   >
                     <CartIcon className="nv00-gnb-v5__utility-icon" />
                     {badgeCount > 0 && (
-                      <span className="gnb-cart-count">{badgeCount}</span>
+                      <span key={badgeCount} className="gnb-cart-count gnb-cart-count--pop">
+                        {badgeCount}
+                      </span>
                     )}
                   </button>
                 </li>
@@ -398,7 +400,10 @@ export default function Navbar({
               className="nv00-gnb-v5__l1-menu-container"
               onMouseEnter={cancelMenuClose}
             >
-              <div className="nv00-gnb-v5__inner-max nv00-gnb-v5__l1-menu-inner">
+              <div
+                key={activeDesktopMenu}
+                className="nv00-gnb-v5__inner-max nv00-gnb-v5__l1-menu-inner"
+              >
                 {currentMenu.highlights.length > 0 && (
                   <div className="nv00-gnb-v5__l1-highlights">
                     <p className="nv00-gnb-v5__l1-highlights-title">

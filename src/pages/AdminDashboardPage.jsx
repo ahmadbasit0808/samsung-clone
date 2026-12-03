@@ -491,7 +491,7 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        <main className="adm-main">
+        <main key={activeTab} className="adm-main adm-tab-fade">
           {/* ======================== OVERVIEW ======================== */}
           {activeTab === 'overview' && (
             <>
