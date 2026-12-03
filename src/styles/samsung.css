@@ -9365,3 +9365,55 @@ video {
     height: 76vh;
   }
 }
+
+.sam-ai-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sam-ai-header__pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #2189ff 0%, #7c3aed 100%);
+  color: #ffffff;
+}
+
+.sam-ai-inline-prod {
+  justify-content: space-between;
+}
+
+.sam-ai-inline-prod__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.sam-ai-inline-add {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: none;
+  background: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.sam-ai-inline-add:hover {
+  background: #1428a0;
+}
+
+.sam-ai-close-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}

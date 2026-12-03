@@ -4,7 +4,8 @@ import SmartLink from './SmartLink';
 import { UpHighestIcon, CloseIcon } from './Icons';
 import { useAdmin } from '../context/AdminContext';
 import { useAuth } from '../context/AuthContext';
-import { formatPKR } from '../context/CartContext';
+import { useCart, formatPKR } from '../context/CartContext';
+import { askSamsungAI, isGeminiConfigured } from '../lib/aiService';
 
 const QUICK_MENU_OPTIONS = [
   'Galaxy S26 | S26 Ultra : Speak with Expert',
@@ -67,6 +68,7 @@ export default function FloatingWidgets() {
   const navigate = useNavigate();
   const { catalog, vouchers, orders, stores, settings, recordSupportTicket } = useAdmin();
   const { user } = useAuth();
+  const { addItem } = useCart();
 
   const MIN_LAUNCHER_BOTTOM = 92;
   const [showTopBtn, setShowTopBtn] = useState(false);
@@ -392,21 +394,65 @@ export default function FloatingWidgets() {
     };
   };
 
-  const handleSendText = (textToSend) => {
+  const handleSendText = async (textToSend) => {
     const clean = String(textToSend || '').trim();
-    if (!clean) return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `usr-${Date.now()}`,
-        sender: 'user',
-        text: clean,
-        time: formatTimeNow(),
-      },
-    ]);
+    if (!clean || isTyping) return;
+
+    const userMsg = {
+      id: `usr-${Date.now()}`,
+      sender: 'user',
+      text: clean,
+      time: formatTimeNow(),
+    };
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
     setInputText('');
-    const reply = generateSmartResponse(clean);
-    pushBotReply(reply);
+
+    // For explicit registration-form quick buttons, open form instantly without burning an AI call
+    const lower = clean.toLowerCase();
+    if (
+      lower === 'online shop support' ||
+      lower === 'repair & service' ||
+      lower === 'galaxy s26 | s26 ultra : speak with expert'
+    ) {
+      pushBotReply(generateSmartResponse(clean));
+      return;
+    }
+
+    if (isGeminiConfigured) {
+      setIsTyping(true);
+      try {
+        const aiReply = await askSamsungAI({
+          query: clean,
+          history: messages,
+          catalog,
+          vouchers,
+          orders,
+          stores,
+          settings,
+          user,
+        });
+        setIsTyping(false);
+        if (aiReply) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `bot-${Date.now()}-${Math.random()}`,
+              sender: 'bot',
+              time: formatTimeNow(),
+              ...aiReply,
+            },
+          ]);
+          return;
+        }
+      } catch {
+        setIsTyping(false);
+        // Seamlessly fall back to built-in live DB engine if network/quota fails
+      }
+    }
+
+    const fallbackReply = generateSmartResponse(clean);
+    pushBotReply(fallbackReply);
   };
 
   const handleSubmitRegForm = (msgId, topic, e) => {
@@ -465,7 +511,7 @@ export default function FloatingWidgets() {
           >
             {/* Solid Black Samsung Header */}
             <header className="sam-ai-header">
-              <div className="sam-ai-header__title">Live Chat with Samsung Expert</div>
+              <div className="sam-ai-header__title">Live Chat with Samsung AI</div>
               <div className="sam-ai-header__actions">
                 <div className="sam-ai-menu-wrap">
                   <button
@@ -497,13 +543,13 @@ export default function FloatingWidgets() {
                 <button
                   type="button"
                   className="sam-ai-header__btn"
-                  aria-label="Minimize chat"
+                  aria-label="Close chat"
                   onClick={() => {
                     setMenuOpen(false);
                     setChatOpen(false);
                   }}
                 >
-                  &#8964;
+                  <CloseIcon className="sam-ai-close-icon" />
                 </button>
               </div>
             </header>
@@ -622,24 +668,43 @@ export default function FloatingWidgets() {
                         </React.Fragment>
                       ))}
 
-                      {/* Inline Matched Products */}
+                      {/* Inline Matched Products (with direct Add to Cart) */}
                       {msg.products && msg.products.length > 0 && (
                         <div className="sam-ai-inline-prods">
                           {msg.products.map((p) => (
-                            <SmartLink
-                              key={p.sku}
-                              href={p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`}
-                              className="sam-ai-inline-prod"
-                              onClick={() => setChatOpen(false)}
-                            >
-                              <img src={p.img} alt={p.name} />
-                              <div>
-                                <strong>{p.name}</strong>
-                                <span>
-                                  {p.price != null ? formatPKR(p.price) : 'Available at Stores'}
-                                </span>
-                              </div>
-                            </SmartLink>
+                            <div key={p.sku} className="sam-ai-inline-prod">
+                              <SmartLink
+                                href={p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`}
+                                className="sam-ai-inline-prod__link"
+                                onClick={() => setChatOpen(false)}
+                              >
+                                <img src={p.img} alt={p.name} />
+                                <div>
+                                  <strong>{p.name}</strong>
+                                  <span>
+                                    {p.price != null ? formatPKR(p.price) : 'Available at Stores'}
+                                  </span>
+                                </div>
+                              </SmartLink>
+                              {p.price != null && p.inStock !== false && (
+                                <button
+                                  type="button"
+                                  className="sam-ai-inline-add"
+                                  onClick={() =>
+                                    addItem({
+                                      sku: p.sku,
+                                      name: p.name,
+                                      variant: p.storageOptions?.[0] || p.series || 'Standard',
+                                      price: p.price,
+                                      img: p.img,
+                                      href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
+                                    })
+                                  }
+                                >
+                                  + Cart
+                                </button>
+                              )}
+                            </div>
                           ))}
                         </div>
                       )}
