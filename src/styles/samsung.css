@@ -9436,3 +9436,303 @@ video {
   color: #888888;
   text-decoration: line-through;
 }
+
+/* ==========================================================================
+   OFFICIAL SAMSUNG 2026 PRODUCT FINDER CARD (.pf-card)
+   ========================================================================== */
+.pd21-grid--modern {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (min-width: 1280px) {
+  .pd21-grid--modern {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .pd21-grid--modern {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .pd21-grid--modern {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-card {
+  background: #f7f7f7;
+  border-radius: 10px;
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.pf-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.06);
+}
+
+.pf-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+
+.pf-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #555555;
+  cursor: pointer;
+}
+
+.pf-compare input {
+  width: 14px;
+  height: 14px;
+  accent-color: #000000;
+}
+
+.pf-badge {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #1428a0;
+  color: #ffffff;
+}
+
+.pf-badge--sale {
+  background: #dc2626;
+}
+
+.pf-card__img-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 196px;
+  margin: 4px 0 18px;
+}
+
+.pf-card__img-wrap img {
+  max-height: 184px;
+  max-width: 92%;
+  object-fit: contain;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-card:hover .pf-card__img-wrap img {
+  transform: scale(1.03);
+}
+
+.pf-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pf-card__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.pf-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pf-card__title a:hover {
+  text-decoration: underline;
+}
+
+.pf-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #111111;
+}
+
+.pf-stars {
+  display: inline-flex;
+  gap: 1px;
+  letter-spacing: 0.5px;
+}
+
+.pf-star {
+  font-size: 13px;
+  color: #d4d7dd;
+}
+
+.pf-star.is-filled {
+  color: #f59e0b;
+}
+
+.pf-card__reviews {
+  color: #555555;
+  text-decoration: underline;
+}
+
+.pf-card__colors-block {
+  margin-bottom: 12px;
+}
+
+.pf-card__color-name {
+  display: block;
+  font-size: 12px;
+  color: #666666;
+  margin-bottom: 6px;
+}
+
+.pf-card__swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pf-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.pf-swatch.is-active {
+  border-color: #000000;
+}
+
+.pf-swatch span {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  display: block;
+}
+
+.pf-card__storages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pf-storage-chip {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #666666;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.pf-storage-chip.is-active {
+  border-color: #000000;
+  color: #000000;
+  font-weight: 700;
+  background: #ffffff;
+}
+
+.pf-card__price-wrap {
+  margin-top: auto;
+  margin-bottom: 14px;
+}
+
+.pf-card__price-old {
+  display: block;
+  font-size: 12.5px;
+  color: #888888;
+  text-decoration: line-through;
+  margin-bottom: 2px;
+}
+
+.pf-card__price {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #000000;
+  letter-spacing: -0.01em;
+}
+
+.pf-card__price--retail {
+  font-size: 15px;
+  color: #444444;
+}
+
+.pf-card__oos {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.pf-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.pf-btn:active {
+  transform: scale(0.98);
+}
+
+.pf-btn--primary {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+}
+
+.pf-btn--primary:hover {
+  background: #2b2b2b;
+  border-color: #2b2b2b;
+}
+
+.pf-btn--outlined {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #111111;
+}
+
+.pf-btn--outlined:hover {
+  background: #000000;
+  color: #ffffff;
+}

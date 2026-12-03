@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SmartLink from '../components/SmartLink';
+import ProductFinderCard from '../components/ProductFinderCard';
 import StoreLocatorModal from '../components/StoreLocatorModal';
 import { PRIORITY1_CATEGORIES } from '../data/priority1Data';
 import { SMARTPHONES_NOTIFICATION } from '../data/tier1Data';
@@ -399,108 +400,16 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                   </button>
                 </div>
               ) : (
-                <div className="pd21-grid">
-                  {filteredItems.map((item) => {
-                    const isComparing = compareSkus.includes(item.sku);
-                    const sp = Number(item.salePercent || 0);
-                    const effPrice =
-                      item.price != null && sp > 0
-                        ? Math.round(item.price * (1 - sp / 100))
-                        : item.price;
-                    return (
-                      <article key={item.sku} className="pd21-card">
-                        <div className="pd21-card__top">
-                          <label className="pd21-compare-toggle">
-                            <input
-                              type="checkbox"
-                              checked={isComparing}
-                              onChange={() => toggleCompare(item.sku)}
-                            />
-                            <span>Compare</span>
-                          </label>
-                          {sp > 0 ? (
-                            <span className="pd21-badge pd21-badge--sale">{sp}% OFF</span>
-                          ) : (
-                            item.isNew && <span className="pd21-badge">New</span>
-                          )}
-                        </div>
-
-                        <SmartLink href={item.learnMoreHref} className="pd21-card__image">
-                          <img src={item.img} alt={item.name} loading="lazy" />
-                        </SmartLink>
-
-                        <div className="pd21-card__colors">
-                          {(item.colors || []).map((c) => (
-                            <span
-                              key={c.name}
-                              className="pd21-swatch"
-                              style={{ backgroundColor: c.hex }}
-                              title={c.name}
-                            />
-                          ))}
-                        </div>
-
-                        <h2 className="pd21-card__title">
-                          <SmartLink href={item.learnMoreHref}>{item.name}</SmartLink>
-                        </h2>
-
-                        <div className="pd21-card__rating">
-                          <StarIcon className="pd21-star" />
-                          <span>{(item.rating || 4.5).toFixed(1)}</span>
-                          <span className="pd21-reviews">({item.reviewCount || 1})</span>
-                        </div>
-
-                        <ul className="pd21-card__highlights">
-                          {(item.highlights || []).map((h) => (
-                            <li key={h}>{h}</li>
-                          ))}
-                        </ul>
-
-                        {effPrice != null ? (
-                          <p className="pd21-card__price">
-                            {sp > 0 && (
-                              <span className="pk-price-strike">{formatPKR(item.price)}</span>
-                            )}
-                            <span>{formatPKR(effPrice)}</span>
-                          </p>
-                        ) : (
-                          <p className="pd21-card__price pd21-card__price--retail">
-                            Where to buy
-                          </p>
-                        )}
-
-                        <p className={`pd21-stock ${item.inStock ? 'in' : 'out'}`}>
-                          {item.inStock
-                            ? 'In Stock'
-                            : item.retailOnly
-                            ? 'Retail Availability Only'
-                            : 'Out of Stock'}
-                        </p>
-
-                        <div className="pd21-card__actions">
-                          {item.price != null ? (
-                            <SmartLink href={item.buyHref} className="cta cta--contained">
-                              {item.inStock ? 'Buy now' : 'View details'}
-                            </SmartLink>
-                          ) : (
-                            <button
-                              type="button"
-                              className="cta cta--contained"
-                              onClick={() => setStoreModalProduct(item.name)}
-                            >
-                              Where to buy
-                            </button>
-                          )}
-                          <SmartLink
-                            href={item.learnMoreHref}
-                            className="cta cta--outlined cta--black"
-                          >
-                            Learn more
-                          </SmartLink>
-                        </div>
-                      </article>
-                    );
-                  })}
+                <div className="pd21-grid pd21-grid--modern">
+                  {filteredItems.map((item) => (
+                    <ProductFinderCard
+                      key={item.sku}
+                      product={item}
+                      isComparing={compareSkus.includes(item.sku)}
+                      onToggleCompare={toggleCompare}
+                      onStoreLocator={(prod) => setStoreModalProduct(prod.name)}
+                    />
+                  ))}
                 </div>
               )}
             </div>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SmartLink from '../components/SmartLink';
+import ProductFinderCard from '../components/ProductFinderCard';
 import {
   SMARTPHONES_NOTIFICATION,
   SMARTPHONES_QUICK_FILTERS,
@@ -334,90 +335,15 @@ export default function SmartphonesPage() {
                   </button>
                 </div>
               ) : (
-                <div className="pd21-grid">
-                  {filteredPhones.map((phone) => {
-                    const isComparing = compareSkus.includes(phone.sku);
-                    const sp = Number(phone.salePercent || 0);
-                    const effPrice =
-                      phone.price != null && sp > 0
-                        ? Math.round(phone.price * (1 - sp / 100))
-                        : phone.price;
-                    return (
-                      <article key={phone.sku} className="pd21-card">
-                        <div className="pd21-card__top">
-                          <label className="pd21-compare-toggle">
-                            <input
-                              type="checkbox"
-                              checked={isComparing}
-                              onChange={() => toggleCompare(phone.sku)}
-                            />
-                            <span>Compare</span>
-                          </label>
-                          {sp > 0 ? (
-                            <span className="pd21-badge pd21-badge--sale">{sp}% OFF</span>
-                          ) : (
-                            phone.isNew && <span className="pd21-badge">New</span>
-                          )}
-                        </div>
-
-                        <SmartLink href={phone.learnMoreHref} className="pd21-card__image">
-                          <img src={phone.img} alt={phone.name} loading="lazy" />
-                        </SmartLink>
-
-                        <div className="pd21-card__colors">
-                          {phone.colors.map((c) => (
-                            <span
-                              key={c.name}
-                              className="pd21-swatch"
-                              style={{ backgroundColor: c.hex }}
-                              title={c.name}
-                            />
-                          ))}
-                        </div>
-
-                        <h2 className="pd21-card__title">
-                          <SmartLink href={phone.learnMoreHref}>{phone.name}</SmartLink>
-                        </h2>
-
-                        <div className="pd21-card__rating">
-                          <StarIcon className="pd21-star" />
-                          <span>{phone.rating.toFixed(1)}</span>
-                          <span className="pd21-reviews">({phone.reviewCount})</span>
-                        </div>
-
-                        <ul className="pd21-card__highlights">
-                          {phone.highlights.map((h) => (
-                            <li key={h}>{h}</li>
-                          ))}
-                        </ul>
-
-                        <p className="pd21-card__price">
-                          {sp > 0 && phone.price != null && (
-                            <span className="pk-price-strike">{formatPKR(phone.price)}</span>
-                          )}
-                          <span>{formatPKR(effPrice)}</span>
-                        </p>
-                        <p className={`pd21-stock ${phone.inStock ? 'in' : 'out'}`}>
-                          {phone.inStock ? 'In Stock' : 'Out of Stock'}
-                        </p>
-
-                        <div className="pd21-card__actions">
-                          <SmartLink
-                            href={phone.buyHref}
-                            className="cta cta--contained"
-                          >
-                            {phone.inStock ? 'Buy now' : 'View details'}
-                          </SmartLink>
-                          <SmartLink
-                            href={phone.learnMoreHref}
-                            className="cta cta--outlined cta--black"
-                          >
-                            Learn more
-                          </SmartLink>
-                        </div>
-                      </article>
-                    );
-                  })}
+                <div className="pd21-grid pd21-grid--modern">
+                  {filteredPhones.map((phone) => (
+                    <ProductFinderCard
+                      key={phone.sku}
+                      product={phone}
+                      isComparing={compareSkus.includes(phone.sku)}
+                      onToggleCompare={toggleCompare}
+                    />
+                  ))}
                 </div>
               )}
             </div>
