@@ -93,10 +93,21 @@ export default function FloatingWidgets() {
 
   const bodyEndRef = useRef(null);
 
+  const getMaxLauncherBottom = () => {
+    const headerHeight =
+      document.getElementById('header')?.getBoundingClientRect().height || 96;
+    const avatarHeight = 64;
+    const topMarginGap = 28;
+    return Math.max(
+      MIN_LAUNCHER_BOTTOM,
+      window.innerHeight - (headerHeight + avatarHeight + topMarginGap)
+    );
+  };
+
   useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 320);
     const onResize = () => {
-      const maxBottom = Math.max(MIN_LAUNCHER_BOTTOM, window.innerHeight - 150);
+      const maxBottom = getMaxLauncherBottom();
       setLauncherBottom((prev) => Math.min(Math.max(prev, MIN_LAUNCHER_BOTTOM), maxBottom));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -125,7 +136,7 @@ export default function FloatingWidgets() {
         dragStateRef.current.moved = true;
         setIsDragging(true);
       }
-      const maxBottom = Math.max(MIN_LAUNCHER_BOTTOM, window.innerHeight - 150);
+      const maxBottom = getMaxLauncherBottom();
       const nextBottom = Math.min(
         Math.max(dragStateRef.current.startBottom + deltaY, MIN_LAUNCHER_BOTTOM),
         maxBottom
