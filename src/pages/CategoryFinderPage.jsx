@@ -402,6 +402,11 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                 <div className="pd21-grid">
                   {filteredItems.map((item) => {
                     const isComparing = compareSkus.includes(item.sku);
+                    const sp = Number(item.salePercent || 0);
+                    const effPrice =
+                      item.price != null && sp > 0
+                        ? Math.round(item.price * (1 - sp / 100))
+                        : item.price;
                     return (
                       <article key={item.sku} className="pd21-card">
                         <div className="pd21-card__top">
@@ -413,7 +418,11 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                             />
                             <span>Compare</span>
                           </label>
-                          {item.isNew && <span className="pd21-badge">New</span>}
+                          {sp > 0 ? (
+                            <span className="pd21-badge pd21-badge--sale">{sp}% OFF</span>
+                          ) : (
+                            item.isNew && <span className="pd21-badge">New</span>
+                          )}
                         </div>
 
                         <SmartLink href={item.learnMoreHref} className="pd21-card__image">
@@ -447,8 +456,13 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                           ))}
                         </ul>
 
-                        {item.price != null ? (
-                          <p className="pd21-card__price">{formatPKR(item.price)}</p>
+                        {effPrice != null ? (
+                          <p className="pd21-card__price">
+                            {sp > 0 && (
+                              <span className="pk-price-strike">{formatPKR(item.price)}</span>
+                            )}
+                            <span>{formatPKR(effPrice)}</span>
+                          </p>
                         ) : (
                           <p className="pd21-card__price pd21-card__price--retail">
                             Where to buy

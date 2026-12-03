@@ -392,26 +392,6 @@ export default function Navbar({
                           </li>
                         </>
                       )}
-                      <li>
-                        <SmartLink
-                          className="nv00-gnb-v5__utility-menu"
-                          href="/pk/cart"
-                          onClick={() => setAccountDropdownOpen(false)}
-                        >
-                          Shopping Basket
-                        </SmartLink>
-                      </li>
-                      {isAdmin && (
-                        <li>
-                          <SmartLink
-                            className="nv00-gnb-v5__utility-menu"
-                            href="/pk/admin"
-                            onClick={() => setAccountDropdownOpen(false)}
-                          >
-                            Admin Console
-                          </SmartLink>
-                        </li>
-                      )}
                     </ul>
                   </div>
                 </li>

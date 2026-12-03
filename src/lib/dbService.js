@@ -89,13 +89,16 @@ export function mapStoreFromDb(row) {
 }
 
 export function mapProductFromDb(row) {
+  const basePrice = row.price == null ? null : Number(row.price);
+  const salePercent = Math.max(0, Math.min(90, Number(row.sale_percent || 0)));
   return {
     sku: row.sku,
     slug: row.slug,
     name: row.name,
     category: row.category,
     series: row.series || '',
-    price: row.price == null ? null : Number(row.price),
+    price: basePrice,
+    salePercent,
     inStock: row.in_stock !== false,
     retailOnly: Boolean(row.retail_only),
     isNew: Boolean(row.is_new),
@@ -498,6 +501,9 @@ export async function updateProductOverrideDb(sku, patch) {
   if (!isSupabaseConfigured || !supabase) return;
   const payload = {};
   if (patch.price !== undefined) payload.price = patch.price;
+  if (patch.salePercent !== undefined) {
+    payload.sale_percent = Math.max(0, Math.min(90, Math.round(Number(patch.salePercent) || 0)));
+  }
   if (patch.inStock !== undefined) payload.in_stock = Boolean(patch.inStock);
   if (patch.name !== undefined) payload.name = patch.name;
   if (Object.keys(payload).length === 0) return;

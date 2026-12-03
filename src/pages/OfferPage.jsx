@@ -54,15 +54,27 @@ function mapCatalogItemToOffer(item) {
   const colorName = item.colorName || item.colors?.[0]?.name || 'Standard';
   const storage = item.storage || item.storageOptions?.[0] || item.sizeLabel || '';
 
+  const salePercent = Math.max(0, Math.min(90, Number(item.salePercent || 0)));
+  const basePrice = item.price ?? null;
+  const effectivePrice =
+    basePrice != null && salePercent > 0
+      ? Math.round(basePrice * (1 - salePercent / 100))
+      : basePrice;
+
   return {
     sku: item.sku,
     name: item.name,
     slug: item.slug,
     category: offerCategory,
     subCategory,
-    featured: Boolean(item.isNew || (item.popularScore && item.popularScore >= 94)),
-    badge: item.badge || (item.isNew ? 'New' : item.popularScore >= 96 ? 'Best Seller' : ''),
-    price: item.price ?? null,
+    featured: Boolean(item.isNew || salePercent > 0 || (item.popularScore && item.popularScore >= 94)),
+    badge:
+      salePercent > 0
+        ? `${salePercent}% OFF`
+        : item.badge || (item.isNew ? 'New' : item.popularScore >= 96 ? 'Best Seller' : ''),
+    salePercent,
+    originalPrice: basePrice,
+    price: effectivePrice,
     inStock: item.inStock !== false,
     retailOnly: Boolean(item.retailOnly),
     description:
@@ -189,7 +201,15 @@ export default function OfferPage() {
                 const canBuyOnline = product.price != null && !product.retailOnly && product.inStock;
                 return (
                   <article key={product.sku} className="pd22-card">
-                    {product.badge && <span className="pd22-card__badge">{product.badge}</span>}
+                    {product.badge && (
+                      <span
+                        className={`pd22-card__badge ${
+                          product.salePercent > 0 ? 'is-sale' : ''
+                        }`}
+                      >
+                        {product.badge}
+                      </span>
+                    )}
                     <SmartLink href={product.href} className="pd22-card__img-wrap">
                       <img src={product.img} alt={product.name} loading="lazy" />
                     </SmartLink>
@@ -204,9 +224,18 @@ export default function OfferPage() {
                       </h2>
                       <p className="pd22-card__desc">{product.description}</p>
                       <p className="pd22-card__price">
-                        {product.price != null
-                          ? formatPKR(product.price)
-                          : 'Available at Samsung Stores'}
+                        {product.price != null ? (
+                          <>
+                            {product.salePercent > 0 && product.originalPrice != null && (
+                              <span className="pk-price-strike">
+                                {formatPKR(product.originalPrice)}
+                              </span>
+                            )}
+                            <span>{formatPKR(product.price)}</span>
+                          </>
+                        ) : (
+                          'Available at Samsung Stores'
+                        )}
                       </p>
 
                       <div className="pd22-card__actions">

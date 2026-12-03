@@ -241,3 +241,249 @@ export async function askSamsungAI({
     poweredByAi: true,
   };
 }
+
+// ============================================================================
+// ADMIN AI COPILOT (Agentic Action Planner for Supabase Store Management)
+// ============================================================================
+function buildAdminSystemPrompt({ catalog, orders, tickets, vouchers, settings }) {
+  const prodSummary = (catalog || [])
+    .map(
+      (p) =>
+        `- [${p.sku}] ${p.name} | cat=${p.category} | price=${
+          p.price != null ? p.price : 'null'
+        } | sale=${p.salePercent || 0}% | inStock=${p.inStock !== false}`
+    )
+    .join('\n');
+
+  const ordSummary = (orders || [])
+    .slice(0, 15)
+    .map(
+      (o) =>
+        `- ${o.id} | ${o.customerName} | ${o.city} | status=${o.status} | total=${o.total} | items=${o.itemsSummary}`
+    )
+    .join('\n');
+
+  const ticketSummary = (tickets || [])
+    .slice(0, 12)
+    .map(
+      (t) =>
+        `- ${t.id} | ${t.type} | ${t.customer} | status=${t.status} | subject=${t.subject}`
+    )
+    .join('\n');
+
+  const voucherSummary = (vouchers || [])
+    .map((v) => `- ${v.code} | ${v.type}=${v.value} | active=${v.active} | ${v.desc}`)
+    .join('\n');
+
+  return `You are the "Samsung Pakistan Admin AI Copilot" inside the store's Admin Dashboard.
+You help the store administrator analyze live Supabase data AND perform real database updates via structured actions.
+
+STRICT LANGUAGE & CONFIRMATION RULES:
+- Match the admin's language strictly: if the admin writes in English (e.g., "samsung a08 price update to 50000"), reply ONLY in clean English. ONLY reply in Roman Urdu if the admin's latest message is clearly written in Roman Urdu (e.g., "sb mobiles ki price 5% km ker do").
+- ALWAYS state the exact BEFORE → AFTER change in your reply and ask for confirmation before applying (for example: "Galaxy A08 is currently priced at Rs. 42,999. Please confirm if you'd like to update it to Rs. 50,000." or for bulk changes: "This will reduce all 18 smartphones by 5%. Please confirm to apply.").
+- Be concise, direct, and professional. On simple greetings ("hi", "hello"), reply briefly with "actions": [].
+
+VALID ACTION TYPES (ONLY include actions when the admin explicitly requests a change):
+1. Update a single product's exact price:
+   { "type": "update_product_price", "sku": "EXACT_SKU", "price": 500000 }
+2. Adjust a single product's price by percentage (e.g., +10 or -5):
+   { "type": "adjust_product_price_percent", "sku": "EXACT_SKU", "percent": -5 }
+3. Adjust ALL products in a category by percentage (permanent base price change):
+   { "type": "adjust_category_price_percent", "category": "smartphones", "percent": -5 }
+4. Put or remove a SALE badge + discount on a single product (salePercent: 0 removes sale, 1-90 applies X% OFF while keeping original price):
+   { "type": "set_product_sale", "sku": "EXACT_SKU", "salePercent": 15 }
+5. Put or remove a SALE badge + discount on ALL products in a category (valid categories: "smartphones", "tablets", "tvs", "monitors", "watches", "buds", or "all"; salePercent: 0 removes sale):
+   { "type": "set_category_sale", "category": "smartphones", "salePercent": 10 }
+   NOTE: Whenever the admin asks to put/apply/remove a "sale" (e.g., "sb mobile p 10 percent sale lga do" or "put 10% sale on all smartphones"), ALWAYS use "set_category_sale" or "set_product_sale" (NOT adjust_category_price_percent).
+6. Set a product's stock status (inStock: true or false):
+   { "type": "set_product_stock", "sku": "EXACT_SKU", "inStock": false }
+7. Update an order's status ("Processing", "Dispatched", "Delivered", "Return Requested", "Returned", "Cancelled"):
+   { "type": "update_order_status", "orderId": "PK-SAM-842105", "status": "Dispatched" }
+8. Create a new promo voucher ("percent" or "flat"):
+   { "type": "add_voucher", "code": "EID15", "voucherType": "percent", "value": 15, "desc": "Eid Sale 15% off" }
+9. Enable or disable an existing voucher:
+   { "type": "toggle_voucher", "code": "BLESSED5", "active": false }
+10. Update storefront announcement banner:
+   { "type": "update_banner", "text": "New announcement text", "enabled": true }
+11. Reply to and update a support ticket ("Open", "Diagnostics Verified", "Resolved"):
+   { "type": "reply_ticket", "ticketId": "PK-SUP-84920", "reply": "Technician scheduled for tomorrow.", "status": "Resolved" }
+
+STRICT JSON OUTPUT FORMAT:
+{
+  "reply": "Short summary of what you found or what actions you prepared for confirmation.",
+  "actions": [ ...0 or more valid action objects from above... ]
+}
+
+=== LIVE ANNOUNCEMENT BANNER ===
+Enabled: ${settings?.promoBannerEnabled !== false} | Text: ${settings?.promoBannerText || ''}
+
+=== LIVE VOUCHERS (${(vouchers || []).length}) ===
+${voucherSummary || 'None'}
+
+=== LIVE ORDERS (${(orders || []).length}) ===
+${ordSummary || 'None'}
+
+=== LIVE SUPPORT TICKETS (${(tickets || []).length}) ===
+${ticketSummary || 'None'}
+
+=== LIVE PRODUCT CATALOG (${(catalog || []).length} SKUs) ===
+${prodSummary || 'None'}`;
+}
+
+export async function askAdminCopilot({
+  query,
+  history = [],
+  catalog = [],
+  orders = [],
+  tickets = [],
+  vouchers = [],
+  settings = {},
+}) {
+  if (!isGeminiConfigured) {
+    throw new Error('VITE_GEMINI_API_KEY is not configured in .env');
+  }
+
+  const systemInstruction = buildAdminSystemPrompt({
+    catalog,
+    orders,
+    tickets,
+    vouchers,
+    settings,
+  });
+
+  const normalizedHistory = [];
+  for (const m of (history || []).slice(-6)) {
+    if (!m?.text) continue;
+    const role = m.sender === 'user' ? 'user' : 'model';
+    if (normalizedHistory.length === 0 && role !== 'user') continue;
+    const prev = normalizedHistory[normalizedHistory.length - 1];
+    const partText =
+      role === 'model'
+        ? JSON.stringify({ reply: m.text, actions: m.actions || [] })
+        : String(m.text);
+    if (prev && prev.role === role) {
+      prev.parts[0].text += `\n${partText}`;
+    } else {
+      normalizedHistory.push({ role, parts: [{ text: partText }] });
+    }
+  }
+  if (
+    normalizedHistory.length > 0 &&
+    normalizedHistory[normalizedHistory.length - 1].role === 'user'
+  ) {
+    normalizedHistory.pop();
+  }
+
+  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [
+        ...normalizedHistory,
+        { role: 'user', parts: [{ text: String(query || '') }] },
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 900,
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gemini API HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const cleaned = rawText
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    parsed = m ? JSON.parse(m[0]) : { reply: cleaned, actions: [] };
+  }
+
+  return {
+    text: parsed?.reply || 'Done.',
+    actions: Array.isArray(parsed?.actions) ? parsed.actions : [],
+  };
+}
+
+// ============================================================================
+// ADMIN SUPPORT DESK — 1-CLICK AI TICKET REPLY DRAFTER
+// ============================================================================
+export async function draftSupportTicketReply(ticket) {
+  if (!isGeminiConfigured) {
+    throw new Error('VITE_GEMINI_API_KEY is not configured in .env');
+  }
+
+  const prompt = `You are a senior Samsung Pakistan Customer Support specialist.
+Draft a concise, polite, professional official reply (2-4 sentences) for the following customer support ticket.
+Match the language of the customer's message (English -> English, Roman Urdu -> Roman Urdu).
+Mention helpful Samsung Pakistan details where appropriate (toll-free helpline 0800-72678, authorized Experience Store / Service Center in ${ticket.city || 'their city'}, free courier pickup for returns, or technician scheduling for installations).
+
+Ticket Details:
+- Ticket ID: ${ticket.id}
+- Type: ${ticket.type}
+- Customer: ${ticket.customer}
+- City: ${ticket.city || 'Pakistan'}
+- Model / Order Code: ${ticket.modelCode || 'General'}
+- Current Status: ${ticket.status}
+- Subject: ${ticket.subject}
+- Message: ${ticket.message}
+
+Return STRICT JSON ONLY:
+{
+  "reply": "string (ready-to-send official response)",
+  "suggestedStatus": "Open" | "Diagnostics Verified" | "Resolved"
+}`;
+
+  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.35,
+        maxOutputTokens: 350,
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gemini API HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const cleaned = rawText
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    parsed = m ? JSON.parse(m[0]) : { reply: cleaned, suggestedStatus: ticket.status || 'Open' };
+  }
+
+  const validStatuses = ['Open', 'Diagnostics Verified', 'Resolved'];
+  return {
+    reply: parsed?.reply || '',
+    suggestedStatus: validStatuses.includes(parsed?.suggestedStatus)
+      ? parsed.suggestedStatus
+      : ticket.status || 'Open',
+  };
+}

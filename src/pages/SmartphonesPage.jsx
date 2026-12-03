@@ -337,6 +337,11 @@ export default function SmartphonesPage() {
                 <div className="pd21-grid">
                   {filteredPhones.map((phone) => {
                     const isComparing = compareSkus.includes(phone.sku);
+                    const sp = Number(phone.salePercent || 0);
+                    const effPrice =
+                      phone.price != null && sp > 0
+                        ? Math.round(phone.price * (1 - sp / 100))
+                        : phone.price;
                     return (
                       <article key={phone.sku} className="pd21-card">
                         <div className="pd21-card__top">
@@ -348,7 +353,11 @@ export default function SmartphonesPage() {
                             />
                             <span>Compare</span>
                           </label>
-                          {phone.isNew && <span className="pd21-badge">New</span>}
+                          {sp > 0 ? (
+                            <span className="pd21-badge pd21-badge--sale">{sp}% OFF</span>
+                          ) : (
+                            phone.isNew && <span className="pd21-badge">New</span>
+                          )}
                         </div>
 
                         <SmartLink href={phone.learnMoreHref} className="pd21-card__image">
@@ -382,7 +391,12 @@ export default function SmartphonesPage() {
                           ))}
                         </ul>
 
-                        <p className="pd21-card__price">{formatPKR(phone.price)}</p>
+                        <p className="pd21-card__price">
+                          {sp > 0 && phone.price != null && (
+                            <span className="pk-price-strike">{formatPKR(phone.price)}</span>
+                          )}
+                          <span>{formatPKR(effPrice)}</span>
+                        </p>
                         <p className={`pd21-stock ${phone.inStock ? 'in' : 'out'}`}>
                           {phone.inStock ? 'In Stock' : 'Out of Stock'}
                         </p>

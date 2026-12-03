@@ -147,6 +147,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   category TEXT NOT NULL CHECK (category IN ('smartphones', 'tablets', 'tvs', 'monitors', 'watches', 'buds')),
   series TEXT NOT NULL DEFAULT '',
   price BIGINT,
+  sale_percent INTEGER NOT NULL DEFAULT 0 CHECK (sale_percent >= 0 AND sale_percent <= 90),
   in_stock BOOLEAN NOT NULL DEFAULT TRUE,
   retail_only BOOLEAN NOT NULL DEFAULT FALSE,
   is_new BOOLEAN NOT NULL DEFAULT FALSE,
@@ -168,6 +169,7 @@ CREATE TABLE IF NOT EXISTS public.products (
 
 CREATE INDEX IF NOT EXISTS idx_products_category ON public.products(category);
 CREATE INDEX IF NOT EXISTS idx_products_slug ON public.products(slug);
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS sale_percent INTEGER NOT NULL DEFAULT 0;
 
 DROP TRIGGER IF EXISTS trg_products_updated_at ON public.products;
 CREATE TRIGGER trg_products_updated_at

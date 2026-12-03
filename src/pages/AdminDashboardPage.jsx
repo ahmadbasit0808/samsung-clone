@@ -4,6 +4,8 @@ import { useAdmin } from '../context/AdminContext';
 import { useAuth } from '../context/AuthContext';
 import { formatPKR } from '../context/CartContext';
 import { SamsungLogo, CloseIcon } from '../components/Icons';
+import AdminAiCopilot from '../components/AdminAiCopilot';
+import { draftSupportTicketReply, isGeminiConfigured } from '../lib/aiService';
 import '../styles/adminAuth.css';
 
 const SIDEBAR_GROUPS = [
@@ -168,6 +170,21 @@ export default function AdminDashboardPage() {
   const [adminPassword, setAdminPassword] = useState('');
   const [adminAuthErr, setAdminAuthErr] = useState('');
   const [adminSigningIn, setAdminSigningIn] = useState(false);
+  const [draftingAiReply, setDraftingAiReply] = useState(false);
+
+  const handleDraftAiReply = async () => {
+    if (!selectedTicket || draftingAiReply) return;
+    setDraftingAiReply(true);
+    try {
+      const res = await draftSupportTicketReply(selectedTicket);
+      if (res?.reply) setReplyDraft(res.reply);
+      if (res?.suggestedStatus) setTicketStatusDraft(res.suggestedStatus);
+    } catch {
+      // keep existing draft if API call fails
+    } finally {
+      setDraftingAiReply(false);
+    }
+  };
 
   const handleAdminSignIn = async (e) => {
     e.preventDefault();
@@ -889,6 +906,7 @@ export default function AdminDashboardPage() {
                       <th>SKU</th>
                       <th>Category</th>
                       <th>Price (PKR)</th>
+                      <th>Sale</th>
                       <th>Stock</th>
                       <th>Preview</th>
                     </tr>
@@ -936,8 +954,43 @@ export default function AdminDashboardPage() {
                                   setPriceDraft(String(item.price));
                                 }}
                               >
-                                {formatPKR(item.price)}
+                                {item.salePercent > 0 ? (
+                                  <>
+                                    <span style={{ textDecoration: 'line-through', color: '#888', fontWeight: 400, marginRight: 6, fontSize: 12 }}>
+                                      {formatPKR(item.price)}
+                                    </span>
+                                    <span>
+                                      {formatPKR(Math.round(item.price * (1 - item.salePercent / 100)))}
+                                    </span>
+                                  </>
+                                ) : (
+                                  formatPKR(item.price)
+                                )}
                               </button>
+                            )}
+                          </td>
+                          <td>
+                            {item.price == null ? (
+                              <span className="adm-muted">&mdash;</span>
+                            ) : (
+                              <select
+                                className="adm-mini-select"
+                                value={item.salePercent || 0}
+                                aria-label={`Sale percent for ${item.name}`}
+                                onChange={(e) =>
+                                  updateProductOverride(item.sku, {
+                                    salePercent: Number(e.target.value) || 0,
+                                  })
+                                }
+                              >
+                                <option value={0}>No Sale</option>
+                                <option value={5}>5% OFF</option>
+                                <option value={10}>10% OFF</option>
+                                <option value={15}>15% OFF</option>
+                                <option value={20}>20% OFF</option>
+                                <option value={25}>25% OFF</option>
+                                <option value={30}>30% OFF</option>
+                              </select>
                             )}
                           </td>
                           <td>
@@ -1551,16 +1604,30 @@ export default function AdminDashboardPage() {
             </div>
 
             <form className="support-modal-form" onSubmit={handleSaveTicketModal}>
-              <select
-                value={ticketStatusDraft}
-                onChange={(e) => setTicketStatusDraft(e.target.value)}
-              >
-                <option value="Open">Open</option>
-                <option value="Diagnostics Verified">Diagnostics Verified</option>
-                <option value="Resolved">Resolved</option>
-              </select>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
+                <select
+                  style={{ flex: 1 }}
+                  value={ticketStatusDraft}
+                  onChange={(e) => setTicketStatusDraft(e.target.value)}
+                >
+                  <option value="Open">Open</option>
+                  <option value="Diagnostics Verified">Diagnostics Verified</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                {isGeminiConfigured && (
+                  <button
+                    type="button"
+                    className="adm-btn-outline"
+                    disabled={draftingAiReply}
+                    onClick={handleDraftAiReply}
+                    style={{ whiteSpace: 'nowrap', borderColor: '#1428a0', color: '#1428a0', fontWeight: 700 }}
+                  >
+                    {draftingAiReply ? 'Drafting AI Reply...' : 'Draft AI Reply'}
+                  </button>
+                )}
+              </div>
               <textarea
-                rows="3"
+                rows="4"
                 placeholder="Write official Samsung Support response..."
                 value={replyDraft}
                 onChange={(e) => setReplyDraft(e.target.value)}
@@ -1581,6 +1648,8 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      <AdminAiCopilot />
     </div>
   );
 }

@@ -94,6 +94,30 @@ export default function FloatingWidgets() {
   const [regSubmittedMap, setRegSubmittedMap] = useState({});
 
   const bodyEndRef = useRef(null);
+  const wrapperRef = useRef(null);
+
+  // Close chat window when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!chatOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+        setMenuOpen(false);
+        setChatOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setChatOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [chatOpen]);
 
   const getMaxLauncherBottom = () => {
     const headerHeight =
@@ -497,6 +521,7 @@ export default function FloatingWidgets() {
       )}
 
       <div
+        ref={wrapperRef}
         className={`sam-ai-wrapper ${chatOpen ? 'is-open' : ''} ${
           isDragging ? 'is-dragging' : ''
         }`}

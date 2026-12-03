@@ -14,16 +14,22 @@ export default function ProductCarousel() {
       .slice()
       .sort((a, b) => (b.popularScore || 0) - (a.popularScore || 0))
       .slice(0, 10)
-      .map((p) => ({
-        modelCode: p.sku,
-        fullName: p.name,
-        displayName: p.name,
-        img: p.img,
-        mobileImg: p.img,
-        alt: p.name,
-        href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
-        price: formatPKR(p.price),
-      }));
+      .map((p) => {
+        const sp = Number(p.salePercent || 0);
+        const eff = sp > 0 ? Math.round(p.price * (1 - sp / 100)) : p.price;
+        return {
+          modelCode: p.sku,
+          fullName: p.name,
+          displayName: p.name,
+          img: p.img,
+          mobileImg: p.img,
+          alt: p.name,
+          href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
+          price: formatPKR(eff),
+          originalPrice: sp > 0 ? formatPKR(p.price) : null,
+          salePercent: sp,
+        };
+      });
   }, [catalog]);
 
   const {

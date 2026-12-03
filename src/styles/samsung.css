@@ -9417,3 +9417,22 @@ video {
   height: 16px;
   display: block;
 }
+
+/* ==========================================================================
+   LIVE PRODUCT SALE BADGES & STRIKETHROUGH PRICING
+   ========================================================================== */
+.pd22-card__badge.is-sale,
+.pd21-badge--sale {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.pk-price-strike {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #888888;
+  text-decoration: line-through;
+}
