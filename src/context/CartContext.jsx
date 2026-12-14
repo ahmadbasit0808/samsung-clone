@@ -1,12 +1,18 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+} from "react";
 
 const CartContext = createContext(null);
 
 const DEFAULT_CART = [];
 
-export function formatPKR(amount, symbol = 'Rs.') {
+export function formatPKR(amount, symbol = "Rs.") {
   const num = Number(amount) || 0;
-  return `${symbol} ${num.toLocaleString('en-US', {
+  return `${symbol} ${num.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -15,7 +21,7 @@ export function formatPKR(amount, symbol = 'Rs.') {
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
     try {
-      const saved = localStorage.getItem('samsung_pk_cart_v1');
+      const saved = localStorage.getItem("samsung_pk_cart_v1");
       if (saved) return JSON.parse(saved);
     } catch {
       // ignore storage errors
@@ -29,7 +35,7 @@ export function CartProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('samsung_pk_cart_v1', JSON.stringify(items));
+      localStorage.setItem("samsung_pk_cart_v1", JSON.stringify(items));
     } catch {
       // ignore storage errors
     }
@@ -45,10 +51,17 @@ export function CartProvider({ children }) {
       const idx = prev.findIndex((i) => i.sku === product.sku);
       if (idx > -1) {
         return prev.map((item, k) =>
-          k === idx ? { ...item, qty: item.qty + (product.qty || 1) } : item
+          k === idx ? { ...item, qty: item.qty + (product.qty || 1) } : item,
         );
       }
-      return [...prev, { ...product, qty: product.qty || 1, inStock: product.inStock !== false }];
+      return [
+        ...prev,
+        {
+          ...product,
+          qty: product.qty || 1,
+          inStock: product.inStock !== false,
+        },
+      ];
     });
     showToast(`${product.name} added to your shopping basket.`);
   };
@@ -57,9 +70,11 @@ export function CartProvider({ children }) {
     setItems((prev) =>
       prev
         .map((item) =>
-          item.sku === sku ? { ...item, qty: Math.max(0, item.qty + delta) } : item
+          item.sku === sku
+            ? { ...item, qty: Math.max(0, item.qty + delta) }
+            : item,
         )
-        .filter((item) => item.qty > 0)
+        .filter((item) => item.qty > 0),
     );
   };
 
@@ -81,21 +96,26 @@ export function CartProvider({ children }) {
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
-    [items]
+    [items],
   );
 
   const totalCount = useMemo(
     () => items.reduce((sum, item) => sum + item.qty, 0),
-    [items]
+    [items],
   );
 
   const tradeInDiscount = tradeIn ? Math.min(tradeIn.discount, subtotal) : 0;
   const rawVoucher = !voucher
     ? 0
-    : voucher.type === 'flat'
-    ? Number(voucher.value || 0)
-    : Math.round(subtotal * (voucher.percent ?? (Number(voucher.value || 0) / 100)));
-  const voucherDiscount = Math.min(rawVoucher, Math.max(0, subtotal - tradeInDiscount));
+    : voucher.type === "flat"
+      ? Number(voucher.value || 0)
+      : Math.round(
+          subtotal * (voucher.percent ?? Number(voucher.value || 0) / 100),
+        );
+  const voucherDiscount = Math.min(
+    rawVoucher,
+    Math.max(0, subtotal - tradeInDiscount),
+  );
   const grandTotal = Math.max(0, subtotal - tradeInDiscount - voucherDiscount);
 
   return (
@@ -126,6 +146,6 @@ export function CartProvider({ children }) {
 
 export function useCart() {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used within CartProvider');
+  if (!ctx) throw new Error("useCart must be used within CartProvider");
   return ctx;
 }

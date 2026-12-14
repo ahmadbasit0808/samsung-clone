@@ -1,9 +1,9 @@
-import React, { useMemo } from 'react';
-import SmartLink from './SmartLink';
-import { useAdmin } from '../context/AdminContext';
-import { formatPKR } from '../context/CartContext';
-import { useHorizontalCarousel } from '../hooks/useHorizontalCarousel';
-import { CarouselArrowIcon, PrevChevronIcon, NextChevronIcon } from './Icons';
+import React, { useMemo } from "react";
+import SmartLink from "./SmartLink";
+import { useAdmin } from "../context/AdminContext";
+import { formatPKR } from "../context/CartContext";
+import { useHorizontalCarousel } from "../hooks/useHorizontalCarousel";
+import { CarouselArrowIcon, PrevChevronIcon, NextChevronIcon } from "./Icons";
 
 export default function ProductCarousel() {
   const { catalog } = useAdmin();
@@ -71,7 +71,10 @@ export default function ProductCarousel() {
                   >
                     <div className="co78-recommended-product-carousel__image">
                       <picture>
-                        <source media="(max-width: 767px)" srcSet={product.mobileImg} />
+                        <source
+                          media="(max-width: 767px)"
+                          srcSet={product.mobileImg}
+                        />
                         <img
                           src={product.img}
                           alt={product.alt}
@@ -103,7 +106,7 @@ export default function ProductCarousel() {
                 type="button"
                 className="screen-indicator screen-indicator--prev"
                 disabled={!canPrev}
-                onClick={() => scrollByStep('prev')}
+                onClick={() => scrollByStep("prev")}
                 aria-label="Previous"
               >
                 <PrevChevronIcon className="icon" />
@@ -112,7 +115,7 @@ export default function ProductCarousel() {
                 type="button"
                 className="screen-indicator screen-indicator--next"
                 disabled={!canNext}
-                onClick={() => scrollByStep('next')}
+                onClick={() => scrollByStep("next")}
                 aria-label="Next"
               >
                 <NextChevronIcon className="icon" />
@@ -133,7 +136,7 @@ export default function ProductCarousel() {
                   type="button"
                   className="progressbar-indicator__arrow"
                   disabled={!canPrev}
-                  onClick={() => scrollByStep('prev')}
+                  onClick={() => scrollByStep("prev")}
                   aria-label="Previous"
                 >
                   <CarouselArrowIcon direction="prev" />
@@ -142,7 +145,7 @@ export default function ProductCarousel() {
                   type="button"
                   className="progressbar-indicator__arrow"
                   disabled={!canNext}
-                  onClick={() => scrollByStep('next')}
+                  onClick={() => scrollByStep("next")}
                   aria-label="Next"
                 >
                   <CarouselArrowIcon direction="next" />

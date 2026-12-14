@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from "react";
 
 export function useHorizontalCarousel(itemCount) {
   const trackRef = useRef(null);
@@ -30,19 +30,21 @@ export function useHorizontalCarousel(itemCount) {
     if (!el) return undefined;
 
     const onResize = () => syncScrollState();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [syncScrollState, itemCount]);
 
   const scrollByStep = useCallback((direction) => {
     const el = trackRef.current;
     if (!el) return;
     const firstCard = el.firstElementChild;
-    const cardWidth = firstCard ? firstCard.getBoundingClientRect().width + 16 : 300;
+    const cardWidth = firstCard
+      ? firstCard.getBoundingClientRect().width + 16
+      : 300;
     const step = window.innerWidth >= 768 ? cardWidth * 2 : cardWidth;
     el.scrollBy({
-      left: direction === 'next' ? step : -step,
-      behavior: 'smooth',
+      left: direction === "next" ? step : -step,
+      behavior: "smooth",
     });
   }, []);
 

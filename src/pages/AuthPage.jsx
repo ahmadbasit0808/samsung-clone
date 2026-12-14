@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
-import { useAuth } from '../context/AuthContext';
-import { AUTH_SIGNUP_TERMS } from '../data/s26AndSupportData';
-import { CloseIcon } from '../components/Icons';
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
+import { useAuth } from "../context/AuthContext";
+import { AUTH_SIGNUP_TERMS } from "../data/s26AndSupportData";
+import { CloseIcon } from "../components/Icons";
 
-export default function AuthPage({ initialMode = 'signin' }) {
+export default function AuthPage({ initialMode = "signin" }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, rememberedId, signIn, signUp, signOut } = useAuth();
@@ -14,14 +14,14 @@ export default function AuthPage({ initialMode = 'signin' }) {
   const [step, setStep] = useState(1);
 
   // Sign-In state
-  const [email, setEmail] = useState(rememberedId || '');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(rememberedId || "");
+  const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(Boolean(rememberedId));
-  const [authError, setAuthError] = useState('');
+  const [authError, setAuthError] = useState("");
   const [showFindIdModal, setShowFindIdModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [findIdPhone, setFindIdPhone] = useState('');
-  const [findIdResult, setFindIdResult] = useState('');
+  const [findIdPhone, setFindIdPhone] = useState("");
+  const [findIdResult, setFindIdResult] = useState("");
 
   // Create-Account consent & profile state
   const [consents, setConsents] = useState({
@@ -30,14 +30,14 @@ export default function AuthPage({ initialMode = 'signin' }) {
     customisationService: false,
     marketingOffers: false,
   });
-  const [fullName, setFullName] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   useEffect(() => {
     setMode(initialMode);
     setStep(1);
-    setAuthError('');
+    setAuthError("");
   }, [initialMode, location.pathname]);
 
   const allConsentsChecked =
@@ -46,7 +46,8 @@ export default function AuthPage({ initialMode = 'signin' }) {
     consents.customisationService &&
     consents.marketingOffers;
 
-  const requiredConsentsChecked = consents.privacyNotice && consents.termsConditions;
+  const requiredConsentsChecked =
+    consents.privacyNotice && consents.termsConditions;
 
   const toggleAllConsents = (checked) => {
     setConsents({
@@ -59,9 +60,11 @@ export default function AuthPage({ initialMode = 'signin' }) {
 
   const handleSignInNext = (e) => {
     e.preventDefault();
-    setAuthError('');
-    if (!email.trim() || !email.includes('@')) {
-      setAuthError('Enter a valid email address associated with your Samsung Account.');
+    setAuthError("");
+    if (!email.trim() || !email.includes("@")) {
+      setAuthError(
+        "Enter a valid email address associated with your Samsung Account.",
+      );
       return;
     }
     setStep(2);
@@ -69,57 +72,61 @@ export default function AuthPage({ initialMode = 'signin' }) {
 
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
-    setAuthError('');
+    setAuthError("");
     if (password.trim().length < 6) {
-      setAuthError('Please enter your password (minimum 6 characters).');
+      setAuthError("Please enter your password (minimum 6 characters).");
       return;
     }
     const res = await signIn({
       email,
       password,
       rememberId: rememberMe,
-      provider: 'Samsung Account',
+      provider: "Samsung Account",
     });
     if (res?.error) {
       setAuthError(res.error);
       return;
     }
     const isAdminLogin =
-      res?.user?.role === 'admin' ||
-      String(res?.user?.email || email || '').trim().toLowerCase() === 'ahmadbasit.dev@gmail.com';
-    navigate(isAdminLogin ? '/pk/admin' : '/pk/profile');
+      res?.user?.role === "admin" ||
+      String(res?.user?.email || email || "")
+        .trim()
+        .toLowerCase() === "ahmadbasit.dev@gmail.com";
+    navigate(isAdminLogin ? "/pk/admin" : "/pk/profile");
   };
 
   const handleGoogleSignIn = async () => {
     const res = await signIn({
-      email: 'ahmad.galaxy@gmail.com',
-      name: 'Ahmad (Google)',
+      email: "ahmad.galaxy@gmail.com",
+      name: "Ahmad (Google)",
       rememberId: true,
-      provider: 'Google',
+      provider: "Google",
     });
     if (res?.error) {
       setAuthError(res.error);
       return;
     }
-    if (res?.user) navigate('/pk/profile');
+    if (res?.user) navigate("/pk/profile");
   };
 
   const handleQrComplete = async () => {
     setShowQrModal(false);
     await signIn({
-      email: 'galaxy.s26.owner@samsung-pk.demo',
-      name: 'Galaxy Mobile Session',
+      email: "galaxy.s26.owner@samsung-pk.demo",
+      name: "Galaxy Mobile Session",
       rememberId: true,
-      provider: 'QR Code',
+      provider: "QR Code",
     });
-    navigate('/pk/profile');
+    navigate("/pk/profile");
   };
 
   const handleCreateAccountConsent = (e) => {
     e.preventDefault();
-    setAuthError('');
+    setAuthError("");
     if (!requiredConsentsChecked) {
-      setAuthError('Please agree to both Privacy Notice and Terms and Conditions to continue.');
+      setAuthError(
+        "Please agree to both Privacy Notice and Terms and Conditions to continue.",
+      );
       return;
     }
     setStep(2);
@@ -127,17 +134,17 @@ export default function AuthPage({ initialMode = 'signin' }) {
 
   const handleCreateAccountSubmit = async (e) => {
     e.preventDefault();
-    setAuthError('');
-    if (!email.trim() || !email.includes('@')) {
-      setAuthError('Please enter a valid email address.');
+    setAuthError("");
+    if (!email.trim() || !email.includes("@")) {
+      setAuthError("Please enter a valid email address.");
       return;
     }
     if (signupPassword.length < 6) {
-      setAuthError('Password must be at least 6 characters.');
+      setAuthError("Password must be at least 6 characters.");
       return;
     }
     if (signupPassword !== confirmPassword) {
-      setAuthError('Passwords do not match.');
+      setAuthError("Passwords do not match.");
       return;
     }
     const res = await signUp({
@@ -152,10 +159,12 @@ export default function AuthPage({ initialMode = 'signin' }) {
       return;
     }
     if (res?.needsEmailConfirmation) {
-      setAuthError('Account created! Please check your email to confirm your Samsung Account, then sign in.');
+      setAuthError(
+        "Account created! Please check your email to confirm your Samsung Account, then sign in.",
+      );
       return;
     }
-    navigate('/pk/profile');
+    navigate("/pk/profile");
   };
 
   if (user) {
@@ -182,10 +191,16 @@ export default function AuthPage({ initialMode = 'signin' }) {
               <em>Signed in via {user.provider}</em>
             </div>
             <div className="auth-signed-in-actions">
-              <SmartLink href="/pk/cart" className="cta cta--contained cta--blue">
+              <SmartLink
+                href="/pk/cart"
+                className="cta cta--contained cta--blue"
+              >
                 View Shopping Basket
               </SmartLink>
-              <SmartLink href="/pk/support/" className="cta cta--outlined cta--black">
+              <SmartLink
+                href="/pk/support/"
+                className="cta cta--outlined cta--black"
+              >
                 Samsung Support Hub
               </SmartLink>
               <button
@@ -217,14 +232,16 @@ export default function AuthPage({ initialMode = 'signin' }) {
       </div>
 
       <div className="auth-body">
-        {mode === 'signin' ? (
+        {mode === "signin" ? (
           <div className="auth-card">
             <h1 className="auth-card__title">
               One account. Any device.
               <br />
               Just for you.
             </h1>
-            <p className="auth-card__subtitle">Sign in to your Samsung account</p>
+            <p className="auth-card__subtitle">
+              Sign in to your Samsung account
+            </p>
 
             {authError && (
               <div className="auth-error" role="alert">
@@ -268,7 +285,7 @@ export default function AuthPage({ initialMode = 'signin' }) {
                     className="auth-link-btn"
                     onClick={() => {
                       setStep(1);
-                      setPassword('');
+                      setPassword("");
                     }}
                   >
                     Change
@@ -298,7 +315,7 @@ export default function AuthPage({ initialMode = 'signin' }) {
                 type="button"
                 className="auth-link-btn"
                 onClick={() => {
-                  setFindIdResult('');
+                  setFindIdResult("");
                   setShowFindIdModal(true);
                 }}
               >
@@ -308,7 +325,7 @@ export default function AuthPage({ initialMode = 'signin' }) {
               <button
                 type="button"
                 className="auth-link-btn"
-                onClick={() => navigate('/pk/signup')}
+                onClick={() => navigate("/pk/signup")}
               >
                 Create account
               </button>
@@ -324,11 +341,28 @@ export default function AuthPage({ initialMode = 'signin' }) {
                 className="auth-alt-btn"
                 onClick={handleGoogleSignIn}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
-                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.8c2.2-2 3.7-5 3.7-8.6z" />
-                  <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.6 0 12s.6 3.7 1.6 5.6l3.7-2.8z" />
-                  <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.8c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z" />
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="#EA4335"
+                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.8c2.2-2 3.7-5 3.7-8.6z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.6 0 12s.6 3.7 1.6 5.6l3.7-2.8z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.8c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"
+                  />
                 </svg>
                 <span>Sign in with Google</span>
               </button>
@@ -338,8 +372,16 @@ export default function AuthPage({ initialMode = 'signin' }) {
                 className="auth-alt-btn"
                 onClick={() => setShowQrModal(true)}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 2h2v2h-2v-2zm-2-2h2v2h-2v-2zm-2 4h2v2h-2v-2z" />
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 2h2v2h-2v-2zm-2-2h2v2h-2v-2zm-2 4h2v2h-2v-2z"
+                  />
                 </svg>
                 <span>Sign in with QR code</span>
               </button>
@@ -350,8 +392,8 @@ export default function AuthPage({ initialMode = 'signin' }) {
             <h1 className="auth-card__title">Create your Samsung account</h1>
             <p className="auth-card__subtitle">
               {step === 1
-                ? 'Review and accept terms to set up your Samsung account.'
-                : 'Enter your personal details to complete registration.'}
+                ? "Review and accept terms to set up your Samsung account."
+                : "Enter your personal details to complete registration."}
             </p>
 
             {authError && (
@@ -361,7 +403,10 @@ export default function AuthPage({ initialMode = 'signin' }) {
             )}
 
             {step === 1 ? (
-              <form className="auth-consent-form" onSubmit={handleCreateAccountConsent}>
+              <form
+                className="auth-consent-form"
+                onSubmit={handleCreateAccountConsent}
+              >
                 <label className="auth-consent-all">
                   <input
                     type="checkbox"
@@ -396,11 +441,14 @@ export default function AuthPage({ initialMode = 'signin' }) {
                   <button
                     type="button"
                     className="cta cta--outlined cta--black"
-                    onClick={() => navigate('/pk/signin')}
+                    onClick={() => navigate("/pk/signin")}
                   >
                     Back to Sign in
                   </button>
-                  <button type="submit" className="auth-submit-btn auth-submit-btn--inline">
+                  <button
+                    type="submit"
+                    className="auth-submit-btn auth-submit-btn--inline"
+                  >
                     Agree
                   </button>
                 </div>
@@ -460,7 +508,10 @@ export default function AuthPage({ initialMode = 'signin' }) {
                   >
                     Back
                   </button>
-                  <button type="submit" className="auth-submit-btn auth-submit-btn--inline">
+                  <button
+                    type="submit"
+                    className="auth-submit-btn auth-submit-btn--inline"
+                  >
                     Create account
                   </button>
                 </div>
@@ -503,7 +554,8 @@ export default function AuthPage({ initialMode = 'signin' }) {
             </button>
             <p className="layer-popup__title">Find your Samsung ID</p>
             <p className="layer-popup__desc">
-              Enter your recovery mobile number or alternate email to look up your registered ID.
+              Enter your recovery mobile number or alternate email to look up
+              your registered ID.
             </p>
             <form
               className="support-modal-form"
@@ -511,8 +563,8 @@ export default function AuthPage({ initialMode = 'signin' }) {
                 e.preventDefault();
                 setFindIdResult(
                   findIdPhone.trim()
-                    ? `Matched Samsung account: ${findIdPhone.trim().toLowerCase().includes('@') ? findIdPhone.trim() : 'member.galaxy@samsung-pk.demo'}`
-                    : 'Please enter a recovery phone number or email.'
+                    ? `Matched Samsung account: ${findIdPhone.trim().toLowerCase().includes("@") ? findIdPhone.trim() : "member.galaxy@samsung-pk.demo"}`
+                    : "Please enter a recovery phone number or email.",
                 );
               }}
             >
@@ -522,7 +574,9 @@ export default function AuthPage({ initialMode = 'signin' }) {
                 value={findIdPhone}
                 onChange={(e) => setFindIdPhone(e.target.value)}
               />
-              {findIdResult && <p className="support-track-msg">{findIdResult}</p>}
+              {findIdResult && (
+                <p className="support-track-msg">{findIdResult}</p>
+              )}
               <div className="layer-popup__cta-wrap">
                 <button type="submit" className="cta cta--contained cta--black">
                   Search ID
@@ -560,7 +614,8 @@ export default function AuthPage({ initialMode = 'signin' }) {
             </button>
             <p className="layer-popup__title">Sign in with QR code</p>
             <p className="layer-popup__desc">
-              Open Camera on your signed-in Galaxy smartphone and scan this code to approve sign-in.
+              Open Camera on your signed-in Galaxy smartphone and scan this code
+              to approve sign-in.
             </p>
             <div className="auth-qr-box" aria-hidden="true">
               <svg width="136" height="136" viewBox="0 0 120 120">

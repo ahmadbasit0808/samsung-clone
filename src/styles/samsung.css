@@ -8,7 +8,9 @@
   --samsung-blue: #1428a0;
   --samsung-accent: #2189ff;
   --samsung-max: 1440px;
-  --samsung-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --samsung-font:
+    "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Arial, sans-serif;
   --font-display: var(--samsung-font);
 }
 
@@ -170,7 +172,8 @@ video {
   width: 100%;
   background-color: transparent;
   border-bottom: 1px solid transparent;
-  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+  transition:
+    background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
@@ -271,7 +274,7 @@ video {
 }
 
 .nv00-gnb-v5__l0-menu-link::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
@@ -367,7 +370,8 @@ video {
   pointer-events: none;
   transform: translate3d(0, -8px, 0) scale(0.97);
   transform-origin: top right;
-  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.22s ease;
 }
@@ -380,7 +384,7 @@ video {
 }
 
 .nv00-gnb-v5__utility-menu-list::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -12px;
   left: 0;
@@ -430,7 +434,8 @@ video {
   visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, -6px, 0);
-  transition: opacity 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+  transition:
+    opacity 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     transform 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     visibility 0.2s ease;
   will-change: opacity, transform;
@@ -554,7 +559,9 @@ video {
   font-size: 13px;
   color: #363636;
   line-height: 1.4;
-  transition: color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nv00-gnb-v5__l2-menu-link:hover {
@@ -576,7 +583,9 @@ video {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.26s ease, visibility 0.26s ease;
+  transition:
+    opacity 0.26s ease,
+    visibility 0.26s ease;
 }
 
 .nv00-gnb-v5__dim.is-open {
@@ -746,7 +755,9 @@ video {
   color: #333333;
   padding: 6px 4px 6px 28px;
   border-radius: 8px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .nv00-gnb-v5__mobile-sub-link:hover {
@@ -965,7 +976,9 @@ video {
   border-radius: 16px;
   padding: 14px;
   height: 100%;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .srd19-gnb-search__thumb-card:hover {
@@ -1337,7 +1350,9 @@ video {
 .co73-feature-cards__text-wrap .cta--contained {
   padding: 8px 22px;
   font-size: 13px;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .co73-feature-cards__link:hover .cta--contained {
@@ -1423,7 +1438,9 @@ video {
   transition: transform 0.3s ease;
 }
 
-.co78-recommended-product-carousel__item:hover .co78-recommended-product-carousel__image img {
+.co78-recommended-product-carousel__item:hover
+  .co78-recommended-product-carousel__image
+  img {
   transform: scale(1.04);
 }
 
@@ -1611,7 +1628,7 @@ video {
   border-right: none;
 }
 
-.footer-category+.footer-category {
+.footer-category + .footer-category {
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid #eeeeee;
@@ -1770,7 +1787,9 @@ video {
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .fab:hover {
@@ -1804,7 +1823,9 @@ video {
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 24px rgba(20, 40, 160, 0.35);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .spr-chat__trigger-button:hover {
@@ -1906,7 +1927,6 @@ video {
    Responsive Breakpoints
    ===================================================== */
 @media (max-width: 1180px) {
-
   .nv00-gnb-v5__top-utility,
   .nv00-gnb-v5__l0-menu-list--left,
   .nv00-gnb-v5__search-text,
@@ -2079,7 +2099,7 @@ video {
     padding: 0 18px;
   }
 
-  .footer-category+.footer-category {
+  .footer-category + .footer-category {
     margin-top: 0;
     padding-top: 0;
     border-top: none;
@@ -2434,7 +2454,9 @@ video {
   background-color: #f7f7f7;
   border-radius: 20px;
   padding: 24px 20px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .pd22-card:hover {
@@ -2553,7 +2575,9 @@ video {
   border-radius: 18px;
   padding: 28px 24px;
   border: 1px solid #ececec;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .co80-reason-card:hover {
@@ -2625,7 +2649,11 @@ video {
   align-items: flex-start;
   justify-content: center;
   padding: 36px 48px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.15) 75%
+  );
   color: #ffffff;
 }
 
@@ -2686,7 +2714,9 @@ video {
   background-color: #f7f7f7;
   border-radius: 20px;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .co74-card:hover {
@@ -2817,7 +2847,9 @@ video {
   border-radius: 16px;
   background-color: #f8f9fa;
   border: 1px solid #eaeaea;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .nv19-eco-item:hover {
@@ -2976,7 +3008,11 @@ video {
   justify-content: flex-end;
   align-items: flex-start;
   padding: 20px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.78) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.05) 35%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
   color: #ffffff;
 }
 
@@ -3005,7 +3041,9 @@ video {
   border-radius: 20px;
   padding: 20px;
   border: 1px solid #eeeeee;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .pd21-card:hover {
@@ -3106,7 +3144,7 @@ video {
 }
 
 .pd21-card__highlights li::before {
-  content: '•';
+  content: "•";
   position: absolute;
   left: 0;
   color: #888888;
@@ -3169,7 +3207,11 @@ video {
   align-items: center;
   justify-content: space-between;
   padding: 28px 36px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.2) 80%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.2) 80%
+  );
   color: #ffffff;
   gap: 20px;
 }
@@ -3493,7 +3535,7 @@ video {
 }
 
 .pdp-highlights-list li::before {
-  content: '✓';
+  content: "✓";
   position: absolute;
   left: 0;
   color: #2189ff;
@@ -3771,7 +3813,11 @@ video {
   align-items: flex-start;
   justify-content: center;
   padding: 28px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.1) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.1) 75%
+  );
   color: #ffffff;
 }
 
@@ -4921,7 +4967,7 @@ video {
   color: #666666;
 }
 
-.cart-summary-total>strong {
+.cart-summary-total > strong {
   font-size: 22px;
 }
 
@@ -5166,7 +5212,6 @@ video {
 }
 
 @media (max-width: 1024px) {
-
   .pd22-tabs,
   .nv18-quick-filter__grid {
     grid-template-columns: repeat(3, 1fr);
@@ -5203,7 +5248,6 @@ video {
 }
 
 @media (max-width: 767px) {
-
   .pd22-grid,
   .co80-reasons-grid,
   .pd21-layout,
@@ -5274,7 +5318,6 @@ video {
     align-items: flex-start;
   }
 }
-
 
 /* ==========================================================================
    SUPPORT HUB (/pk/support/), AUTH PAGES (/pk/signin, /pk/signup), S26 BUY
@@ -5895,7 +5938,7 @@ video {
 
 .auth-divider::before,
 .auth-divider::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background: #e5e5e5;
@@ -6138,7 +6181,6 @@ video {
 }
 
 @media (max-width: 640px) {
-
   .support-cat-grid,
   .support-topics-grid,
   .support-explore-grid,
@@ -6151,7 +6193,6 @@ video {
     padding: 28px 20px;
   }
 }
-
 
 /* ==========================================================================
    INFO, LEGAL, PROGRAM PAGES & STORE LOCATOR MODAL
@@ -6397,7 +6438,6 @@ video {
 }
 
 @media (max-width: 768px) {
-
   .info-hero__inner,
   .info-calc-grid,
   .store-locator-grid {
@@ -6577,7 +6617,10 @@ video {
   font-size: 13px;
   font-weight: 500;
   color: var(--adm-muted);
-  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.14s ease;
   text-align: left;
 }
 
@@ -6694,7 +6737,9 @@ video {
   display: grid;
   place-items: center;
   color: var(--adm-muted);
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .adm-sidebar__exit:hover {
@@ -6767,7 +6812,9 @@ video {
   place-items: center;
   color: var(--adm-muted);
   position: relative;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .adm-icon-btn:hover {
@@ -7075,7 +7122,7 @@ video {
   gap: 10px;
 }
 
-.adm-donut-legend>div {
+.adm-donut-legend > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -7356,7 +7403,7 @@ video {
   outline: none;
 }
 
-.adm-cms-form input[type='text'] {
+.adm-cms-form input[type="text"] {
   flex: 1 1 135px;
   min-width: 0;
 }
@@ -7366,7 +7413,7 @@ video {
   flex-shrink: 0;
 }
 
-.adm-cms-form input[type='number'] {
+.adm-cms-form input[type="number"] {
   width: 72px;
   flex-shrink: 0;
 }
@@ -7568,7 +7615,6 @@ video {
   }
 }
 
-
 /* ==========================================================================
    MOTION SYSTEM — Samsung-style (calm, precise, short)
    Page, navbar, cart, modals, cards
@@ -7603,7 +7649,8 @@ video {
   /* Distances */
   --lift-card: -4px;
   --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-hover:
+    0 12px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 /* --------------------------------------------------------------------------
@@ -7882,7 +7929,6 @@ video {
    9. Reduced motion — keep fades, remove movement
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -8062,7 +8108,10 @@ video {
   font-weight: 600;
   color: #333333;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .profile-tab:hover {
@@ -8146,7 +8195,9 @@ video {
   border-radius: 18px;
   padding: 20px 22px;
   background: #ffffff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .profile-order-card:hover {
@@ -8380,9 +8431,9 @@ video {
   grid-column: 1 / -1;
 }
 
-.profile-form-grid input[type='text'],
-.profile-form-grid input[type='tel'],
-.profile-form-grid input[type='email'],
+.profile-form-grid input[type="text"],
+.profile-form-grid input[type="tel"],
+.profile-form-grid input[type="email"],
 .profile-form-grid select {
   padding: 10px 13px;
   border-radius: 10px;
@@ -8470,7 +8521,10 @@ video {
   font-weight: 600;
   color: #111111;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .profile-action-chip:hover {
@@ -8532,7 +8586,7 @@ video {
 }
 
 .profile-stepper__step::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 13px;
   left: 50%;
@@ -8644,7 +8698,9 @@ video {
   line-height: 1;
   color: #d4d7dd;
   cursor: pointer;
-  transition: transform 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
 }
 
 .profile-star-btn.is-filled {
@@ -8725,7 +8781,7 @@ video {
   color: #666666;
 }
 
-.profile-toggle-row input[type='checkbox'] {
+.profile-toggle-row input[type="checkbox"] {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
@@ -8768,7 +8824,9 @@ video {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .profile-danger-btn:hover:not(:disabled) {
@@ -8790,7 +8848,6 @@ video {
     display: none;
   }
 }
-
 
 /* ==========================================================================
    ADMIN SUPABASE AUTH GATE (/pk/admin)
@@ -8993,7 +9050,9 @@ video {
   cursor: grab;
   touch-action: none;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
 }
 
 .sam-ai-trigger-avatar:hover {
@@ -9241,7 +9300,9 @@ video {
   color: #000000;
   font-size: 13px;
   font-weight: 700;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .sam-ai-carousel__cta:hover {
@@ -9326,7 +9387,10 @@ video {
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .sam-ai-quick-btn:hover {
@@ -9458,7 +9522,9 @@ video {
 }
 
 @keyframes samTypingDot {
-  0%, 80%, 100% {
+  0%,
+  80%,
+  100% {
     opacity: 0.35;
     transform: translateY(0);
   }
@@ -9629,7 +9695,9 @@ video {
   padding: 16px 18px 20px;
   display: flex;
   flex-direction: column;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
 }
 
 .pf-card:hover {
@@ -9806,7 +9874,9 @@ video {
   font-weight: 500;
   color: #666666;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .pf-storage-chip.is-active {
@@ -9867,7 +9937,10 @@ video {
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
 }
 
 .pf-btn:active {
@@ -11313,7 +11386,9 @@ body,
     border: 1px solid #e6e8ec;
     border-radius: 14px;
     overflow: hidden;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
   .adm-mcard.is-open {
@@ -11446,7 +11521,10 @@ body,
     background: #f2f4f8;
     color: #444444;
     font-size: 12px;
-    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   .adm-mcard.is-open .adm-mcard__chev {

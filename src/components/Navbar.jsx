@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import SmartLink from './SmartLink';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import SmartLink from "./SmartLink";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import {
   SamsungLogo,
   SearchIcon,
@@ -14,8 +14,8 @@ import {
   PrevChevronIcon,
   NextChevronIcon,
   OpenDownIcon,
-} from './Icons';
-import { NAV_LEFT_ITEMS, NAV_RIGHT_ITEMS } from '../data/samsungData';
+} from "./Icons";
+import { NAV_LEFT_ITEMS, NAV_RIGHT_ITEMS } from "../data/samsungData";
 
 export default function Navbar({
   onOpenSearch,
@@ -59,11 +59,12 @@ export default function Navbar({
     ? user.name
         .split(/\s+/)
         .slice(0, 2)
-        .map((w) => w[0]?.toUpperCase() || '')
-        .join('')
-    : 'S';
+        .map((w) => w[0]?.toUpperCase() || "")
+        .join("")
+    : "S";
   const displayMenu =
-    allMegamenus.find((m) => m.id === (activeDesktopMenu || renderedMenuId)) || null;
+    allMegamenus.find((m) => m.id === (activeDesktopMenu || renderedMenuId)) ||
+    null;
 
   useEffect(() => {
     if (activeDesktopMenu) {
@@ -89,14 +90,14 @@ export default function Navbar({
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setActiveDesktopMenu(null);
         setAccountDropdownOpen(false);
         setMobileMenuOpen(false);
@@ -108,18 +109,18 @@ export default function Navbar({
         setAccountDropdownOpen(false);
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
 
@@ -171,11 +172,20 @@ export default function Navbar({
     allMegamenus.find((m) => m.id === mobileActiveCategory) || null;
 
   const isHomePage =
-    location.pathname === '/' || location.pathname === '/pk' || location.pathname === '/pk/';
+    location.pathname === "/" ||
+    location.pathname === "/pk" ||
+    location.pathname === "/pk/";
   const isSolid =
-    !isHomePage || scrolled || navHovered || Boolean(activeDesktopMenu) || accountDropdownOpen;
+    !isHomePage ||
+    scrolled ||
+    navHovered ||
+    Boolean(activeDesktopMenu) ||
+    accountDropdownOpen;
   const isHeaderHidden =
-    hiddenOnScroll && !activeDesktopMenu && !accountDropdownOpen && !mobileMenuOpen;
+    hiddenOnScroll &&
+    !activeDesktopMenu &&
+    !accountDropdownOpen &&
+    !mobileMenuOpen;
   const badgeCount = totalCount ?? cartCount;
 
   return (
@@ -184,11 +194,11 @@ export default function Navbar({
         id="header"
         role="banner"
         ref={headerRef}
-        className={isHeaderHidden ? 'header--shy-hidden' : ''}
+        className={isHeaderHidden ? "header--shy-hidden" : ""}
       >
         <nav
           className={`nv00-gnb-v5 nv00-gnb-v5--shy-light ${
-            isSolid ? 'nv00-gnb-v5--solid' : ''
+            isSolid ? "nv00-gnb-v5--solid" : ""
           }`}
           role="navigation"
           aria-label="main navigation"
@@ -198,7 +208,10 @@ export default function Navbar({
           {/* Top Utility Strip (Desktop: Support) */}
           <div className="nv00-gnb-v5__top-utility">
             <div className="nv00-gnb-v5__inner-max">
-              <ul className="nv00-gnb-v5__l0-menu-list--right" aria-label="utility menu">
+              <ul
+                className="nv00-gnb-v5__l0-menu-list--right"
+                aria-label="utility menu"
+              >
                 <li
                   className="nv00-gnb-v5__right-item"
                   onMouseEnter={() => handleMenuEnter(null)}
@@ -228,13 +241,16 @@ export default function Navbar({
               </SmartLink>
 
               {/* Desktop L0 Navigation */}
-              <ul className="nv00-gnb-v5__l0-menu-list--left" aria-label="main menu">
+              <ul
+                className="nv00-gnb-v5__l0-menu-list--left"
+                aria-label="main menu"
+              >
                 {NAV_LEFT_ITEMS.map((item) => {
                   const isActive = activeDesktopMenu === item.id;
                   return (
                     <li
                       key={item.id}
-                      className={`nv00-gnb-v5__l0-menu ${isActive ? 'is-active' : ''}`}
+                      className={`nv00-gnb-v5__l0-menu ${isActive ? "is-active" : ""}`}
                       onMouseEnter={() => handleMenuEnter(item.id)}
                     >
                       <SmartLink
@@ -243,7 +259,9 @@ export default function Navbar({
                         aria-expanded={isActive}
                         onFocus={() => handleMenuEnter(item.id)}
                       >
-                        <span className="nv00-gnb-v5__l0-menu-text">{item.title}</span>
+                        <span className="nv00-gnb-v5__l0-menu-text">
+                          {item.title}
+                        </span>
                       </SmartLink>
                     </li>
                   );
@@ -282,14 +300,17 @@ export default function Navbar({
                     onClick={() => {
                       setActiveDesktopMenu(null);
                       if (onOpenCart) onOpenCart();
-                      else navigate('/pk/cart');
+                      else navigate("/pk/cart");
                     }}
                     aria-label="Cart"
                     title="Shopping Basket"
                   >
                     <CartIcon className="nv00-gnb-v5__utility-icon" />
                     {badgeCount > 0 && (
-                      <span key={badgeCount} className="gnb-cart-count gnb-cart-count--pop">
+                      <span
+                        key={badgeCount}
+                        className="gnb-cart-count gnb-cart-count--pop"
+                      >
                         {badgeCount}
                       </span>
                     )}
@@ -317,7 +338,7 @@ export default function Navbar({
 
                   <div
                     className={`nv00-gnb-v5__utility-menu-list ${
-                      accountDropdownOpen ? 'is-open' : ''
+                      accountDropdownOpen ? "is-open" : ""
                     }`}
                     role="menu"
                     aria-label="account"
@@ -332,7 +353,10 @@ export default function Navbar({
                               href="/pk/profile"
                               onClick={() => setAccountDropdownOpen(false)}
                             >
-                              <span className="nv00-gnb-v5__user-avatar" aria-hidden="true">
+                              <span
+                                className="nv00-gnb-v5__user-avatar"
+                                aria-hidden="true"
+                              >
                                 {userInitials}
                               </span>
                               <span>{user.name}</span>
@@ -368,7 +392,7 @@ export default function Navbar({
                               className="nv00-gnb-v5__utility-menu nv00-gnb-v5__utility-menu--sign-in"
                               onClick={() => {
                                 setAccountDropdownOpen(false);
-                                navigate('/pk/signin');
+                                navigate("/pk/signin");
                               }}
                             >
                               Log-In/Sign-Up
@@ -410,7 +434,7 @@ export default function Navbar({
 
           {/* Desktop Megamenu Container (always mounted for silky open & close transitions) */}
           <div
-            className={`nv00-gnb-v5__l1-menu-container ${isDesktopMenuOpen ? 'is-open' : ''}`}
+            className={`nv00-gnb-v5__l1-menu-container ${isDesktopMenuOpen ? "is-open" : ""}`}
             aria-hidden={!isDesktopMenuOpen}
             onMouseEnter={cancelMenuClose}
           >
@@ -423,17 +447,23 @@ export default function Navbar({
                     </p>
                     <ul
                       className={`nv00-gnb-v5__l2-highlights-grid ${
-                        displayMenu.highlights.length <= 4 ? 'is-compact' : ''
+                        displayMenu.highlights.length <= 4 ? "is-compact" : ""
                       }`}
                     >
                       {displayMenu.highlights.map((hl) => (
-                        <li key={hl.text} className="nv00-gnb-v5__l2-highlights-item">
-                          <SmartLink className="nv00-gnb-v5__l2-highlights-link" href={hl.href}>
+                        <li
+                          key={hl.text}
+                          className="nv00-gnb-v5__l2-highlights-item"
+                        >
+                          <SmartLink
+                            className="nv00-gnb-v5__l2-highlights-link"
+                            href={hl.href}
+                          >
                             <div
                               className={`nv00-gnb-v5__l2-highlights-image ${
                                 hl.fullBleed
-                                  ? 'nv00-gnb-v5__l2-highlights-image--full-bleed'
-                                  : ''
+                                  ? "nv00-gnb-v5__l2-highlights-image--full-bleed"
+                                  : ""
                               }`}
                             >
                               <img src={hl.img} alt={hl.text} loading="lazy" />
@@ -451,25 +481,41 @@ export default function Navbar({
                 <div
                   className={`nv00-gnb-v5__l1-groups ${
                     displayMenu.highlights.length === 0
-                      ? 'nv00-gnb-v5__l1-groups--wide'
-                      : ''
+                      ? "nv00-gnb-v5__l1-groups--wide"
+                      : ""
                   }`}
                 >
                   {displayMenu.groups.map((group, idx) => (
-                    <div key={`${group.title}-${idx}`} className="nv00-gnb-v5__l1-menu">
+                    <div
+                      key={`${group.title}-${idx}`}
+                      className="nv00-gnb-v5__l1-menu"
+                    >
                       {group.title && (
                         <p className="nv00-gnb-v5__l1-menu-title">
-                          {group.href ? <SmartLink href={group.href}>{group.title}</SmartLink> : group.title}
+                          {group.href ? (
+                            <SmartLink href={group.href}>
+                              {group.title}
+                            </SmartLink>
+                          ) : (
+                            group.title
+                          )}
                         </p>
                       )}
                       <ul className="nv00-gnb-v5__l2-menu-list">
                         {group.items.map((link) => (
-                          <li key={link.text} className="nv00-gnb-v5__l2-menu-item">
+                          <li
+                            key={link.text}
+                            className="nv00-gnb-v5__l2-menu-item"
+                          >
                             <SmartLink
                               className="nv00-gnb-v5__l2-menu-link"
                               href={link.href}
-                              target={link.external ? '_blank' : undefined}
-                              rel={link.external ? 'noreferrer noopener' : undefined}
+                              target={link.external ? "_blank" : undefined}
+                              rel={
+                                link.external
+                                  ? "noreferrer noopener"
+                                  : undefined
+                              }
                             >
                               <span>{link.text}</span>
                               {link.external && (
@@ -490,7 +536,7 @@ export default function Navbar({
 
       {/* Backdrop dim rendered outside <header> so it NEVER covers <nav> */}
       <div
-        className={`nv00-gnb-v5__dim ${isDesktopMenuOpen ? 'is-open' : ''}`}
+        className={`nv00-gnb-v5__dim ${isDesktopMenuOpen ? "is-open" : ""}`}
         onClick={() => setActiveDesktopMenu(null)}
         aria-hidden="true"
       />
@@ -582,17 +628,20 @@ export default function Navbar({
                       className="nv00-gnb-v5__mobile-user-link"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        navigate(user ? '/pk/profile' : '/pk/signin');
+                        navigate(user ? "/pk/profile" : "/pk/signin");
                       }}
                     >
                       {user ? (
-                        <span className="nv00-gnb-v5__user-avatar" aria-hidden="true">
+                        <span
+                          className="nv00-gnb-v5__user-avatar"
+                          aria-hidden="true"
+                        >
                           {userInitials}
                         </span>
                       ) : (
                         <UserIcon className="icon" />
                       )}
-                      <span>{user ? user.name : 'Log-In / Sign-Up'}</span>
+                      <span>{user ? user.name : "Log-In / Sign-Up"}</span>
                     </button>
                     {user ? (
                       <>
@@ -659,7 +708,9 @@ export default function Navbar({
                           aria-expanded={open}
                         >
                           <span>{group.title || activeMobileItem.title}</span>
-                          <OpenDownIcon className={`icon ${open ? 'is-rotated' : ''}`} />
+                          <OpenDownIcon
+                            className={`icon ${open ? "is-rotated" : ""}`}
+                          />
                         </button>
                         {open && (
                           <ul className="nv00-gnb-v5__mobile-accordion-list">
@@ -667,8 +718,12 @@ export default function Navbar({
                               <li key={link.text}>
                                 <SmartLink
                                   href={link.href}
-                                  target={link.external ? '_blank' : undefined}
-                                  rel={link.external ? 'noreferrer noopener' : undefined}
+                                  target={link.external ? "_blank" : undefined}
+                                  rel={
+                                    link.external
+                                      ? "noreferrer noopener"
+                                      : undefined
+                                  }
                                 >
                                   {link.text}
                                 </SmartLink>

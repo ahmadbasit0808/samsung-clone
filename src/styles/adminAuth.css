@@ -157,7 +157,9 @@
   font-weight: 700;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
 }
 
 .adm-ai-fab:hover {
@@ -251,7 +253,9 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .adm-ai-chip:hover {

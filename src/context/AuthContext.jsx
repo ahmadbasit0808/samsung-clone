@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+} from "react";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import {
   fetchFullUserProfile,
   fetchProfileByIdDb,
@@ -15,11 +21,11 @@ import {
   deletePaymentMethodDb,
   setDefaultPaymentMethodDb,
   deleteAccountDb,
-} from '../lib/dbService';
+} from "../lib/dbService";
 
-const ADMIN_EMAIL = 'ahmadbasit.dev@gmail.com';
-const STORAGE_CUSTOMER_SESSION_KEY = 'samsung_pk_customer_session_v1';
-const STORAGE_REMEMBER_KEY = 'samsung_pk_remember_id_v1';
+const ADMIN_EMAIL = "ahmadbasit.dev@gmail.com";
+const STORAGE_CUSTOMER_SESSION_KEY = "samsung_pk_customer_session_v1";
+const STORAGE_REMEMBER_KEY = "samsung_pk_remember_id_v1";
 
 const AuthContext = createContext(null);
 
@@ -33,11 +39,13 @@ const DEFAULT_EMAIL_PREFS = {
 function normalizeUserProfile(rawUser) {
   if (!rawUser) return null;
   return {
-    phone: '',
-    defaultPayment: 'Credit / Debit Card',
+    phone: "",
+    defaultPayment: "Credit / Debit Card",
     ...rawUser,
     addresses: Array.isArray(rawUser.addresses) ? rawUser.addresses : [],
-    paymentMethods: Array.isArray(rawUser.paymentMethods) ? rawUser.paymentMethods : [],
+    paymentMethods: Array.isArray(rawUser.paymentMethods)
+      ? rawUser.paymentMethods
+      : [],
     emailPreferences: {
       ...DEFAULT_EMAIL_PREFS,
       ...(rawUser.emailPreferences || {}),
@@ -50,7 +58,7 @@ function saveCustomerSession(userObj) {
     if (userObj?.id && userObj?.email) {
       localStorage.setItem(
         STORAGE_CUSTOMER_SESSION_KEY,
-        JSON.stringify({ id: userObj.id, email: userObj.email })
+        JSON.stringify({ id: userObj.id, email: userObj.email }),
       );
     } else {
       localStorage.removeItem(STORAGE_CUSTOMER_SESSION_KEY);
@@ -75,9 +83,9 @@ export function AuthProvider({ children }) {
 
   const [rememberedId, setRememberedId] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_REMEMBER_KEY) || '';
+      return localStorage.getItem(STORAGE_REMEMBER_KEY) || "";
     } catch {
-      return '';
+      return "";
     }
   });
 
@@ -96,8 +104,8 @@ export function AuthProvider({ children }) {
           setUser(
             normalizeUserProfile({
               ...fullProfile,
-              authSource: 'supabase_auth',
-            })
+              authSource: "supabase_auth",
+            }),
           );
           setAuthLoading(false);
         }
@@ -144,30 +152,36 @@ export function AuthProvider({ children }) {
 
   const persistRememberId = (cleanEmail, rememberId) => {
     try {
-      if (rememberId && cleanEmail) localStorage.setItem(STORAGE_REMEMBER_KEY, cleanEmail);
+      if (rememberId && cleanEmail)
+        localStorage.setItem(STORAGE_REMEMBER_KEY, cleanEmail);
       else localStorage.removeItem(STORAGE_REMEMBER_KEY);
     } catch {
       // ignore
     }
-    setRememberedId(rememberId ? cleanEmail : '');
+    setRememberedId(rememberId ? cleanEmail : "");
   };
 
   const signIn = async ({
     email,
-    password = '',
+    password = "",
     rememberId = false,
-    provider = 'Samsung Account',
+    provider = "Samsung Account",
   }) => {
-    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
     persistRememberId(cleanEmail, rememberId);
 
     if (!isSupabaseConfigured || !supabase) {
-      return { user: null, error: 'Supabase database is not configured in .env.' };
+      return {
+        user: null,
+        error: "Supabase database is not configured in .env.",
+      };
     }
 
-    if (provider === 'Google') {
+    if (provider === "Google") {
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+        provider: "google",
         options: { redirectTo: `${window.location.origin}/pk/profile` },
       });
       return { user: null, error: error?.message || null };
@@ -186,8 +200,8 @@ export function AuthProvider({ children }) {
       const fullProfile = await fetchFullUserProfile(data.user);
       const normalized = normalizeUserProfile({
         ...fullProfile,
-        role: 'admin',
-        authSource: 'supabase_auth',
+        role: "admin",
+        authSource: "supabase_auth",
       });
       setUser(normalized);
       return { user: normalized, error: null };
@@ -196,7 +210,7 @@ export function AuthProvider({ children }) {
     // 2. Customer accounts authenticate via Postgres bcrypt password_hash RPC
     const res = await customerSignInDb({ email: cleanEmail, password });
     if (res.error || !res.user) {
-      return { user: null, error: res.error || 'Invalid email or password.' };
+      return { user: null, error: res.error || "Invalid email or password." };
     }
     const normalized = normalizeUserProfile(res.user);
     saveCustomerSession(normalized);
@@ -211,21 +225,23 @@ export function AuthProvider({ children }) {
     rememberId = true,
     marketingOffers = false,
   }) => {
-    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
     const cleanName =
       (name && name.trim()) ||
       cleanEmail
-        .split('@')[0]
-        .replace(/[._-]+/g, ' ')
+        .split("@")[0]
+        .replace(/[._-]+/g, " ")
         .replace(/\b\w/g, (ch) => ch.toUpperCase()) ||
-      'Samsung Member';
+      "Samsung Member";
 
     persistRememberId(cleanEmail, rememberId);
 
     if (!isSupabaseConfigured || !supabase) {
       return {
         user: null,
-        error: 'Supabase database is not configured in .env.',
+        error: "Supabase database is not configured in .env.",
         needsEmailConfirmation: false,
       };
     }
@@ -238,7 +254,11 @@ export function AuthProvider({ children }) {
         options: { data: { full_name: cleanName } },
       });
       if (error) {
-        return { user: null, error: error.message, needsEmailConfirmation: false };
+        return {
+          user: null,
+          error: error.message,
+          needsEmailConfirmation: false,
+        };
       }
       if (!data.session) {
         return { user: null, error: null, needsEmailConfirmation: true };
@@ -246,8 +266,8 @@ export function AuthProvider({ children }) {
       const fullProfile = await fetchFullUserProfile(data.user);
       const normalized = normalizeUserProfile({
         ...fullProfile,
-        role: 'admin',
-        authSource: 'supabase_auth',
+        role: "admin",
+        authSource: "supabase_auth",
       });
       setUser(normalized);
       return { user: normalized, error: null, needsEmailConfirmation: false };
@@ -263,7 +283,7 @@ export function AuthProvider({ children }) {
     if (res.error || !res.user) {
       return {
         user: null,
-        error: res.error || 'Could not create account.',
+        error: res.error || "Could not create account.",
         needsEmailConfirmation: false,
       };
     }
@@ -298,12 +318,12 @@ export function AuthProvider({ children }) {
     const optimisticId = `addr-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const newAddr = {
       id: optimisticId,
-      label: addr.label || 'Home',
-      fullName: addr.fullName || user.name || '',
-      phone: addr.phone || user.phone || '',
-      city: addr.city || 'Lahore',
-      street: addr.street || '',
-      postalCode: addr.postalCode || '',
+      label: addr.label || "Home",
+      fullName: addr.fullName || user.name || "",
+      phone: addr.phone || user.phone || "",
+      city: addr.city || "Lahore",
+      street: addr.street || "",
+      postalCode: addr.postalCode || "",
       isDefault: makeDefault,
     };
 
@@ -326,9 +346,11 @@ export function AuthProvider({ children }) {
           prev
             ? {
                 ...prev,
-                addresses: prev.addresses.map((a) => (a.id === optimisticId ? inserted : a)),
+                addresses: prev.addresses.map((a) =>
+                  a.id === optimisticId ? inserted : a,
+                ),
               }
-            : prev
+            : prev,
         );
       }
       if (!user.phone && newAddr.phone) {
@@ -379,7 +401,10 @@ export function AuthProvider({ children }) {
       }
       return {
         ...prev,
-        addresses: prev.addresses.map((a) => ({ ...a, isDefault: a.id === id })),
+        addresses: prev.addresses.map((a) => ({
+          ...a,
+          isDefault: a.id === id,
+        })),
       };
     });
   };
@@ -391,11 +416,11 @@ export function AuthProvider({ children }) {
     const optimisticId = `pm-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const newMethod = {
       id: optimisticId,
-      type: method.type || 'Credit / Debit Card',
-      label: method.label || method.type || 'Card',
-      detail: method.detail || '',
-      expiry: method.expiry || '',
-      holderName: method.holderName || user.name || '',
+      type: method.type || "Credit / Debit Card",
+      label: method.label || method.type || "Card",
+      detail: method.detail || "",
+      expiry: method.expiry || "",
+      holderName: method.holderName || user.name || "",
       isDefault: makeDefault,
     };
 
@@ -419,10 +444,10 @@ export function AuthProvider({ children }) {
             ? {
                 ...prev,
                 paymentMethods: prev.paymentMethods.map((m) =>
-                  m.id === optimisticId ? inserted : m
+                  m.id === optimisticId ? inserted : m,
                 ),
               }
-            : prev
+            : prev,
         );
       }
       if (makeDefault) {
@@ -461,7 +486,10 @@ export function AuthProvider({ children }) {
       return {
         ...prev,
         defaultPayment: target?.type || prev.defaultPayment,
-        paymentMethods: prev.paymentMethods.map((m) => ({ ...m, isDefault: m.id === id })),
+        paymentMethods: prev.paymentMethods.map((m) => ({
+          ...m,
+          isDefault: m.id === id,
+        })),
       };
     });
   };
@@ -485,7 +513,7 @@ export function AuthProvider({ children }) {
 
   const deleteAccount = async () => {
     if (isSupabaseConfigured && user) {
-      if (user.authSource === 'supabase_auth') {
+      if (user.authSource === "supabase_auth") {
         await deleteAccountDb();
       } else {
         await deleteCustomerAccountDb(user.id, user.email);
@@ -502,8 +530,9 @@ export function AuthProvider({ children }) {
 
   const isAdmin = Boolean(
     user &&
-      user.authSource === 'supabase_auth' &&
-      (user.role === 'admin' || String(user.email || '').toLowerCase() === ADMIN_EMAIL)
+    user.authSource === "supabase_auth" &&
+    (user.role === "admin" ||
+      String(user.email || "").toLowerCase() === ADMIN_EMAIL),
   );
 
   return (
@@ -538,7 +567,7 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
+    throw new Error("useAuth must be used inside AuthProvider");
   }
   return ctx;
 }

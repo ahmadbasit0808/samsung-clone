@@ -1,15 +1,12 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import SmartLink from './SmartLink';
-import { SearchIcon, CloseIcon } from './Icons';
-import {
-  POPULAR_SEARCHES,
-  FEATURE_GROUPS,
-} from '../data/samsungData';
-import { formatPKR } from '../context/CartContext';
-import { useAdmin } from '../context/AdminContext';
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import SmartLink from "./SmartLink";
+import { SearchIcon, CloseIcon } from "./Icons";
+import { POPULAR_SEARCHES, FEATURE_GROUPS } from "../data/samsungData";
+import { formatPKR } from "../context/CartContext";
+import { useAdmin } from "../context/AdminContext";
 
 export default function SearchModal({ isOpen, onClose }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
   const inputRef = useRef(null);
   const { catalog } = useAdmin();
@@ -17,20 +14,20 @@ export default function SearchModal({ isOpen, onClose }) {
   useEffect(() => {
     if (isOpen) {
       const t = setTimeout(() => inputRef.current?.focus(), 60);
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
       return () => clearTimeout(t);
     }
-    document.body.style.overflow = '';
+    document.body.style.overflow = "";
     return undefined;
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
 
   const searchableItems = useMemo(() => {
@@ -40,13 +37,14 @@ export default function SearchModal({ isOpen, onClose }) {
         img: c.img,
         href: c.href,
         price: null,
-      }))
+      })),
     );
     const dbMapped = (catalog || []).map((p) => ({
       title: p.name,
       img: p.img,
       href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
-      price: p.price != null ? formatPKR(p.price) : 'Available at Samsung Stores',
+      price:
+        p.price != null ? formatPKR(p.price) : "Available at Samsung Stores",
     }));
     const seen = new Set();
     return [...dbMapped, ...featureCards].filter((item) => {
@@ -69,17 +67,22 @@ export default function SearchModal({ isOpen, onClose }) {
           displayName: p.name,
           img: p.img,
           href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
-          price: p.price != null ? formatPKR(p.price) : 'Available at Samsung Stores',
+          price:
+            p.price != null
+              ? formatPKR(p.price)
+              : "Available at Samsung Stores",
         }));
     }
     return searchableItems.filter((item) =>
-      item.title.toLowerCase().includes(trimmed)
+      item.title.toLowerCase().includes(trimmed),
     );
   }, [trimmed, searchableItems, catalog]);
 
   const matchingTerms = useMemo(() => {
     if (!trimmed) return [];
-    const pool = [...new Set([...POPULAR_SEARCHES, ...searchableItems.map((i) => i.title)])];
+    const pool = [
+      ...new Set([...POPULAR_SEARCHES, ...searchableItems.map((i) => i.title)]),
+    ];
     return pool.filter((t) => t.toLowerCase().includes(trimmed)).slice(0, 6);
   }, [trimmed, searchableItems]);
 
@@ -87,7 +90,9 @@ export default function SearchModal({ isOpen, onClose }) {
     e.preventDefault();
     const val = query.trim();
     if (!val) return;
-    setRecentSearches((prev) => [val, ...prev.filter((x) => x !== val)].slice(0, 5));
+    setRecentSearches((prev) =>
+      [val, ...prev.filter((x) => x !== val)].slice(0, 5),
+    );
   };
 
   if (!isOpen) return null;
@@ -99,7 +104,11 @@ export default function SearchModal({ isOpen, onClose }) {
       aria-label="search"
       aria-modal="true"
     >
-      <div className="srd19-gnb-search__dimmed" onClick={onClose} aria-hidden="true" />
+      <div
+        className="srd19-gnb-search__dimmed"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div className="srd19-gnb-search__contents">
         <button
           type="button"
@@ -110,8 +119,16 @@ export default function SearchModal({ isOpen, onClose }) {
           <CloseIcon className="icon" />
         </button>
 
-        <form className="srd19-gnb-search__form" role="search" onSubmit={handleSubmit}>
-          <button type="submit" className="srd19-gnb-search__btn-search" aria-label="Search">
+        <form
+          className="srd19-gnb-search__form"
+          role="search"
+          onSubmit={handleSubmit}
+        >
+          <button
+            type="submit"
+            className="srd19-gnb-search__btn-search"
+            aria-label="Search"
+          >
             <SearchIcon className="icon" />
           </button>
           <input
@@ -130,7 +147,7 @@ export default function SearchModal({ isOpen, onClose }) {
               type="button"
               className="srd19-gnb-search__clear"
               onClick={() => {
-                setQuery('');
+                setQuery("");
                 inputRef.current?.focus();
               }}
             >
@@ -144,7 +161,9 @@ export default function SearchModal({ isOpen, onClose }) {
             {trimmed ? (
               <div className="srd19-gnb-search__list-wrap">
                 <p className="srd19-gnb-search__list-title">
-                  {matchingTerms.length > 0 ? 'Suggested searches' : 'No suggestions'}
+                  {matchingTerms.length > 0
+                    ? "Suggested searches"
+                    : "No suggestions"}
                 </p>
                 {matchingTerms.length > 0 && (
                   <ul className="srd19-gnb-search__list" role="list">
@@ -165,7 +184,9 @@ export default function SearchModal({ isOpen, onClose }) {
             ) : (
               <>
                 <div className="srd19-gnb-search__list-wrap">
-                  <p className="srd19-gnb-search__list-title">Popular searches</p>
+                  <p className="srd19-gnb-search__list-title">
+                    Popular searches
+                  </p>
                   <ul className="srd19-gnb-search__list" role="list">
                     {POPULAR_SEARCHES.map((term) => (
                       <li key={term}>
@@ -183,7 +204,9 @@ export default function SearchModal({ isOpen, onClose }) {
 
                 {recentSearches.length > 0 && (
                   <div className="srd19-gnb-search__list-wrap">
-                    <p className="srd19-gnb-search__list-title">Recent searches</p>
+                    <p className="srd19-gnb-search__list-title">
+                      Recent searches
+                    </p>
                     <ul className="srd19-gnb-search__list" role="list">
                       {recentSearches.map((term) => (
                         <li key={term}>
@@ -205,7 +228,7 @@ export default function SearchModal({ isOpen, onClose }) {
 
           <div className="srd19-gnb-search__thumb">
             <p className="srd19-gnb-search__thumb-title">
-              {trimmed ? 'Related products' : 'Recommended'}
+              {trimmed ? "Related products" : "Recommended"}
             </p>
             {matchingProducts.length === 0 ? (
               <p className="srd19-gnb-search__empty">
@@ -214,7 +237,10 @@ export default function SearchModal({ isOpen, onClose }) {
             ) : (
               <ul className="srd19-gnb-search__thumb-list" role="list">
                 {matchingProducts.slice(0, 4).map((item) => (
-                  <li key={item.fullName || item.title} className="srd19-gnb-search__thumb-item">
+                  <li
+                    key={item.fullName || item.title}
+                    className="srd19-gnb-search__thumb-item"
+                  >
                     <SmartLink
                       href={item.href}
                       className="srd19-gnb-search__thumb-card"
@@ -228,7 +254,9 @@ export default function SearchModal({ isOpen, onClose }) {
                           {item.fullName || item.title}
                         </span>
                         {item.price && (
-                          <span className="srd19-gnb-search__thumb-price">{item.price}</span>
+                          <span className="srd19-gnb-search__thumb-price">
+                            {item.price}
+                          </span>
                         )}
                       </div>
                     </SmartLink>

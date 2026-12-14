@@ -1,6 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
-import SmartLink from './SmartLink';
-import { PlayIcon, PauseIcon } from './Icons';
+import React, { useRef, useState, useEffect } from "react";
+import SmartLink from "./SmartLink";
+import { PlayIcon, PauseIcon } from "./Icons";
 
 export default function FeatureKV({ data }) {
   const sectionRef = useRef(null);
@@ -10,15 +10,15 @@ export default function FeatureKV({ data }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMobile, setIsMobile] = useState(
-    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
+    typeof window !== "undefined" ? window.innerWidth <= 767 : false,
   );
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
+    const mq = window.matchMedia("(max-width: 767px)");
     const onChange = (e) => setIsMobile(e.matches);
     setIsMobile(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   const videoSrc = isMobile ? data.mobileVideo : data.desktopVideo;
@@ -27,7 +27,7 @@ export default function FeatureKV({ data }) {
   useEffect(() => {
     if (!videoSrc || videoFailed) return;
     const section = sectionRef.current;
-    if (!section || typeof IntersectionObserver === 'undefined') return;
+    if (!section || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -39,7 +39,11 @@ export default function FeatureKV({ data }) {
         const vid = videoRef.current;
         if (!vid) return;
 
-        if (justEntered && !userPausedRef.current && (vid.paused || vid.ended)) {
+        if (
+          justEntered &&
+          !userPausedRef.current &&
+          (vid.paused || vid.ended)
+        ) {
           if (vid.ended) {
             vid.currentTime = 0;
           }
@@ -50,7 +54,7 @@ export default function FeatureKV({ data }) {
         }
         // When scrolling out of view, do NOT pause: let the current play finish completely.
       },
-      { threshold: 0.35 }
+      { threshold: 0.35 },
     );
 
     observer.observe(section);
@@ -82,9 +86,9 @@ export default function FeatureKV({ data }) {
     }
   };
 
-  const isWhite = data.theme === 'white';
-  const isRight = data.desktopAlign === 'middle-right';
-  const ctaThemeClass = isWhite ? 'cta--white' : 'cta--black';
+  const isWhite = data.theme === "white";
+  const isRight = data.desktopAlign === "middle-right";
+  const ctaThemeClass = isWhite ? "cta--white" : "cta--black";
 
   return (
     <section
@@ -127,8 +131,8 @@ export default function FeatureKV({ data }) {
 
           <div
             className={`co76-feature-kv__text-wrap ${
-              isRight ? 'is-right' : 'is-left'
-            } ${data.bakedInHeadline ? 'is-baked-headline' : ''}`}
+              isRight ? "is-right" : "is-left"
+            } ${data.bakedInHeadline ? "is-baked-headline" : ""}`}
           >
             {!data.bakedInHeadline && (
               <>
@@ -144,7 +148,9 @@ export default function FeatureKV({ data }) {
                 <SmartLink
                   key={cta.label}
                   className={`cta ${
-                    cta.variant === 'underline' ? 'cta--underline-v2' : 'cta--outlined'
+                    cta.variant === "underline"
+                      ? "cta--underline-v2"
+                      : "cta--outlined"
                   } ${ctaThemeClass}`}
                   href={cta.href}
                   aria-label={cta.label}
@@ -160,9 +166,13 @@ export default function FeatureKV({ data }) {
               type="button"
               className="co76-feature-kv__video-toggle"
               onClick={togglePlay}
-              aria-label={isPlaying ? 'Pause video' : 'Play video'}
+              aria-label={isPlaying ? "Pause video" : "Play video"}
             >
-              {isPlaying ? <PauseIcon className="icon" /> : <PlayIcon className="icon" />}
+              {isPlaying ? (
+                <PauseIcon className="icon" />
+              ) : (
+                <PlayIcon className="icon" />
+              )}
             </button>
           )}
         </div>

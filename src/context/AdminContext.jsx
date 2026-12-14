@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { isSupabaseConfigured } from '../lib/supabase';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { isSupabaseConfigured } from "../lib/supabase";
 import {
   fetchStorefrontBootstrap,
   insertOrderDb,
@@ -15,7 +21,7 @@ import {
   toggleVoucherDb,
   deleteVoucherDb,
   toggleStoreActiveDb,
-} from '../lib/dbService';
+} from "../lib/dbService";
 
 const EMPTY_STORE_STATE = {
   orders: [],
@@ -25,9 +31,9 @@ const EMPTY_STORE_STATE = {
   products: [],
   settings: {
     promoBannerEnabled: true,
-    promoBannerText: '',
+    promoBannerText: "",
     freeShippingEnabled: true,
-    helplineNumber: '0800 72678',
+    helplineNumber: "0800 72678",
   },
   customers: [],
 };
@@ -40,15 +46,15 @@ export function AdminProvider({ children }) {
   const [productConfigurators, setProductConfigurators] = useState({});
   const [productRichDetails, setProductRichDetails] = useState({});
   const [dbSyncStatus, setDbSyncStatus] = useState(
-    isSupabaseConfigured ? 'connecting' : 'unconfigured'
+    isSupabaseConfigured ? "connecting" : "unconfigured",
   );
 
   const refreshFromDb = useCallback(async () => {
     if (!isSupabaseConfigured) {
-      setDbSyncStatus('unconfigured');
+      setDbSyncStatus("unconfigured");
       return;
     }
-    setDbSyncStatus('connecting');
+    setDbSyncStatus("connecting");
     try {
       const boot = await fetchStorefrontBootstrap();
       if (!boot) return;
@@ -59,14 +65,18 @@ export function AdminProvider({ children }) {
         vouchers: Array.isArray(boot.vouchers) ? boot.vouchers : [],
         stores: Array.isArray(boot.stores) ? boot.stores : [],
         products: Array.isArray(boot.products) ? boot.products : [],
-        settings: boot.settings ? { ...prev.settings, ...boot.settings } : prev.settings,
+        settings: boot.settings
+          ? { ...prev.settings, ...boot.settings }
+          : prev.settings,
       }));
       setDbProfiles(Array.isArray(boot.profiles) ? boot.profiles : []);
-      if (boot.productConfigurators) setProductConfigurators(boot.productConfigurators);
-      if (boot.productRichDetails) setProductRichDetails(boot.productRichDetails);
-      setDbSyncStatus('connected');
+      if (boot.productConfigurators)
+        setProductConfigurators(boot.productConfigurators);
+      if (boot.productRichDetails)
+        setProductRichDetails(boot.productRichDetails);
+      setDbSyncStatus("connected");
     } catch {
-      setDbSyncStatus('error');
+      setDbSyncStatus("error");
     }
   }, []);
 
@@ -78,8 +88,8 @@ export function AdminProvider({ children }) {
   const recordOrder = (order) => {
     const newOrder = {
       id: order.id || `PK-SAM-${Math.floor(100000 + Math.random() * 900000)}`,
-      date: new Date().toISOString().slice(0, 16).replace('T', ' '),
-      status: 'Processing',
+      date: new Date().toISOString().slice(0, 16).replace("T", " "),
+      status: "Processing",
       ...order,
     };
     setState((prev) => ({
@@ -101,7 +111,7 @@ export function AdminProvider({ children }) {
   const submitOrderReview = (orderId, { rating, comment }) => {
     const review = {
       rating: Number(rating) || 5,
-      comment: String(comment || '').trim(),
+      comment: String(comment || "").trim(),
       submittedAt: new Date().toISOString().slice(0, 10),
     };
     setState((prev) => ({
@@ -111,37 +121,42 @@ export function AdminProvider({ children }) {
     updateOrderReviewDb(orderId, review);
   };
 
-  const requestOrderReturn = (orderId, { reason, notes, customerName, customerEmail, city }) => {
+  const requestOrderReturn = (
+    orderId,
+    { reason, notes, customerName, customerEmail, city },
+  ) => {
     const reqId = `PK-RET-${Math.floor(10000 + Math.random() * 89999)}`;
     const returnRequest = {
       id: reqId,
-      reason: reason || 'Product issue / return requested',
-      notes: String(notes || '').trim(),
-      requestedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
-      status: 'Return Requested',
+      reason: reason || "Product issue / return requested",
+      notes: String(notes || "").trim(),
+      requestedAt: new Date().toISOString().slice(0, 16).replace("T", " "),
+      status: "Return Requested",
     };
     let createdTicket = null;
     setState((prev) => {
       const targetOrder = prev.orders.find((o) => o.id === orderId);
       createdTicket = {
         id: reqId,
-        type: 'Return Request',
-        customer: customerName || targetOrder?.customerName || 'Customer',
-        email: customerEmail || targetOrder?.customerEmail || '',
+        type: "Return Request",
+        customer: customerName || targetOrder?.customerName || "Customer",
+        email: customerEmail || targetOrder?.customerEmail || "",
         modelCode: orderId,
-        city: city || targetOrder?.city || 'Pakistan',
+        city: city || targetOrder?.city || "Pakistan",
         subject: `Return Request for ${orderId}: ${returnRequest.reason}`,
         message:
           returnRequest.notes ||
-          `Customer requested a return for order ${orderId} (${targetOrder?.itemsSummary || 'Samsung Order'}).`,
-        status: 'Open',
-        reply: '',
+          `Customer requested a return for order ${orderId} (${targetOrder?.itemsSummary || "Samsung Order"}).`,
+        status: "Open",
+        reply: "",
         createdAt: returnRequest.requestedAt,
       };
       return {
         ...prev,
         orders: prev.orders.map((o) =>
-          o.id === orderId ? { ...o, status: 'Return Requested', returnRequest } : o
+          o.id === orderId
+            ? { ...o, status: "Return Requested", returnRequest }
+            : o,
         ),
         tickets: [createdTicket, ...prev.tickets],
       };
@@ -153,10 +168,10 @@ export function AdminProvider({ children }) {
   const recordSupportTicket = (ticket) => {
     const nextTicket = {
       id: ticket.id || `PK-SUP-${Math.floor(10000 + Math.random() * 89999)}`,
-      type: ticket.type || 'Online Support',
-      status: 'Open',
-      reply: '',
-      createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      type: ticket.type || "Online Support",
+      status: "Open",
+      reply: "",
+      createdAt: new Date().toISOString().slice(0, 16).replace("T", " "),
       ...ticket,
     };
     setState((prev) => ({
@@ -170,7 +185,9 @@ export function AdminProvider({ children }) {
   const updateTicket = (ticketId, patch) => {
     setState((prev) => ({
       ...prev,
-      tickets: prev.tickets.map((t) => (t.id === ticketId ? { ...t, ...patch } : t)),
+      tickets: prev.tickets.map((t) =>
+        t.id === ticketId ? { ...t, ...patch } : t,
+      ),
     }));
     updateSupportTicketDb(ticketId, patch);
   };
@@ -178,7 +195,9 @@ export function AdminProvider({ children }) {
   const updateProductOverride = (sku, patch) => {
     setState((prev) => ({
       ...prev,
-      products: prev.products.map((p) => (p.sku === sku ? { ...p, ...patch } : p)),
+      products: prev.products.map((p) =>
+        p.sku === sku ? { ...p, ...patch } : p,
+      ),
     }));
     updateProductOverrideDb(sku, patch);
   };
@@ -194,7 +213,10 @@ export function AdminProvider({ children }) {
     };
     setState((prev) => ({
       ...prev,
-      products: [formatted, ...prev.products.filter((p) => p.sku !== formatted.sku)],
+      products: [
+        formatted,
+        ...prev.products.filter((p) => p.sku !== formatted.sku),
+      ],
     }));
     insertCustomProductDb(formatted);
   };
@@ -208,12 +230,17 @@ export function AdminProvider({ children }) {
   };
 
   const addVoucher = (voucher) => {
-    const cleanCode = String(voucher.code || '').trim().toUpperCase();
+    const cleanCode = String(voucher.code || "")
+      .trim()
+      .toUpperCase();
     if (!cleanCode) return;
     const nextVoucher = { ...voucher, code: cleanCode, active: true };
     setState((prev) => ({
       ...prev,
-      vouchers: [nextVoucher, ...prev.vouchers.filter((v) => v.code !== cleanCode)],
+      vouchers: [
+        nextVoucher,
+        ...prev.vouchers.filter((v) => v.code !== cleanCode),
+      ],
     }));
     insertVoucherDb(nextVoucher);
   };
@@ -223,7 +250,9 @@ export function AdminProvider({ children }) {
     const nextActive = current ? !current.active : true;
     setState((prev) => ({
       ...prev,
-      vouchers: prev.vouchers.map((v) => (v.code === code ? { ...v, active: !v.active } : v)),
+      vouchers: prev.vouchers.map((v) =>
+        v.code === code ? { ...v, active: !v.active } : v,
+      ),
     }));
     toggleVoucherDb(code, nextActive);
   };
@@ -241,7 +270,9 @@ export function AdminProvider({ children }) {
     const nextActive = current ? !current.active : true;
     setState((prev) => ({
       ...prev,
-      stores: prev.stores.map((s) => (s.id === storeId ? { ...s, active: !s.active } : s)),
+      stores: prev.stores.map((s) =>
+        s.id === storeId ? { ...s, active: !s.active } : s,
+      ),
     }));
     toggleStoreActiveDb(storeId, nextActive);
   };
@@ -281,7 +312,7 @@ export function AdminProvider({ children }) {
 export function useAdmin() {
   const ctx = useContext(AdminContext);
   if (!ctx) {
-    throw new Error('useAdmin must be used inside AdminProvider');
+    throw new Error("useAdmin must be used inside AdminProvider");
   }
   return ctx;
 }

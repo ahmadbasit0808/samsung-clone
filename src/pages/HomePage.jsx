@@ -1,9 +1,9 @@
-import React from 'react';
-import HeroSection from '../components/HeroSection';
-import FeatureKV from '../components/FeatureKV';
-import FeatureCards from '../components/FeatureCards';
-import ProductCarousel from '../components/ProductCarousel';
-import { FEATURE_GROUPS } from '../data/samsungData';
+import React from "react";
+import HeroSection from "../components/HeroSection";
+import FeatureKV from "../components/FeatureKV";
+import FeatureCards from "../components/FeatureCards";
+import ProductCarousel from "../components/ProductCarousel";
+import { FEATURE_GROUPS } from "../data/samsungData";
 
 export default function HomePage() {
   return (

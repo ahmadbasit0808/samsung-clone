@@ -1,73 +1,88 @@
-import React, { useState, useMemo } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
-import StoreLocatorModal from '../components/StoreLocatorModal';
-import { resolveProduct, getProductConfigOptions, getCategoryMeta } from '../utils/productLookup';
-import { useCart, formatPKR } from '../context/CartContext';
-import { useAdmin } from '../context/AdminContext';
-import { StarIcon, OpenDownIcon } from '../components/Icons';
+import React, { useState, useMemo } from "react";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
+import StoreLocatorModal from "../components/StoreLocatorModal";
+import {
+  resolveProduct,
+  getProductConfigOptions,
+  getCategoryMeta,
+} from "../utils/productLookup";
+import { useCart, formatPKR } from "../context/CartContext";
+import { useAdmin } from "../context/AdminContext";
+import { StarIcon, OpenDownIcon } from "../components/Icons";
 
 const SECTION_TABS = [
-  { id: 'features', label: 'Features' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'spec', label: 'Spec' },
-  { id: 'review', label: 'Review' },
+  { id: "features", label: "Features" },
+  { id: "compare", label: "Compare" },
+  { id: "spec", label: "Spec" },
+  { id: "review", label: "Review" },
 ];
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const modelCode = searchParams.get('modelCode') || '';
+  const modelCode = searchParams.get("modelCode") || "";
   const navigate = useNavigate();
   const { addItem } = useCart();
   const { catalog, productConfigurators, productRichDetails } = useAdmin();
 
   const product = useMemo(
-    () => resolveProduct(slug, modelCode, catalog, productConfigurators, productRichDetails),
-    [slug, modelCode, catalog, productConfigurators, productRichDetails]
+    () =>
+      resolveProduct(
+        slug,
+        modelCode,
+        catalog,
+        productConfigurators,
+        productRichDetails,
+      ),
+    [slug, modelCode, catalog, productConfigurators, productRichDetails],
   );
   const options = useMemo(
     () => getProductConfigOptions(product, productConfigurators),
-    [product, productConfigurators]
+    [product, productConfigurators],
   );
 
-  const a08Rich = productRichDetails?.['galaxy-a08'] || {};
+  const a08Rich = productRichDetails?.["galaxy-a08"] || {};
   const a08Features = a08Rich.features || [];
   const a08EcosystemBanners = a08Rich.ecosystemBanners || [];
   const a08Faqs = a08Rich.faqs || [];
   const a08Specs = a08Rich.specs || [];
-  const s26Faqs = productRichDetails?.['s26-faqs']?.items || [];
-  const s26UltraFaqs = productRichDetails?.['s26-ultra-faqs']?.items || [];
+  const s26Faqs = productRichDetails?.["s26-faqs"]?.items || [];
+  const s26UltraFaqs = productRichDetails?.["s26-ultra-faqs"]?.items || [];
 
-  const [activeAnchor, setActiveAnchor] = useState('features');
+  const [activeAnchor, setActiveAnchor] = useState("features");
   const [selectedColor, setSelectedColor] = useState(0);
   const [storeLocatorOpen, setStoreLocatorOpen] = useState(false);
   const [openFaqIndices, setOpenFaqIndices] = useState([0]);
   const [openSpecCategories, setOpenSpecCategories] = useState([
-    'Overview',
-    'Display',
-    'Display & Design',
-    'Display & Art Mode',
-    'Performance & Cooling',
-    'Camera & Battery',
-    'Audio & AI',
-    'Design & Health',
-    'Display & Performance',
-    'Camera',
-    'Battery',
+    "Overview",
+    "Display",
+    "Display & Design",
+    "Display & Art Mode",
+    "Performance & Cooling",
+    "Camera & Battery",
+    "Audio & AI",
+    "Design & Health",
+    "Display & Performance",
+    "Camera",
+    "Battery",
   ]);
 
   const isA08 = product.isGalaxyA08;
   const buyRoute = isA08
-    ? '/pk/smartphones/galaxy-a/galaxy-a08-dark-blue-64gb-sm-a085fdbdpkd/buy/'
+    ? "/pk/smartphones/galaxy-a/galaxy-a08-dark-blue-64gb-sm-a085fdbdpkd/buy/"
     : `/pk/buy/${product.slug}?modelCode=${product.sku}`;
 
   const compareModels = useMemo(() => {
     const pool = catalog || [];
     const sameCategory = pool.filter(
-      (p) => p.sku !== product.sku && p.category === product.category
+      (p) => p.sku !== product.sku && p.category === product.category,
     );
-    const others = (sameCategory.length > 0 ? sameCategory : pool.filter((p) => p.sku !== product.sku)).slice(0, 2);
+    const others = (
+      sameCategory.length > 0
+        ? sameCategory
+        : pool.filter((p) => p.sku !== product.sku)
+    ).slice(0, 2);
     return [product, ...others];
   }, [product, catalog]);
 
@@ -77,46 +92,52 @@ export default function ProductDetailPage() {
     setActiveAnchor(sectionId);
     const el = document.getElementById(`pdp-${sectionId}`);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   const toggleFaq = (idx) => {
     setOpenFaqIndices((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx],
     );
   };
 
   const toggleSpecCategory = (title) => {
     setOpenSpecCategories((prev) =>
-      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]
+      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title],
     );
   };
 
   const specsList = useMemo(() => {
     if (isA08 && a08Specs.length > 0) return a08Specs;
-    if (product.richSpecs && product.richSpecs.length > 0) return product.richSpecs;
+    if (product.richSpecs && product.richSpecs.length > 0)
+      return product.richSpecs;
     return [
       {
-        title: 'Overview',
+        title: "Overview",
         rows: [
-          { label: 'Model', value: product.name },
-          { label: 'Model Code', value: product.sku },
-          { label: 'Series', value: product.series || 'Galaxy' },
+          { label: "Model", value: product.name },
+          { label: "Model Code", value: product.sku },
+          { label: "Series", value: product.series || "Galaxy" },
         ],
       },
       {
-        title: 'Storage & Options',
+        title: "Storage & Options",
         rows: [
-          { label: 'Storage', value: (product.storageOptions || []).join(', ') || 'Standard' },
           {
-            label: 'Available Finishes',
-            value: (product.colors || []).map((c) => c.name).join(', ') || product.colorName,
+            label: "Storage",
+            value: (product.storageOptions || []).join(", ") || "Standard",
+          },
+          {
+            label: "Available Finishes",
+            value:
+              (product.colors || []).map((c) => c.name).join(", ") ||
+              product.colorName,
           },
         ],
       },
       {
-        title: 'Highlights',
+        title: "Highlights",
         rows: (product.highlights || []).map((h, i) => ({
           label: `Key Feature ${i + 1}`,
           value: h,
@@ -127,8 +148,8 @@ export default function ProductDetailPage() {
 
   const allSpecsOpen = openSpecCategories.length === specsList.length;
 
-  const currentColorObj =
-    options.colors[selectedColor] || options.colors[0] || { name: 'Standard', hex: '#041e42' };
+  const currentColorObj = options.colors[selectedColor] ||
+    options.colors[0] || { name: "Standard", hex: "#041e42" };
   const heroGalleryImg = options.galleryImgs[0] || product.img;
 
   return (
@@ -142,7 +163,7 @@ export default function ProductDetailPage() {
           <span>/</span>
           <SmartLink
             href={`${categoryMeta.href}?series=${encodeURIComponent(
-              product.series || ''
+              product.series || "",
             )}`}
           >
             {product.series || categoryMeta.label}
@@ -165,7 +186,7 @@ export default function ProductDetailPage() {
               <button
                 key={tab.id}
                 type="button"
-                className={`pdp-anchor-nav__link ${activeAnchor === tab.id ? 'is-active' : ''}`}
+                className={`pdp-anchor-nav__link ${activeAnchor === tab.id ? "is-active" : ""}`}
                 onClick={() => scrollToSection(tab.id)}
               >
                 {tab.label}
@@ -175,7 +196,9 @@ export default function ProductDetailPage() {
 
           <div className="pdp-anchor-bar__cta">
             <span className="pdp-anchor-bar__price">
-              {product.price != null ? formatPKR(product.price) : 'Where to buy'}
+              {product.price != null
+                ? formatPKR(product.price)
+                : "Where to buy"}
             </span>
             {product.price != null ? (
               <button
@@ -207,16 +230,20 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="pdp-hero__info">
-            <p className="pdp-hero__series">{product.series || 'Galaxy Smartphones'}</p>
+            <p className="pdp-hero__series">
+              {product.series || "Galaxy Smartphones"}
+            </p>
             <h1 className="pdp-hero__title">{product.name}</h1>
             <div className="pdp-hero__rating">
               <span className="pdp-stars">
                 <StarIcon className="pdp-star-icon" />
                 <strong>{(product.rating || 4.5).toFixed(1)}</strong>
               </span>
-              <span className="pdp-review-count">({product.reviewCount || 12} reviews)</span>
+              <span className="pdp-review-count">
+                ({product.reviewCount || 12} reviews)
+              </span>
               <span className="pdp-stock-pill">
-                {product.inStock === false ? 'Out of stock' : 'In stock'}
+                {product.inStock === false ? "Out of stock" : "In stock"}
               </span>
             </div>
 
@@ -241,7 +268,7 @@ export default function ProductDetailPage() {
                     type="button"
                     aria-label={c.name}
                     title={c.name}
-                    className={`pdp-swatch ${selectedColor === idx ? 'is-selected' : ''}`}
+                    className={`pdp-swatch ${selectedColor === idx ? "is-selected" : ""}`}
                     style={{ backgroundColor: c.hex }}
                     onClick={() => setSelectedColor(idx)}
                   />
@@ -252,9 +279,13 @@ export default function ProductDetailPage() {
             <div className="pdp-hero__price-box">
               <div>
                 <p className="pdp-hero__price">
-                  {product.price != null ? formatPKR(product.price) : 'Available at Official Retail'}
+                  {product.price != null
+                    ? formatPKR(product.price)
+                    : "Available at Official Retail"}
                 </p>
-                <p className="pdp-hero__sub">Incl. GST &middot; Official Samsung Pakistan Warranty</p>
+                <p className="pdp-hero__sub">
+                  Incl. GST &middot; Official Samsung Pakistan Warranty
+                </p>
               </div>
               <div className="pdp-hero__buttons">
                 {product.price != null ? (
@@ -274,8 +305,11 @@ export default function ProductDetailPage() {
                         addItem({
                           sku: product.sku,
                           name: product.name,
-                          variant: `${currentColorObj.name}, ${(product.storageOptions && product.storageOptions[0]) || 'Standard'
-                            }`,
+                          variant: `${currentColorObj.name}, ${
+                            (product.storageOptions &&
+                              product.storageOptions[0]) ||
+                            "Standard"
+                          }`,
                           price: product.price,
                           inStock: product.inStock !== false,
                           img: product.img,
@@ -308,7 +342,7 @@ export default function ProductDetailPage() {
             <h2>Key Features</h2>
             <p>
               {isA08
-                ? 'Designed for everyday clarity, security, and all-day endurance.'
+                ? "Designed for everyday clarity, security, and all-day endurance."
                 : `Explore what makes ${product.name} stand out.`}
             </p>
           </div>
@@ -318,7 +352,7 @@ export default function ProductDetailPage() {
               {a08Features.map((feat, idx) => (
                 <article
                   key={feat.title}
-                  className={`pdp-feature-block ${idx % 2 === 1 ? 'is-reversed' : ''}`}
+                  className={`pdp-feature-block ${idx % 2 === 1 ? "is-reversed" : ""}`}
                 >
                   <div className="pdp-feature-block__text">
                     <h3>{feat.title}</h3>
@@ -327,7 +361,12 @@ export default function ProductDetailPage() {
                   </div>
                   <div className="pdp-feature-block__media">
                     <picture>
-                      {feat.mobImg && <source media="(max-width: 767px)" srcSet={feat.mobImg} />}
+                      {feat.mobImg && (
+                        <source
+                          media="(max-width: 767px)"
+                          srcSet={feat.mobImg}
+                        />
+                      )}
                       <img src={feat.img} alt={feat.title} loading="lazy" />
                     </picture>
                   </div>
@@ -338,7 +377,9 @@ export default function ProductDetailPage() {
             <div className="pdp-dynamic-highlights-grid">
               {product.richFeatures.map((feat, idx) => (
                 <div key={feat.title} className="pdp-dynamic-highlight-card">
-                  <span className="pdp-dynamic-highlight-card__num">0{idx + 1}</span>
+                  <span className="pdp-dynamic-highlight-card__num">
+                    0{idx + 1}
+                  </span>
                   <h3>{feat.title}</h3>
                   <p>{feat.desc}</p>
                 </div>
@@ -348,11 +389,13 @@ export default function ProductDetailPage() {
             <div className="pdp-dynamic-highlights-grid">
               {(product.highlights || []).map((hl, idx) => (
                 <div key={hl} className="pdp-dynamic-highlight-card">
-                  <span className="pdp-dynamic-highlight-card__num">0{idx + 1}</span>
+                  <span className="pdp-dynamic-highlight-card__num">
+                    0{idx + 1}
+                  </span>
                   <h3>{hl}</h3>
                   <p>
-                    Engineered into {product.name} ({product.sku}) for smooth everyday
-                    performance and reliability across Pakistan.
+                    Engineered into {product.name} ({product.sku}) for smooth
+                    everyday performance and reliability across Pakistan.
                   </p>
                 </div>
               ))}
@@ -389,14 +432,16 @@ export default function ProductDetailPage() {
                   <td>Price</td>
                   {compareModels.map((m) => (
                     <td key={m.sku}>
-                      <strong>{m.price != null ? formatPKR(m.price) : 'Where to buy'}</strong>
+                      <strong>
+                        {m.price != null ? formatPKR(m.price) : "Where to buy"}
+                      </strong>
                     </td>
                   ))}
                 </tr>
                 <tr>
                   <td>Series</td>
                   {compareModels.map((m) => (
-                    <td key={m.sku}>{m.series || 'Galaxy'}</td>
+                    <td key={m.sku}>{m.series || "Galaxy"}</td>
                   ))}
                 </tr>
                 <tr>
@@ -410,7 +455,7 @@ export default function ProductDetailPage() {
                 <tr>
                   <td>Key Highlights</td>
                   {compareModels.map((m) => (
-                    <td key={m.sku}>{(m.highlights || []).join(' • ')}</td>
+                    <td key={m.sku}>{(m.highlights || []).join(" • ")}</td>
                   ))}
                 </tr>
                 <tr>
@@ -421,7 +466,7 @@ export default function ProductDetailPage() {
                         href={m.price != null ? m.buyHref : m.learnMoreHref}
                         className="cta cta--contained cta--sm"
                       >
-                        {m.price != null ? 'Buy now' : 'View details'}
+                        {m.price != null ? "Buy now" : "View details"}
                       </SmartLink>
                     </td>
                   ))}
@@ -437,7 +482,10 @@ export default function ProductDetailPage() {
                 <img src={banner.img} alt={banner.title} loading="lazy" />
                 <div className="pdp-ecosystem-card__overlay">
                   <h3>{banner.title}</h3>
-                  <SmartLink href={banner.href} className="cta cta--contained cta--white">
+                  <SmartLink
+                    href={banner.href}
+                    className="cta cta--contained cta--white"
+                  >
                     Learn more
                   </SmartLink>
                 </div>
@@ -454,15 +502,18 @@ export default function ProductDetailPage() {
           <div className="pdp-faq-list">
             {(product.richFaqs && product.richFaqs.length > 0
               ? product.richFaqs
-              : product.s26ConfigGroup === 'ultra'
-              ? s26UltraFaqs
-              : product.s26ConfigGroup === 'series'
-              ? s26Faqs
-              : a08Faqs
+              : product.s26ConfigGroup === "ultra"
+                ? s26UltraFaqs
+                : product.s26ConfigGroup === "series"
+                  ? s26Faqs
+                  : a08Faqs
             ).map((faq, idx) => {
               const isOpen = openFaqIndices.includes(idx);
               return (
-                <div key={faq.q} className={`pdp-faq-item ${isOpen ? 'is-open' : ''}`}>
+                <div
+                  key={faq.q}
+                  className={`pdp-faq-item ${isOpen ? "is-open" : ""}`}
+                >
                   <button
                     type="button"
                     className="pdp-faq-item__q"
@@ -489,10 +540,12 @@ export default function ProductDetailPage() {
               type="button"
               className="cta cta--outlined cta--black cta--sm"
               onClick={() =>
-                setOpenSpecCategories(allSpecsOpen ? [] : specsList.map((s) => s.title))
+                setOpenSpecCategories(
+                  allSpecsOpen ? [] : specsList.map((s) => s.title),
+                )
               }
             >
-              {allSpecsOpen ? 'Collapse all specs' : 'Show all specs'}
+              {allSpecsOpen ? "Collapse all specs" : "Show all specs"}
             </button>
           </div>
 
@@ -500,7 +553,10 @@ export default function ProductDetailPage() {
             {specsList.map((group) => {
               const isOpen = openSpecCategories.includes(group.title);
               return (
-                <div key={group.title} className={`pdp-spec-group ${isOpen ? 'is-open' : ''}`}>
+                <div
+                  key={group.title}
+                  className={`pdp-spec-group ${isOpen ? "is-open" : ""}`}
+                >
                   <button
                     type="button"
                     className="pdp-spec-group__trigger"
@@ -514,8 +570,12 @@ export default function ProductDetailPage() {
                     <div className="pdp-spec-group__body">
                       {group.rows.map((row) => (
                         <div key={row.label} className="pdp-spec-row">
-                          <span className="pdp-spec-row__label">{row.label}</span>
-                          <span className="pdp-spec-row__value">{row.value}</span>
+                          <span className="pdp-spec-row__label">
+                            {row.label}
+                          </span>
+                          <span className="pdp-spec-row__value">
+                            {row.value}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -533,8 +593,13 @@ export default function ProductDetailPage() {
           <h2 className="pdp-review-section__title">Ratings &amp; Reviews</h2>
           <div className="pdp-review-box">
             <div className="pdp-review-score">
-              <span className="pdp-review-score__num">{(product.rating || 4.5).toFixed(1)}</span>
-              <div className="pdp-review-score__stars" aria-label="Average rating">
+              <span className="pdp-review-score__num">
+                {(product.rating || 4.5).toFixed(1)}
+              </span>
+              <div
+                className="pdp-review-score__stars"
+                aria-label="Average rating"
+              >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <StarIcon
                     key={n}
@@ -555,8 +620,9 @@ export default function ProductDetailPage() {
                 <span>Official PTA Approved</span>
               </div>
               <p className="pdp-review-note">
-                Verified Samsung Pakistan Shop buyers recommend {product.name} for value, display
-                clarity, and official 1-year nationwide warranty coverage.
+                Verified Samsung Pakistan Shop buyers recommend {product.name}{" "}
+                for value, display clarity, and official 1-year nationwide
+                warranty coverage.
               </p>
             </div>
           </div>

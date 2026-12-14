@@ -1,40 +1,56 @@
 // Live Gemini AI Shopping Assistant Service (RAG over Supabase Postgres)
 
-const GEMINI_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || '').trim();
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || "").trim();
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export const isGeminiConfigured = Boolean(
-  GEMINI_API_KEY && !GEMINI_API_KEY.includes('your-gemini-api-key')
+  GEMINI_API_KEY && !GEMINI_API_KEY.includes("your-gemini-api-key"),
 );
 
-function buildRagSystemPrompt({ catalog, vouchers, orders, stores, settings, user, query }) {
+function buildRagSystemPrompt({
+  catalog,
+  vouchers,
+  orders,
+  stores,
+  settings,
+  user,
+  query,
+}) {
   // Compact live Supabase product catalog context
   const productLines = (catalog || [])
     .map((p) => {
-      const priceTxt = p.price != null ? `Rs. ${Number(p.price).toLocaleString('en-PK')}` : 'Retail Store Only';
-      const stockTxt = p.inStock === false ? 'Out of stock' : 'In stock';
-      return `- [${p.sku}] ${p.name} | Cat: ${p.category} | Series: ${p.series || '-'} | Price: ${priceTxt} | ${stockTxt} | Rating: ${p.rating || 4.5}/5 | ${p.description || ''}`;
+      const priceTxt =
+        p.price != null
+          ? `Rs. ${Number(p.price).toLocaleString("en-PK")}`
+          : "Retail Store Only";
+      const stockTxt = p.inStock === false ? "Out of stock" : "In stock";
+      return `- [${p.sku}] ${p.name} | Cat: ${p.category} | Series: ${p.series || "-"} | Price: ${priceTxt} | ${stockTxt} | Rating: ${p.rating || 4.5}/5 | ${p.description || ""}`;
     })
-    .join('\n');
+    .join("\n");
 
   const voucherLines = (vouchers || [])
     .filter((v) => v.active)
-    .map((v) => `- Code ${v.code}: ${v.type === 'percent' ? `${v.value}% off` : `Rs. ${v.value} flat off`} (${v.desc})`)
-    .join('\n');
+    .map(
+      (v) =>
+        `- Code ${v.code}: ${v.type === "percent" ? `${v.value}% off` : `Rs. ${v.value} flat off`} (${v.desc})`,
+    )
+    .join("\n");
 
   const storeLines = (stores || [])
     .filter((s) => s.active !== false)
-    .map((s) => `- ${s.city}: ${s.name} (${s.hours || '11 AM - 10 PM'})`)
-    .join('\n');
+    .map((s) => `- ${s.city}: ${s.name} (${s.hours || "11 AM - 10 PM"})`)
+    .join("\n");
 
   // Include signed-in user's orders + any order ID explicitly mentioned in the query
-  const mentionedRef = String(query || '').match(/PK-SAM-\d+/i)?.[0]?.toUpperCase();
+  const mentionedRef = String(query || "")
+    .match(/PK-SAM-\d+/i)?.[0]
+    ?.toUpperCase();
   const relevantOrders = (orders || []).filter((o) => {
     if (mentionedRef && o.id.toUpperCase() === mentionedRef) return true;
     if (!user) return false;
-    const ue = (user.email || '').toLowerCase();
-    const un = (user.name || '').toLowerCase();
+    const ue = (user.email || "").toLowerCase();
+    const un = (user.name || "").toLowerCase();
     return (
       (o.customerEmail && o.customerEmail.toLowerCase() === ue) ||
       (o.customerName && o.customerName.toLowerCase() === un)
@@ -48,11 +64,11 @@ function buildRagSystemPrompt({ catalog, vouchers, orders, stores, settings, use
           .map(
             (o) =>
               `- ${o.id}: Status="${o.status}" | Items="${o.itemsSummary}" | City="${o.city}" | Total=Rs. ${Number(
-                o.total || 0
-              ).toLocaleString('en-PK')} | Date=${o.date}`
+                o.total || 0,
+              ).toLocaleString("en-PK")} | Date=${o.date}`,
           )
-          .join('\n')
-      : 'No orders matched for this user.';
+          .join("\n")
+      : "No orders matched for this user.";
 
   return `You are the official "Samsung Pakistan Live AI Shopping Expert" inside the Samsung Pakistan online store.
 You MUST answer using ONLY the real live Supabase database records provided below. NEVER invent fake products, fake SKUs, or fake prices.
@@ -95,16 +111,16 @@ Return a single JSON object with these exact keys:
 Set "showForm": true (and "formTopic": "Repair & Service" or "Online Shop Support") ONLY when the user explicitly asks for repair, complaint, warranty claim, or speaking to a human agent.
 
 === LIVE STOREFRONT ANNOUNCEMENT ===
-${settings?.promoBannerText || 'Free nationwide delivery across Pakistan.'}
+${settings?.promoBannerText || "Free nationwide delivery across Pakistan."}
 
 === LIVE ACTIVE PROMO VOUCHERS ===
-${voucherLines || 'None active'}
+${voucherLines || "None active"}
 
 === LIVE AUTHORIZED EXPERIENCE STORES ===
-${storeLines || 'Lahore, Karachi, Islamabad, Rawalpindi'}
+${storeLines || "Lahore, Karachi, Islamabad, Rawalpindi"}
 
 === CURRENT USER & RELEVANT LIVE ORDERS ===
-User: ${user ? `${user.name} (${user.email})` : 'Guest visitor'}
+User: ${user ? `${user.name} (${user.email})` : "Guest visitor"}
 ${orderLines}
 
 === LIVE PRODUCT CATALOG (${(catalog || []).length} SKUs from Supabase Postgres) ===
@@ -139,17 +155,17 @@ export async function askSamsungAI({
   const normalizedHistory = [];
   for (const m of (history || []).slice(-8)) {
     if (!m?.text) continue;
-    const role = m.sender === 'user' ? 'user' : 'model';
-    if (normalizedHistory.length === 0 && role !== 'user') continue;
+    const role = m.sender === "user" ? "user" : "model";
+    if (normalizedHistory.length === 0 && role !== "user") continue;
     const prev = normalizedHistory[normalizedHistory.length - 1];
     const partText =
-      role === 'model'
+      role === "model"
         ? JSON.stringify({
             reply: m.text,
             recommendedSkus: (m.products || []).map((p) => p.sku),
             actionLink: m.actionLink || null,
             showForm: Boolean(m.showForm),
-            formTopic: m.formTopic || '',
+            formTopic: m.formTopic || "",
           })
         : String(m.text);
 
@@ -162,47 +178,54 @@ export async function askSamsungAI({
   // Ensure the last history item before our new 'user' message is 'model'
   if (
     normalizedHistory.length > 0 &&
-    normalizedHistory[normalizedHistory.length - 1].role === 'user'
+    normalizedHistory[normalizedHistory.length - 1].role === "user"
   ) {
     normalizedHistory.pop();
   }
 
   const contents = [
     ...normalizedHistory,
-    { role: 'user', parts: [{ text: String(query || '') }] },
+    { role: "user", parts: [{ text: String(query || "") }] },
   ];
 
-  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents,
-      generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 800,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const response = await fetch(
+    `${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 800,
+          responseMimeType: "application/json",
+        },
+      }),
+    },
+  );
 
   if (!response.ok) {
-    const errBody = await response.text().catch(() => '');
-    console.warn('[Samsung AI] HTTP error:', response.status, errBody.slice(0, 200));
+    const errBody = await response.text().catch(() => "");
+    console.warn(
+      "[Samsung AI] HTTP error:",
+      response.status,
+      errBody.slice(0, 200),
+    );
     throw new Error(`Gemini API HTTP ${response.status}`);
   }
 
   const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   if (!rawText) {
-    throw new Error('Empty Gemini response');
+    throw new Error("Empty Gemini response");
   }
 
   // Safely parse JSON (handles code fences or extra text without discarding Gemini's reply)
   const cleaned = rawText
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '')
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
     .trim();
 
   let parsed = null;
@@ -221,23 +244,27 @@ export async function askSamsungAI({
     }
   }
   const skuSet = new Set(
-    (Array.isArray(parsed.recommendedSkus) ? parsed.recommendedSkus : []).map((s) =>
-      String(s).trim().toUpperCase()
-    )
+    (Array.isArray(parsed.recommendedSkus) ? parsed.recommendedSkus : []).map(
+      (s) => String(s).trim().toUpperCase(),
+    ),
   );
   const matchedProducts = (catalog || [])
-    .filter((p) => skuSet.has(String(p.sku || '').toUpperCase()))
+    .filter((p) => skuSet.has(String(p.sku || "").toUpperCase()))
     .slice(0, 3);
 
   return {
-    text: parsed.reply || 'How can I assist you with Samsung Pakistan products today?',
+    text:
+      parsed.reply ||
+      "How can I assist you with Samsung Pakistan products today?",
     products: matchedProducts.length > 0 ? matchedProducts : undefined,
     actionLink:
-      parsed.actionLink && parsed.actionLink.label && parsed.actionLink.href?.startsWith('/')
+      parsed.actionLink &&
+      parsed.actionLink.label &&
+      parsed.actionLink.href?.startsWith("/")
         ? parsed.actionLink
         : undefined,
     showForm: Boolean(parsed.showForm),
-    formTopic: parsed.formTopic || 'Online Shop Support',
+    formTopic: parsed.formTopic || "Online Shop Support",
     poweredByAi: true,
   };
 }
@@ -245,35 +272,44 @@ export async function askSamsungAI({
 // ============================================================================
 // ADMIN AI COPILOT (Agentic Action Planner for Supabase Store Management)
 // ============================================================================
-function buildAdminSystemPrompt({ catalog, orders, tickets, vouchers, settings }) {
+function buildAdminSystemPrompt({
+  catalog,
+  orders,
+  tickets,
+  vouchers,
+  settings,
+}) {
   const prodSummary = (catalog || [])
     .map(
       (p) =>
         `- [${p.sku}] ${p.name} | cat=${p.category} | price=${
-          p.price != null ? p.price : 'null'
-        } | sale=${p.salePercent || 0}% | inStock=${p.inStock !== false}`
+          p.price != null ? p.price : "null"
+        } | sale=${p.salePercent || 0}% | inStock=${p.inStock !== false}`,
     )
-    .join('\n');
+    .join("\n");
 
   const ordSummary = (orders || [])
     .slice(0, 15)
     .map(
       (o) =>
-        `- ${o.id} | ${o.customerName} | ${o.city} | status=${o.status} | total=${o.total} | items=${o.itemsSummary}`
+        `- ${o.id} | ${o.customerName} | ${o.city} | status=${o.status} | total=${o.total} | items=${o.itemsSummary}`,
     )
-    .join('\n');
+    .join("\n");
 
   const ticketSummary = (tickets || [])
     .slice(0, 12)
     .map(
       (t) =>
-        `- ${t.id} | ${t.type} | ${t.customer} | status=${t.status} | subject=${t.subject}`
+        `- ${t.id} | ${t.type} | ${t.customer} | status=${t.status} | subject=${t.subject}`,
     )
-    .join('\n');
+    .join("\n");
 
   const voucherSummary = (vouchers || [])
-    .map((v) => `- ${v.code} | ${v.type}=${v.value} | active=${v.active} | ${v.desc}`)
-    .join('\n');
+    .map(
+      (v) =>
+        `- ${v.code} | ${v.type}=${v.value} | active=${v.active} | ${v.desc}`,
+    )
+    .join("\n");
 
   return `You are the "Samsung Pakistan Admin AI Copilot" inside the store's Admin Dashboard.
 You help the store administrator analyze live Supabase data AND perform real database updates via structured actions.
@@ -315,19 +351,19 @@ STRICT JSON OUTPUT FORMAT:
 }
 
 === LIVE ANNOUNCEMENT BANNER ===
-Enabled: ${settings?.promoBannerEnabled !== false} | Text: ${settings?.promoBannerText || ''}
+Enabled: ${settings?.promoBannerEnabled !== false} | Text: ${settings?.promoBannerText || ""}
 
 === LIVE VOUCHERS (${(vouchers || []).length}) ===
-${voucherSummary || 'None'}
+${voucherSummary || "None"}
 
 === LIVE ORDERS (${(orders || []).length}) ===
-${ordSummary || 'None'}
+${ordSummary || "None"}
 
 === LIVE SUPPORT TICKETS (${(tickets || []).length}) ===
-${ticketSummary || 'None'}
+${ticketSummary || "None"}
 
 === LIVE PRODUCT CATALOG (${(catalog || []).length} SKUs) ===
-${prodSummary || 'None'}`;
+${prodSummary || "None"}`;
 }
 
 export async function askAdminCopilot({
@@ -340,7 +376,7 @@ export async function askAdminCopilot({
   settings = {},
 }) {
   if (!isGeminiConfigured) {
-    throw new Error('VITE_GEMINI_API_KEY is not configured in .env');
+    throw new Error("VITE_GEMINI_API_KEY is not configured in .env");
   }
 
   const systemInstruction = buildAdminSystemPrompt({
@@ -354,11 +390,11 @@ export async function askAdminCopilot({
   const normalizedHistory = [];
   for (const m of (history || []).slice(-6)) {
     if (!m?.text) continue;
-    const role = m.sender === 'user' ? 'user' : 'model';
-    if (normalizedHistory.length === 0 && role !== 'user') continue;
+    const role = m.sender === "user" ? "user" : "model";
+    if (normalizedHistory.length === 0 && role !== "user") continue;
     const prev = normalizedHistory[normalizedHistory.length - 1];
     const partText =
-      role === 'model'
+      role === "model"
         ? JSON.stringify({ reply: m.text, actions: m.actions || [] })
         : String(m.text);
     if (prev && prev.role === role) {
@@ -369,38 +405,41 @@ export async function askAdminCopilot({
   }
   if (
     normalizedHistory.length > 0 &&
-    normalizedHistory[normalizedHistory.length - 1].role === 'user'
+    normalizedHistory[normalizedHistory.length - 1].role === "user"
   ) {
     normalizedHistory.pop();
   }
 
-  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: [
-        ...normalizedHistory,
-        { role: 'user', parts: [{ text: String(query || '') }] },
-      ],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 900,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const response = await fetch(
+    `${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [
+          ...normalizedHistory,
+          { role: "user", parts: [{ text: String(query || "") }] },
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 900,
+          responseMimeType: "application/json",
+        },
+      }),
+    },
+  );
 
   if (!response.ok) {
     throw new Error(`Gemini API HTTP ${response.status}`);
   }
 
   const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   const cleaned = rawText
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '')
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
     .trim();
 
   let parsed = null;
@@ -412,7 +451,7 @@ export async function askAdminCopilot({
   }
 
   return {
-    text: parsed?.reply || 'Done.',
+    text: parsed?.reply || "Done.",
     actions: Array.isArray(parsed?.actions) ? parsed.actions : [],
   };
 }
@@ -422,20 +461,20 @@ export async function askAdminCopilot({
 // ============================================================================
 export async function draftSupportTicketReply(ticket) {
   if (!isGeminiConfigured) {
-    throw new Error('VITE_GEMINI_API_KEY is not configured in .env');
+    throw new Error("VITE_GEMINI_API_KEY is not configured in .env");
   }
 
   const prompt = `You are a senior Samsung Pakistan Customer Support specialist.
 Draft a concise, polite, professional official reply (2-4 sentences) for the following customer support ticket.
 Match the language of the customer's message (English -> English, Roman Urdu -> Roman Urdu).
-Mention helpful Samsung Pakistan details where appropriate (toll-free helpline 0800-72678, authorized Experience Store / Service Center in ${ticket.city || 'their city'}, free courier pickup for returns, or technician scheduling for installations).
+Mention helpful Samsung Pakistan details where appropriate (toll-free helpline 0800-72678, authorized Experience Store / Service Center in ${ticket.city || "their city"}, free courier pickup for returns, or technician scheduling for installations).
 
 Ticket Details:
 - Ticket ID: ${ticket.id}
 - Type: ${ticket.type}
 - Customer: ${ticket.customer}
-- City: ${ticket.city || 'Pakistan'}
-- Model / Order Code: ${ticket.modelCode || 'General'}
+- City: ${ticket.city || "Pakistan"}
+- Model / Order Code: ${ticket.modelCode || "General"}
 - Current Status: ${ticket.status}
 - Subject: ${ticket.subject}
 - Message: ${ticket.message}
@@ -446,29 +485,32 @@ Return STRICT JSON ONLY:
   "suggestedStatus": "Open" | "Diagnostics Verified" | "Resolved"
 }`;
 
-  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 350,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const response = await fetch(
+    `${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.35,
+          maxOutputTokens: 350,
+          responseMimeType: "application/json",
+        },
+      }),
+    },
+  );
 
   if (!response.ok) {
     throw new Error(`Gemini API HTTP ${response.status}`);
   }
 
   const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   const cleaned = rawText
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '')
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
     .trim();
 
   let parsed = null;
@@ -476,14 +518,16 @@ Return STRICT JSON ONLY:
     parsed = JSON.parse(cleaned);
   } catch {
     const m = cleaned.match(/\{[\s\S]*\}/);
-    parsed = m ? JSON.parse(m[0]) : { reply: cleaned, suggestedStatus: ticket.status || 'Open' };
+    parsed = m
+      ? JSON.parse(m[0])
+      : { reply: cleaned, suggestedStatus: ticket.status || "Open" };
   }
 
-  const validStatuses = ['Open', 'Diagnostics Verified', 'Resolved'];
+  const validStatuses = ["Open", "Diagnostics Verified", "Resolved"];
   return {
-    reply: parsed?.reply || '',
+    reply: parsed?.reply || "",
     suggestedStatus: validStatuses.includes(parsed?.suggestedStatus)
       ? parsed.suggestedStatus
-      : ticket.status || 'Open',
+      : ticket.status || "Open",
   };
 }

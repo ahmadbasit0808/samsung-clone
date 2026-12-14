@@ -1,15 +1,15 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
-import ProductFinderCard from '../components/ProductFinderCard';
-import StoreLocatorModal from '../components/StoreLocatorModal';
-import { PRIORITY1_CATEGORIES } from '../data/priority1Data';
-import { SMARTPHONES_NOTIFICATION } from '../data/tier1Data';
-import { CloseIcon, StarIcon } from '../components/Icons';
-import { useCart, formatPKR } from '../context/CartContext';
-import { useAdmin } from '../context/AdminContext';
+import React, { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
+import ProductFinderCard from "../components/ProductFinderCard";
+import StoreLocatorModal from "../components/StoreLocatorModal";
+import { PRIORITY1_CATEGORIES } from "../data/priority1Data";
+import { SMARTPHONES_NOTIFICATION } from "../data/tier1Data";
+import { CloseIcon, StarIcon } from "../components/Icons";
+import { useCart, formatPKR } from "../context/CartContext";
+import { useAdmin } from "../context/AdminContext";
 
-export default function CategoryFinderPage({ categoryId = 'tvs' }) {
+export default function CategoryFinderPage({ categoryId = "tvs" }) {
   const config = PRIORITY1_CATEGORIES[categoryId] || PRIORITY1_CATEGORIES.tvs;
   const [searchParams, setSearchParams] = useSearchParams();
   const { addItem } = useCart();
@@ -25,11 +25,11 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   }, [catalog, categoryId, config]);
 
   const [showNotif, setShowNotif] = useState(true);
-  const [selectedSeries, setSelectedSeries] = useState('All');
-  const [selectedSecondary, setSelectedSecondary] = useState('');
-  const [selectedPriceRange, setSelectedPriceRange] = useState('');
+  const [selectedSeries, setSelectedSeries] = useState("All");
+  const [selectedSecondary, setSelectedSecondary] = useState("");
+  const [selectedPriceRange, setSelectedPriceRange] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState("newest");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [compareSkus, setCompareSkus] = useState([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
@@ -37,19 +37,19 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
 
   // Sync URL query params and reset filters cleanly when navigating across categories
   useEffect(() => {
-    const qSeries = searchParams.get('series');
-    const qSub = searchParams.get('sub') || '';
-    const qCompare = searchParams.get('compare');
+    const qSeries = searchParams.get("series");
+    const qSub = searchParams.get("sub") || "";
+    const qCompare = searchParams.get("compare");
 
     setSelectedSeries(
-      qSeries && config.primaryOptions.includes(qSeries) ? qSeries : 'All'
+      qSeries && config.primaryOptions.includes(qSeries) ? qSeries : "All",
     );
     setSelectedSecondary(qSub);
-    setSelectedPriceRange('');
+    setSelectedPriceRange("");
     setInStockOnly(false);
-    setSortBy('newest');
+    setSortBy("newest");
 
-    if (qCompare === '1') {
+    if (qCompare === "1") {
       setCompareSkus(config.compareDefaults || []);
       setCompareModalOpen(true);
     } else {
@@ -61,17 +61,17 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   const handleSeriesSelect = (series) => {
     setSelectedSeries(series);
     const next = new URLSearchParams(searchParams);
-    if (series === 'All') next.delete('series');
-    else next.set('series', series);
+    if (series === "All") next.delete("series");
+    else next.set("series", series);
     setSearchParams(next);
   };
 
   const handleSecondarySelect = (val) => {
-    const toggled = selectedSecondary === val ? '' : val;
+    const toggled = selectedSecondary === val ? "" : val;
     setSelectedSecondary(toggled);
     const next = new URLSearchParams(searchParams);
-    if (!toggled) next.delete('sub');
-    else next.set('sub', toggled);
+    if (!toggled) next.delete("sub");
+    else next.set("sub", toggled);
     setSearchParams(next);
   };
 
@@ -84,9 +84,9 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   };
 
   const clearFilters = () => {
-    setSelectedSeries('All');
-    setSelectedSecondary('');
-    setSelectedPriceRange('');
+    setSelectedSeries("All");
+    setSelectedSecondary("");
+    setSelectedPriceRange("");
     setInStockOnly(false);
     setSearchParams({});
   };
@@ -94,7 +94,7 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
   const filteredItems = useMemo(() => {
     let list = [...dbCategoryItems];
 
-    if (selectedSeries && selectedSeries !== 'All') {
+    if (selectedSeries && selectedSeries !== "All") {
       list = list.filter((item) => item.series === selectedSeries);
     }
 
@@ -111,7 +111,9 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
       if (range) {
         list = list.filter(
           (item) =>
-            item.price != null && item.price >= range.min && item.price <= range.max
+            item.price != null &&
+            item.price >= range.min &&
+            item.price <= range.max,
         );
       }
     }
@@ -121,22 +123,22 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
     }
 
     switch (sortBy) {
-      case 'price-asc':
+      case "price-asc":
         list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
         break;
-      case 'price-desc':
+      case "price-desc":
         list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
         break;
-      case 'highest-rated':
+      case "highest-rated":
         list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
         break;
-      case 'most-reviewed':
+      case "most-reviewed":
         list.sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0));
         break;
-      case 'popular':
+      case "popular":
         list.sort((a, b) => (b.popularScore || 0) - (a.popularScore || 0));
         break;
-      case 'newest':
+      case "newest":
       default:
         list.sort((a, b) => Number(b.isNew) - Number(a.isNew));
         break;
@@ -154,7 +156,9 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
     sortBy,
   ]);
 
-  const comparedItems = dbCategoryItems.filter((item) => compareSkus.includes(item.sku));
+  const comparedItems = dbCategoryItems.filter((item) =>
+    compareSkus.includes(item.sku),
+  );
 
   return (
     <main id="content" className="inner-page" role="main">
@@ -179,16 +183,16 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                 <button
                   key={qf.label}
                   type="button"
-                  className={`nv18-quick-filter__card ${isActive ? 'is-active' : ''}`}
+                  className={`nv18-quick-filter__card ${isActive ? "is-active" : ""}`}
                   onClick={() => {
-                    if (qf.action === 'compare') {
+                    if (qf.action === "compare") {
                       if (compareSkus.length < 2) {
                         setCompareSkus(config.compareDefaults || []);
                       }
                       setCompareModalOpen(true);
                     } else if (qf.series) {
                       handleSeriesSelect(qf.series);
-                      setSelectedSecondary('');
+                      setSelectedSecondary("");
                     } else if (qf.tag) {
                       handleSecondarySelect(qf.tag);
                     } else if (qf.sizeGroup) {
@@ -211,7 +215,11 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
       <section className="nv19-pd-category-main">
         <div className="pk-container nv19-bar-grid">
           {config.ecoBar.map((item) => (
-            <SmartLink key={item.title} href={item.href} className="nv19-eco-item">
+            <SmartLink
+              key={item.title}
+              href={item.href}
+              className="nv19-eco-item"
+            >
               <img src={item.img} alt={item.title} loading="lazy" />
               <div>
                 <strong>{item.title}</strong>
@@ -232,15 +240,19 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                 className="pd21-mobile-filter-btn"
                 onClick={() => setMobileFiltersOpen((prev) => !prev)}
               >
-                {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
+                {mobileFiltersOpen ? "Hide Filters" : "Filters"}
               </button>
               <span className="pd21-top__result-count">
-                {filteredItems.length} {filteredItems.length === 1 ? 'Result' : 'Results'}
+                {filteredItems.length}{" "}
+                {filteredItems.length === 1 ? "Result" : "Results"}
               </span>
             </div>
 
             <div className="pd21-sort-wrap">
-              <label htmlFor={`pf-sort-${config.id}`} className="pd21-sort-label">
+              <label
+                htmlFor={`pf-sort-${config.id}`}
+                className="pd21-sort-label"
+              >
                 Sort:
               </label>
               <select
@@ -261,10 +273,16 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
 
           <div className="pd21-layout">
             {/* Sidebar Facets */}
-            <aside className={`pd21-sidebar ${mobileFiltersOpen ? 'is-open' : ''}`}>
+            <aside
+              className={`pd21-sidebar ${mobileFiltersOpen ? "is-open" : ""}`}
+            >
               <div className="pd21-sidebar__header">
                 <h2>Filters</h2>
-                <button type="button" className="pd21-clear-btn" onClick={clearFilters}>
+                <button
+                  type="button"
+                  className="pd21-clear-btn"
+                  onClick={clearFilters}
+                >
                   Clear all
                 </button>
               </div>
@@ -279,7 +297,9 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                       checked={selectedSeries === opt}
                       onChange={() => handleSeriesSelect(opt)}
                     />
-                    <span>{opt === 'All' ? `All ${config.breadcrumbCurrent}` : opt}</span>
+                    <span>
+                      {opt === "All" ? `All ${config.breadcrumbCurrent}` : opt}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -291,8 +311,8 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                     <input
                       type="radio"
                       name={`pf-sec-${config.id}`}
-                      checked={selectedSecondary === ''}
-                      onChange={() => setSelectedSecondary('')}
+                      checked={selectedSecondary === ""}
+                      onChange={() => setSelectedSecondary("")}
                     />
                     <span>All</span>
                   </label>
@@ -316,8 +336,8 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                   <input
                     type="radio"
                     name={`pf-price-${config.id}`}
-                    checked={selectedPriceRange === ''}
-                    onChange={() => setSelectedPriceRange('')}
+                    checked={selectedPriceRange === ""}
+                    onChange={() => setSelectedPriceRange("")}
                   />
                   <span>All Prices</span>
                 </label>
@@ -373,7 +393,9 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
               {filteredItems.length === 0 ? (
                 <div className="pd21-no-results">
                   <h3>Sorry, no results were found.</h3>
-                  <p>Choose other filter options to find a better match for you.</p>
+                  <p>
+                    Choose other filter options to find a better match for you.
+                  </p>
                   <button
                     type="button"
                     className="cta cta--contained"
@@ -465,20 +487,22 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                   <img src={p.img} alt={p.name} />
                   <h3>{p.name}</h3>
                   <p className="compare-modal__price">
-                    {p.price != null ? formatPKR(p.price) : 'Where to buy'}
+                    {p.price != null ? formatPKR(p.price) : "Where to buy"}
                   </p>
                   <p className="compare-modal__spec">
                     <strong>Series:</strong> {p.series}
                   </p>
                   <p className="compare-modal__spec">
-                    <strong>Rating:</strong> {(p.rating || 4.5).toFixed(1)} / 5 (
-                    {p.reviewCount || 1})
+                    <strong>Rating:</strong> {(p.rating || 4.5).toFixed(1)} / 5
+                    ({p.reviewCount || 1})
                   </p>
                   <p className="compare-modal__spec">
-                    <strong>Option:</strong> {(p.storageOptions || []).join(', ')}
+                    <strong>Option:</strong>{" "}
+                    {(p.storageOptions || []).join(", ")}
                   </p>
                   <p className="compare-modal__spec">
-                    <strong>Highlights:</strong> {(p.highlights || []).join(' · ')}
+                    <strong>Highlights:</strong>{" "}
+                    {(p.highlights || []).join(" · ")}
                   </p>
                   {p.price != null ? (
                     <button
@@ -488,8 +512,8 @@ export default function CategoryFinderPage({ categoryId = 'tvs' }) {
                         addItem({
                           sku: p.sku,
                           name: p.name,
-                          variant: `${p.colors?.[0]?.name || 'Standard'}, ${
-                            p.storageOptions?.[0] || 'Official'
+                          variant: `${p.colors?.[0]?.name || "Standard"}, ${
+                            p.storageOptions?.[0] || "Official"
                           }`,
                           price: p.price,
                           img: p.img,

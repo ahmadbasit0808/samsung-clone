@@ -1,33 +1,41 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
 import {
   CART_SERVICES,
   CART_PAYMENT_LOGOS,
   SMARTPHONES_NOTIFICATION,
-} from '../data/tier1Data';
-import { useCart } from '../context/CartContext';
-import { useAdmin } from '../context/AdminContext';
-import { useAuth } from '../context/AuthContext';
-import { CloseIcon } from '../components/Icons';
+} from "../data/tier1Data";
+import { useCart } from "../context/CartContext";
+import { useAdmin } from "../context/AdminContext";
+import { useAuth } from "../context/AuthContext";
+import { CloseIcon } from "../components/Icons";
 
 const TRADE_IN_MODELS = [
-  { id: 's24-ultra', label: 'Galaxy S24 Ultra (256GB / Good Condition)', discount: 115000 },
-  { id: 's23', label: 'Galaxy S23 / S23 FE (Good Condition)', discount: 55000 },
-  { id: 'a55', label: 'Galaxy A55 / A54 5G (Good Condition)', discount: 42000 },
-  { id: 'iphone14', label: 'Apple iPhone 14 / 15 (Good Condition)', discount: 85000 },
+  {
+    id: "s24-ultra",
+    label: "Galaxy S24 Ultra (256GB / Good Condition)",
+    discount: 115000,
+  },
+  { id: "s23", label: "Galaxy S23 / S23 FE (Good Condition)", discount: 55000 },
+  { id: "a55", label: "Galaxy A55 / A54 5G (Good Condition)", discount: 42000 },
+  {
+    id: "iphone14",
+    label: "Apple iPhone 14 / 15 (Good Condition)",
+    discount: 85000,
+  },
 ];
 
 const VOUCHER_HINTS = [
-  { code: 'SAMSUNG10', desc: '10% off your order' },
-  { code: 'BLESSED5', desc: '5% Blessed Friday discount' },
-  { code: 'WELCOME5K', desc: 'Rs. 5,000 flat off' },
+  { code: "SAMSUNG10", desc: "10% off your order" },
+  { code: "BLESSED5", desc: "5% Blessed Friday discount" },
+  { code: "WELCOME5K", desc: "Rs. 5,000 flat off" },
 ];
 
 function formatBasketCurrency(amount) {
   const safe = Number(amount || 0);
-  return `₨. ${safe.toLocaleString('en-PK', {
+  return `₨. ${safe.toLocaleString("en-PK", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -55,39 +63,39 @@ export default function CartPage() {
   const { user, defaultAddress, addAddress, updateProfile } = useAuth();
 
   const [showNotif, setShowNotif] = useState(true);
-  const [voucherInput, setVoucherInput] = useState(voucher?.code || '');
-  const [voucherError, setVoucherError] = useState('');
+  const [voucherInput, setVoucherInput] = useState(voucher?.code || "");
+  const [voucherError, setVoucherError] = useState("");
 
   const [tradeInModalOpen, setTradeInModalOpen] = useState(false);
   const [selectedTradeId, setSelectedTradeId] = useState(TRADE_IN_MODELS[0].id);
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedAddrId, setSelectedAddrId] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerCity, setCustomerCity] = useState('Lahore');
-  const [customerAddress, setCustomerAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('Credit / Debit Card');
+  const [selectedAddrId, setSelectedAddrId] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerCity, setCustomerCity] = useState("Lahore");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Credit / Debit Card");
   const [saveAddressToProfile, setSaveAddressToProfile] = useState(true);
-  const [orderPlacedRef, setOrderPlacedRef] = useState('');
-  const [lastOrderCity, setLastOrderCity] = useState('Lahore');
+  const [orderPlacedRef, setOrderPlacedRef] = useState("");
+  const [lastOrderCity, setLastOrderCity] = useState("Lahore");
 
   // Auto-fill checkout fields from saved Samsung Profile & default address when modal opens
   useEffect(() => {
     if (!checkoutOpen) return;
     if (defaultAddress) {
       setSelectedAddrId(defaultAddress.id);
-      setCustomerName(defaultAddress.fullName || user?.name || '');
-      setCustomerPhone(defaultAddress.phone || user?.phone || '');
-      setCustomerCity(defaultAddress.city || 'Lahore');
-      setCustomerAddress(defaultAddress.street || '');
+      setCustomerName(defaultAddress.fullName || user?.name || "");
+      setCustomerPhone(defaultAddress.phone || user?.phone || "");
+      setCustomerCity(defaultAddress.city || "Lahore");
+      setCustomerAddress(defaultAddress.street || "");
       setSaveAddressToProfile(false);
     } else if (user) {
-      setSelectedAddrId('new');
-      setCustomerName(user.name || '');
-      setCustomerPhone(user.phone || '');
-      setCustomerCity('Lahore');
-      setCustomerAddress('');
+      setSelectedAddrId("new");
+      setCustomerName(user.name || "");
+      setCustomerPhone(user.phone || "");
+      setCustomerCity("Lahore");
+      setCustomerAddress("");
       setSaveAddressToProfile(true);
     }
     if (user?.defaultPayment) {
@@ -97,20 +105,20 @@ export default function CartPage() {
 
   const handleSelectSavedAddress = (addrId) => {
     setSelectedAddrId(addrId);
-    if (addrId === 'new') {
-      setCustomerName(user?.name || '');
-      setCustomerPhone(user?.phone || '');
-      setCustomerCity('Lahore');
-      setCustomerAddress('');
+    if (addrId === "new") {
+      setCustomerName(user?.name || "");
+      setCustomerPhone(user?.phone || "");
+      setCustomerCity("Lahore");
+      setCustomerAddress("");
       setSaveAddressToProfile(true);
       return;
     }
     const found = (user?.addresses || []).find((a) => a.id === addrId);
     if (found) {
-      setCustomerName(found.fullName || user?.name || '');
-      setCustomerPhone(found.phone || user?.phone || '');
-      setCustomerCity(found.city || 'Lahore');
-      setCustomerAddress(found.street || '');
+      setCustomerName(found.fullName || user?.name || "");
+      setCustomerPhone(found.phone || user?.phone || "");
+      setCustomerCity(found.city || "Lahore");
+      setCustomerAddress(found.street || "");
       setSaveAddressToProfile(false);
     }
   };
@@ -119,7 +127,7 @@ export default function CartPage() {
   useEffect(() => {
     if (!checkoutOpen && !tradeInModalOpen) return;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prevOverflow;
     };
@@ -128,21 +136,25 @@ export default function CartPage() {
   const handleApplyVoucher = (e) => {
     e.preventDefault();
     const code = voucherInput.trim().toUpperCase();
-    setVoucherError('');
+    setVoucherError("");
     if (!code) return;
 
     const matched = (vouchers || []).find(
-      (v) => v.active && v.code.toUpperCase() === code
+      (v) => v.active && v.code.toUpperCase() === code,
     );
     if (matched) {
       setVoucher(matched);
     } else {
-      setVoucherError('Invalid or inactive voucher code. Check Admin Console Promotions for active codes.');
+      setVoucherError(
+        "Invalid or inactive voucher code. Check Admin Console Promotions for active codes.",
+      );
     }
   };
 
   const handleConfirmTradeIn = () => {
-    const model = TRADE_IN_MODELS.find((m) => m.id === selectedTradeId) || TRADE_IN_MODELS[0];
+    const model =
+      TRADE_IN_MODELS.find((m) => m.id === selectedTradeId) ||
+      TRADE_IN_MODELS[0];
     setTradeIn({ device: model.label, discount: model.discount });
     setTradeInModalOpen(false);
   };
@@ -150,31 +162,34 @@ export default function CartPage() {
   const handleSubmitOrder = (e) => {
     e.preventDefault();
     const refId = `PK-SAM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const cleanName = customerName.trim() || user?.name || 'Online Guest';
-    const cleanPhone = customerPhone.trim() || user?.phone || '+92 300 0000000';
+    const cleanName = customerName.trim() || user?.name || "Online Guest";
+    const cleanPhone = customerPhone.trim() || user?.phone || "+92 300 0000000";
     const cleanAddress = customerAddress.trim();
 
     recordOrder({
       id: refId,
       userId: user?.id || null,
       customerName: cleanName,
-      customerEmail: user?.email || '',
+      customerEmail: user?.email || "",
       phone: cleanPhone,
       city: customerCity,
       address: cleanAddress,
       paymentMethod,
       items,
-      itemsSummary: items.map((i) => `${i.name} (x${i.qty})`).join(', ') || 'Galaxy Device',
+      itemsSummary:
+        items.map((i) => `${i.name} (x${i.qty})`).join(", ") || "Galaxy Device",
       itemCount: totalCount || 1,
       total: grandTotal,
-      tradeIn: tradeIn ? `${tradeIn.device} (-Rs. ${tradeInDiscount.toLocaleString()})` : null,
-      status: 'Processing',
+      tradeIn: tradeIn
+        ? `${tradeIn.device} (-Rs. ${tradeInDiscount.toLocaleString()})`
+        : null,
+      status: "Processing",
     });
 
     // Save address & phone to profile if user opted in so they don't re-enter next time
     if (user && saveAddressToProfile && cleanAddress) {
       addAddress({
-        label: user.addresses.length === 0 ? 'Home' : 'Delivery',
+        label: user.addresses.length === 0 ? "Home" : "Delivery",
         fullName: cleanName,
         phone: cleanPhone,
         city: customerCity,
@@ -188,9 +203,9 @@ export default function CartPage() {
     setLastOrderCity(customerCity);
     setOrderPlacedRef(refId);
     setCheckoutOpen(false);
-    setCustomerName('');
-    setCustomerPhone('');
-    setCustomerAddress('');
+    setCustomerName("");
+    setCustomerPhone("");
+    setCustomerAddress("");
     clearCart();
   };
 
@@ -214,9 +229,9 @@ export default function CartPage() {
               <span className="cart-order-success__badge">Order Confirmed</span>
               <h1>Thank you for shopping with Samsung Pakistan</h1>
               <p>
-                Your order reference is <strong>{orderPlacedRef}</strong>. Delivery to{' '}
-                <strong>{lastOrderCity}</strong> will be dispatched with free official courier
-                tracking.
+                Your order reference is <strong>{orderPlacedRef}</strong>.
+                Delivery to <strong>{lastOrderCity}</strong> will be dispatched
+                with free official courier tracking.
               </p>
               <div className="cart-order-success__actions">
                 {user && (
@@ -224,8 +239,8 @@ export default function CartPage() {
                     type="button"
                     className="cta cta--contained cta--blue"
                     onClick={() => {
-                      setOrderPlacedRef('');
-                      navigate('/pk/orders');
+                      setOrderPlacedRef("");
+                      navigate("/pk/orders");
                     }}
                   >
                     View My Orders
@@ -235,8 +250,8 @@ export default function CartPage() {
                   type="button"
                   className="cta cta--contained"
                   onClick={() => {
-                    setOrderPlacedRef('');
-                    navigate('/pk/smartphones/all-smartphones/');
+                    setOrderPlacedRef("");
+                    navigate("/pk/smartphones/all-smartphones/");
                   }}
                 >
                   Continue Shopping
@@ -245,8 +260,8 @@ export default function CartPage() {
                   type="button"
                   className="cta cta--outlined cta--black"
                   onClick={() => {
-                    setOrderPlacedRef('');
-                    navigate('/');
+                    setOrderPlacedRef("");
+                    navigate("/");
                   }}
                 >
                   Back to Home
@@ -257,8 +272,8 @@ export default function CartPage() {
             <div className="cart-empty-state">
               <h1>Your shopping basket is empty</h1>
               <p>
-                Explore the latest Galaxy AI smartphones, QLED TVs, and home appliances on Samsung
-                Pakistan Shop.
+                Explore the latest Galaxy AI smartphones, QLED TVs, and home
+                appliances on Samsung Pakistan Shop.
               </p>
               <div className="cart-empty-state__actions">
                 <SmartLink
@@ -267,7 +282,10 @@ export default function CartPage() {
                 >
                   Browse Smartphones
                 </SmartLink>
-                <SmartLink href="/pk/offer/" className="cta cta--outlined cta--black">
+                <SmartLink
+                  href="/pk/offer/"
+                  className="cta cta--outlined cta--black"
+                >
                   View Current Offers
                 </SmartLink>
               </div>
@@ -278,9 +296,15 @@ export default function CartPage() {
               <div className="cart-items-col">
                 <div className="cart-items-header">
                   <h1>
-                    Your Shopping Basket <span>({totalCount} {totalCount === 1 ? 'item' : 'items'})</span>
+                    Your Shopping Basket{" "}
+                    <span>
+                      ({totalCount} {totalCount === 1 ? "item" : "items"})
+                    </span>
                   </h1>
-                  <SmartLink href="/pk/smartphones/all-smartphones/" className="cart-continue-link">
+                  <SmartLink
+                    href="/pk/smartphones/all-smartphones/"
+                    className="cart-continue-link"
+                  >
                     &larr; Continue shopping
                   </SmartLink>
                 </div>
@@ -288,7 +312,10 @@ export default function CartPage() {
                 <div className="cart-item-list">
                   {items.map((item) => (
                     <article key={item.sku} className="cart-item-card">
-                      <SmartLink href={item.href || '/pk/offer/'} className="cart-item-card__thumb">
+                      <SmartLink
+                        href={item.href || "/pk/offer/"}
+                        className="cart-item-card__thumb"
+                      >
                         <img src={item.img} alt={item.name} />
                       </SmartLink>
 
@@ -296,9 +323,13 @@ export default function CartPage() {
                         <div className="cart-item-card__top">
                           <div>
                             <h2>
-                              <SmartLink href={item.href || '/pk/offer/'}>{item.name}</SmartLink>
+                              <SmartLink href={item.href || "/pk/offer/"}>
+                                {item.name}
+                              </SmartLink>
                             </h2>
-                            <p className="cart-item-card__variant">{item.variant}</p>
+                            <p className="cart-item-card__variant">
+                              {item.variant}
+                            </p>
                             <p className="cart-item-card__sku">{item.sku}</p>
                           </div>
 
@@ -309,13 +340,18 @@ export default function CartPage() {
 
                         <div className="cart-item-card__meta-row">
                           <span className="cart-stock-badge">
-                            {item.inStock === false ? 'Backorder' : 'In stock'}
+                            {item.inStock === false ? "Backorder" : "In stock"}
                           </span>
-                          <span className="cart-delivery-note">Free nationwide delivery</span>
+                          <span className="cart-delivery-note">
+                            Free nationwide delivery
+                          </span>
                         </div>
 
                         <div className="cart-item-card__controls">
-                          <div className="cart-qty-stepper" aria-label={`Quantity for ${item.name}`}>
+                          <div
+                            className="cart-qty-stepper"
+                            aria-label={`Quantity for ${item.name}`}
+                          >
                             <button
                               type="button"
                               aria-label="Decrease quantity"
@@ -362,7 +398,8 @@ export default function CartPage() {
                       </p>
                     ) : (
                       <p>
-                        Trade in your eligible device for an instant discount on your Samsung order.
+                        Trade in your eligible device for an instant discount on
+                        your Samsung order.
                       </p>
                     )}
                   </div>
@@ -388,7 +425,10 @@ export default function CartPage() {
                 </div>
 
                 {/* 5 Official Store Service Guarantees */}
-                <div className="cart-services-grid" aria-label="Samsung Official Store Benefits">
+                <div
+                  className="cart-services-grid"
+                  aria-label="Samsung Official Store Benefits"
+                >
                   {CART_SERVICES.map((srv) => (
                     <div key={srv.label} className="cart-service-pill">
                       <img src={srv.icon} alt="" loading="lazy" />
@@ -404,7 +444,10 @@ export default function CartPage() {
                   <h2>Order Summary</h2>
 
                   {/* Vouchers */}
-                  <form className="cart-voucher-form" onSubmit={handleApplyVoucher}>
+                  <form
+                    className="cart-voucher-form"
+                    onSubmit={handleApplyVoucher}
+                  >
                     <label htmlFor="voucher-code-input">Vouchers</label>
                     <div className="cart-voucher-input-row">
                       <input
@@ -414,11 +457,16 @@ export default function CartPage() {
                         value={voucherInput}
                         onChange={(e) => setVoucherInput(e.target.value)}
                       />
-                      <button type="submit" className="cta cta--outlined cta--black cta--sm">
+                      <button
+                        type="submit"
+                        className="cta cta--outlined cta--black cta--sm"
+                      >
                         Apply
                       </button>
                     </div>
-                    {voucherError && <p className="cart-voucher-error">{voucherError}</p>}
+                    {voucherError && (
+                      <p className="cart-voucher-error">{voucherError}</p>
+                    )}
                     {voucher ? (
                       <div className="cart-voucher-applied">
                         <span>
@@ -429,7 +477,7 @@ export default function CartPage() {
                           type="button"
                           onClick={() => {
                             setVoucher(null);
-                            setVoucherInput('');
+                            setVoucherInput("");
                           }}
                         >
                           Remove
@@ -437,11 +485,11 @@ export default function CartPage() {
                       </div>
                     ) : (
                       <p className="cart-voucher-hint">
-                        Promo codes:{' '}
+                        Promo codes:{" "}
                         {(vouchers || [])
                           .filter((v) => v.active)
                           .map((v) => v.code)
-                          .join(' · ') || 'None active'}
+                          .join(" · ") || "None active"}
                       </p>
                     )}
                   </form>
@@ -458,13 +506,17 @@ export default function CartPage() {
                     {tradeInDiscount > 0 && (
                       <div className="cart-summary-row is-discount">
                         <span>Trade-In Savings</span>
-                        <span>&minus; {formatBasketCurrency(tradeInDiscount)}</span>
+                        <span>
+                          &minus; {formatBasketCurrency(tradeInDiscount)}
+                        </span>
                       </div>
                     )}
                     {voucherDiscount > 0 && (
                       <div className="cart-summary-row is-discount">
                         <span>Voucher ({voucher?.code})</span>
-                        <span>&minus; {formatBasketCurrency(voucherDiscount)}</span>
+                        <span>
+                          &minus; {formatBasketCurrency(voucherDiscount)}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -490,7 +542,12 @@ export default function CartPage() {
                     <p>Accepted payment options</p>
                     <div className="cart-payment-logos__grid">
                       {CART_PAYMENT_LOGOS.map((pm) => (
-                        <img key={pm.name} src={pm.icon} alt={pm.name} title={pm.name} />
+                        <img
+                          key={pm.name}
+                          src={pm.icon}
+                          alt={pm.name}
+                          title={pm.name}
+                        />
                       ))}
                     </div>
                   </div>
@@ -510,7 +567,12 @@ export default function CartPage() {
       {/* Trade-In Selection Modal (portaled to body for true viewport centering) */}
       {tradeInModalOpen &&
         createPortal(
-          <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Samsung Trade-In">
+          <div
+            className="cart-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Samsung Trade-In"
+          >
             <div className="cart-modal__backdrop" />
             <div className="cart-modal__dialog">
               <div className="cart-modal__header">
@@ -524,12 +586,14 @@ export default function CartPage() {
                 </button>
               </div>
               <div className="cart-modal__body">
-                <p>Choose your current device for an instant Trade-In valuation:</p>
+                <p>
+                  Choose your current device for an instant Trade-In valuation:
+                </p>
                 <div className="cart-tradein-options">
                   {TRADE_IN_MODELS.map((m) => (
                     <label
                       key={m.id}
-                      className={`cart-tradein-option ${selectedTradeId === m.id ? 'is-selected' : ''}`}
+                      className={`cart-tradein-option ${selectedTradeId === m.id ? "is-selected" : ""}`}
                     >
                       <input
                         type="radio"
@@ -538,7 +602,9 @@ export default function CartPage() {
                         onChange={() => setSelectedTradeId(m.id)}
                       />
                       <span>{m.label}</span>
-                      <strong>&minus; {formatBasketCurrency(m.discount)}</strong>
+                      <strong>
+                        &minus; {formatBasketCurrency(m.discount)}
+                      </strong>
                     </label>
                   ))}
                 </div>
@@ -561,22 +627,34 @@ export default function CartPage() {
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
 
       {/* Express Checkout Modal (portaled to body, locked until Place Order or Cancel) */}
       {checkoutOpen &&
         createPortal(
-          <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+          <div
+            className="cart-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Checkout"
+          >
             <div className="cart-modal__backdrop" />
             <div className="cart-modal__dialog">
               <div className="cart-modal__header">
                 <h2>Samsung Express Checkout</h2>
-                <button type="button" aria-label="Close" onClick={() => setCheckoutOpen(false)}>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setCheckoutOpen(false)}
+                >
                   <CloseIcon className="icon" />
                 </button>
               </div>
-              <form className="cart-modal__body cart-checkout-form" onSubmit={handleSubmitOrder}>
+              <form
+                className="cart-modal__body cart-checkout-form"
+                onSubmit={handleSubmitOrder}
+              >
                 {user && user.addresses.length > 0 && (
                   <label>
                     Saved Delivery Address
@@ -587,7 +665,7 @@ export default function CartPage() {
                       {user.addresses.map((addr) => (
                         <option key={addr.id} value={addr.id}>
                           {addr.label} — {addr.street}, {addr.city}
-                          {addr.isDefault ? ' (Default)' : ''}
+                          {addr.isDefault ? " (Default)" : ""}
                         </option>
                       ))}
                       <option value="new">+ Enter a different address</option>
@@ -616,7 +694,10 @@ export default function CartPage() {
                 </label>
                 <label>
                   City
-                  <select value={customerCity} onChange={(e) => setCustomerCity(e.target.value)}>
+                  <select
+                    value={customerCity}
+                    onChange={(e) => setCustomerCity(e.target.value)}
+                  >
                     <option value="Lahore">Lahore</option>
                     <option value="Karachi">Karachi</option>
                     <option value="Islamabad">Islamabad</option>
@@ -637,23 +718,36 @@ export default function CartPage() {
                     onChange={(e) => setCustomerAddress(e.target.value)}
                   />
                 </label>
-                {user && selectedAddrId === 'new' && (
+                {user && selectedAddrId === "new" && (
                   <label className="cart-checkout-save-addr">
                     <input
                       type="checkbox"
                       checked={saveAddressToProfile}
-                      onChange={(e) => setSaveAddressToProfile(e.target.checked)}
+                      onChange={(e) =>
+                        setSaveAddressToProfile(e.target.checked)
+                      }
                     />
-                    <span>Save this address to my profile for faster checkout</span>
+                    <span>
+                      Save this address to my profile for faster checkout
+                    </span>
                   </label>
                 )}
                 <label>
                   Payment Method
-                  <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                    <option value="Credit / Debit Card">Credit / Debit Card (Visa / Mastercard)</option>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                  >
+                    <option value="Credit / Debit Card">
+                      Credit / Debit Card (Visa / Mastercard)
+                    </option>
                     <option value="Cash on Delivery">Cash on Delivery</option>
-                    <option value="Easypaisa / JazzCash">Easypaisa / JazzCash</option>
-                    <option value="0% Markup Bank Installment">0% Markup Bank Installment</option>
+                    <option value="Easypaisa / JazzCash">
+                      Easypaisa / JazzCash
+                    </option>
+                    <option value="0% Markup Bank Installment">
+                      0% Markup Bank Installment
+                    </option>
                   </select>
                 </label>
                 <div className="cart-checkout-summary-line">
@@ -668,14 +762,17 @@ export default function CartPage() {
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="cta cta--contained cta--blue">
+                  <button
+                    type="submit"
+                    className="cta cta--contained cta--blue"
+                  >
                     Place Order
                   </button>
                 </div>
               </form>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </main>
   );

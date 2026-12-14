@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import SmartLink from './SmartLink';
+import React, { useState } from "react";
+import SmartLink from "./SmartLink";
 import {
   FOOTER_COLUMNS,
   FOOTER_LEGAL_LINKS,
   SOCIAL_LINKS,
-} from '../data/samsungData';
+} from "../data/samsungData";
 import {
   OpenDownIcon,
   OutlinkIcon,
@@ -13,7 +13,7 @@ import {
   InstagramIcon,
   YoutubeIcon,
   WhatsappIcon,
-} from './Icons';
+} from "./Icons";
 
 const SOCIAL_ICON_MAP = {
   facebook: FacebookIcon,
@@ -42,7 +42,7 @@ export default function Footer() {
                 return (
                   <div
                     key={category.title}
-                    className={`footer-category ${isOpen ? 'is-open' : ''}`}
+                    className={`footer-category ${isOpen ? "is-open" : ""}`}
                   >
                     <h3 className="footer-category__title">{category.title}</h3>
                     <button
@@ -52,21 +52,33 @@ export default function Footer() {
                       aria-label={`Toggle ${category.title}`}
                       onClick={() => toggleCategory(category.title)}
                     >
-                      <OpenDownIcon className={`icon ${isOpen ? 'is-rotated' : ''}`} />
+                      <OpenDownIcon
+                        className={`icon ${isOpen ? "is-rotated" : ""}`}
+                      />
                     </button>
 
                     <div className="footer-category__list-wrap">
                       <ul className="footer-category__list" role="list">
                         {category.links.map((link) => (
-                          <li key={link.text} className="footer-category__item" role="listitem">
+                          <li
+                            key={link.text}
+                            className="footer-category__item"
+                            role="listitem"
+                          >
                             <SmartLink
-                              className={`footer-category__link ${link.external ? 'new-window' : ''}`}
+                              className={`footer-category__link ${link.external ? "new-window" : ""}`}
                               href={link.href}
-                              target={link.external ? '_blank' : undefined}
-                              rel={link.external ? 'noreferrer noopener' : undefined}
+                              target={link.external ? "_blank" : undefined}
+                              rel={
+                                link.external
+                                  ? "noreferrer noopener"
+                                  : undefined
+                              }
                             >
                               <span>{link.text}</span>
-                              {link.external && <OutlinkIcon className="icon" />}
+                              {link.external && (
+                                <OutlinkIcon className="icon" />
+                              )}
                             </SmartLink>
                           </li>
                         ))}
@@ -97,12 +109,16 @@ export default function Footer() {
               {FOOTER_LEGAL_LINKS.length > 0 && (
                 <ul className="footer-terms__list" role="list">
                   {FOOTER_LEGAL_LINKS.map((item) => (
-                    <li key={item.text} className="footer-terms__item" role="listitem">
+                    <li
+                      key={item.text}
+                      className="footer-terms__item"
+                      role="listitem"
+                    >
                       <SmartLink
                         className="footer-terms__link"
                         href={item.href}
-                        target={item.external ? '_blank' : undefined}
-                        rel={item.external ? 'noreferrer noopener' : undefined}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noreferrer noopener" : undefined}
                       >
                         {item.text}
                       </SmartLink>
@@ -118,7 +134,11 @@ export default function Footer() {
                 {SOCIAL_LINKS.map((soc) => {
                   const IconComponent = SOCIAL_ICON_MAP[soc.id];
                   return (
-                    <li key={soc.id} className="footer-sns__item" role="listitem">
+                    <li
+                      key={soc.id}
+                      className="footer-sns__item"
+                      role="listitem"
+                    >
                       <a
                         className="footer-sns__link"
                         href={soc.href}

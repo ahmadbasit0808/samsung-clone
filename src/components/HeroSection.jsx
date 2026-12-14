@@ -1,6 +1,6 @@
-import React from 'react';
-import SmartLink from './SmartLink';
-import { HERO_DATA } from '../data/samsungData';
+import React from "react";
+import SmartLink from "./SmartLink";
+import { HERO_DATA } from "../data/samsungData";
 
 export default function HeroSection() {
   return (
@@ -31,7 +31,9 @@ export default function HeroSection() {
                 <SmartLink
                   key={cta.label}
                   className={`cta ${
-                    cta.variant === 'underline' ? 'cta--underline-v2' : 'cta--outlined'
+                    cta.variant === "underline"
+                      ? "cta--underline-v2"
+                      : "cta--outlined"
                   } cta--black`}
                   href={cta.href}
                   aria-label={cta.label}

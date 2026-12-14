@@ -1,30 +1,31 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
-import { LEGAL_AND_INFO_PAGES } from '../data/newPagesData';
-import { formatPKR } from '../context/CartContext';
-import { OpenDownIcon } from '../components/Icons';
+import React, { useState, useMemo, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
+import { LEGAL_AND_INFO_PAGES } from "../data/newPagesData";
+import { formatPKR } from "../context/CartContext";
+import { OpenDownIcon } from "../components/Icons";
 
 const INSTALLMENT_PRESETS = [
-  { label: 'Galaxy S26 Ultra (512 GB)', price: 524999 },
-  { label: 'Galaxy S26+ (256 GB)', price: 399999 },
-  { label: 'Galaxy Tab S12 Ultra', price: 443000 },
+  { label: "Galaxy S26 Ultra (512 GB)", price: 524999 },
+  { label: "Galaxy S26+ (256 GB)", price: 399999 },
+  { label: "Galaxy Tab S12 Ultra", price: 443000 },
   { label: '65" The Frame LS03F', price: 549000 },
-  { label: 'Galaxy Watch9 (40mm)', price: 126000 },
+  { label: "Galaxy Watch9 (40mm)", price: 126000 },
 ];
 
 const TRADEIN_MODELS = [
-  { id: 's25', name: 'Galaxy S25 / S24 Ultra', good: 115000, cracked: 68000 },
-  { id: 's24', name: 'Galaxy S24 / S24+', good: 85000, cracked: 48000 },
-  { id: 'a55', name: 'Galaxy A55 / A54 5G', good: 45000, cracked: 24000 },
-  { id: 'iphone', name: 'iPhone 13 / 14 Pro', good: 80000, cracked: 42000 },
+  { id: "s25", name: "Galaxy S25 / S24 Ultra", good: 115000, cracked: 68000 },
+  { id: "s24", name: "Galaxy S24 / S24+", good: 85000, cracked: 48000 },
+  { id: "a55", name: "Galaxy A55 / A54 5G", good: 45000, cracked: 24000 },
+  { id: "iphone", name: "iPhone 13 / 14 Pro", good: 80000, cracked: 42000 },
 ];
 
 export default function InfoProgramPage({ pageKey }) {
   const location = useLocation();
-  const pageData = LEGAL_AND_INFO_PAGES[pageKey] || LEGAL_AND_INFO_PAGES.privacy;
+  const pageData =
+    LEGAL_AND_INFO_PAGES[pageKey] || LEGAL_AND_INFO_PAGES.privacy;
 
-  const isSelfPickupRoute = location.pathname.includes('self-pick-up');
+  const isSelfPickupRoute = location.pathname.includes("self-pick-up");
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   // Trade-In interactive estimator
@@ -36,39 +37,45 @@ export default function InfoProgramPage({ pageKey }) {
   const [tenureMonths, setTenureMonths] = useState(12);
 
   // Extended Warranty IMEI checker
-  const [imeiInput, setImeiInput] = useState('');
-  const [imeiResult, setImeiResult] = useState('');
+  const [imeiInput, setImeiInput] = useState("");
+  const [imeiResult, setImeiResult] = useState("");
 
   useEffect(() => {
-    if (pageKey === 'delivery-faq' && isSelfPickupRoute) {
+    if (pageKey === "delivery-faq" && isSelfPickupRoute) {
       setOpenFaqIdx(0);
     } else {
       setOpenFaqIdx(0);
     }
-    setImeiResult('');
+    setImeiResult("");
   }, [pageKey, isSelfPickupRoute]);
 
   const activeTradeModel =
     TRADEIN_MODELS.find((m) => m.id === tradeModelId) || TRADEIN_MODELS[0];
-  const tradeValue = tradeCracked ? activeTradeModel.cracked : activeTradeModel.good;
+  const tradeValue = tradeCracked
+    ? activeTradeModel.cracked
+    : activeTradeModel.good;
 
   const monthlyInstallment = useMemo(
     () => Math.round(calcPrice / Math.max(1, tenureMonths)),
-    [calcPrice, tenureMonths]
+    [calcPrice, tenureMonths],
   );
 
   const bnplDownPayment = Math.round(calcPrice * 0.3);
-  const bnplMonthly = Math.round((calcPrice - bnplDownPayment) / Math.max(1, tenureMonths));
+  const bnplMonthly = Math.round(
+    (calcPrice - bnplDownPayment) / Math.max(1, tenureMonths),
+  );
 
   const handleCheckImei = (e) => {
     e.preventDefault();
-    const cleaned = imeiInput.replace(/\D/g, '');
+    const cleaned = imeiInput.replace(/\D/g, "");
     if (cleaned.length < 8) {
-      setImeiResult('Enter at least 8 digits of your device IMEI / Serial Number (dial *#06# to view).');
+      setImeiResult(
+        "Enter at least 8 digits of your device IMEI / Serial Number (dial *#06# to view).",
+      );
       return;
     }
     setImeiResult(
-      `Device IMEI ${cleaned.slice(0, 15)} is eligible for Samsung Pakistan Extended Warranty (+12 Months Protection). Select Extended Warranty inside the Buy Configurator.`
+      `Device IMEI ${cleaned.slice(0, 15)} is eligible for Samsung Pakistan Extended Warranty (+12 Months Protection). Select Extended Warranty inside the Buy Configurator.`,
     );
   };
 
@@ -93,10 +100,16 @@ export default function InfoProgramPage({ pageKey }) {
             <h1>{pageData.title}</h1>
             <p className="info-hero__subtitle">{pageData.subtitle}</p>
             <div className="info-hero__actions">
-              <SmartLink href="/pk/smartphones/all-smartphones/" className="cta cta--contained cta--blue">
+              <SmartLink
+                href="/pk/smartphones/all-smartphones/"
+                className="cta cta--contained cta--blue"
+              >
                 Shop Galaxy Devices
               </SmartLink>
-              <SmartLink href="/pk/support/" className="cta cta--outlined cta--black">
+              <SmartLink
+                href="/pk/support/"
+                className="cta cta--outlined cta--black"
+              >
                 Contact Support
               </SmartLink>
             </div>
@@ -133,7 +146,7 @@ export default function InfoProgramPage({ pageKey }) {
                     <span key={b.name} className="support-model-chip">
                       {b.name}
                     </span>
-                  )
+                  ),
                 )}
               </div>
             </div>
@@ -142,12 +155,15 @@ export default function InfoProgramPage({ pageKey }) {
       </section>
 
       {/* Interactive Calculator / Checker Modules */}
-      {pageData.interactiveType === 'trade-in' && (
+      {pageData.interactiveType === "trade-in" && (
         <section className="info-interactive">
           <div className="pk-container">
             <div className="info-calc-box">
               <h2>Interactive Trade-In Value Estimator</h2>
-              <p>Estimate your instant exchange discount toward a new Galaxy S26 or Galaxy smartphone.</p>
+              <p>
+                Estimate your instant exchange discount toward a new Galaxy S26
+                or Galaxy smartphone.
+              </p>
               <div className="info-calc-grid">
                 <div>
                   <label htmlFor="ti-model">Current Smartphone</label>
@@ -168,14 +184,14 @@ export default function InfoProgramPage({ pageKey }) {
                   <div className="info-calc-pills">
                     <button
                       type="button"
-                      className={`pd21-tab ${!tradeCracked ? 'is-active' : ''}`}
+                      className={`pd21-tab ${!tradeCracked ? "is-active" : ""}`}
                       onClick={() => setTradeCracked(false)}
                     >
                       Good Working Condition
                     </button>
                     <button
                       type="button"
-                      className={`pd21-tab ${tradeCracked ? 'is-active' : ''}`}
+                      className={`pd21-tab ${tradeCracked ? "is-active" : ""}`}
                       onClick={() => setTradeCracked(true)}
                     >
                       Cracked Screen
@@ -186,7 +202,10 @@ export default function InfoProgramPage({ pageKey }) {
               <div className="info-calc-result">
                 <span>Estimated Instant Trade-In Credit:</span>
                 <strong>{formatPKR(tradeValue)}</strong>
-                <SmartLink href="/pk/buy/galaxy-s26-ultra" className="cta cta--contained cta--blue">
+                <SmartLink
+                  href="/pk/buy/galaxy-s26-ultra"
+                  className="cta cta--contained cta--blue"
+                >
                   Apply on Galaxy S26 Ultra
                 </SmartLink>
               </div>
@@ -195,21 +214,22 @@ export default function InfoProgramPage({ pageKey }) {
         </section>
       )}
 
-      {(pageData.interactiveType === 'installment' || pageData.interactiveType === 'bnpl') && (
+      {(pageData.interactiveType === "installment" ||
+        pageData.interactiveType === "bnpl") && (
         <section className="info-interactive">
           <div className="pk-container">
             <div className="info-calc-box">
               <h2>
-                {pageData.interactiveType === 'installment'
-                  ? '0% Markup Credit Card EMI Calculator'
-                  : 'Buy Now Pay Later (30% Down Payment) Calculator'}
+                {pageData.interactiveType === "installment"
+                  ? "0% Markup Credit Card EMI Calculator"
+                  : "Buy Now Pay Later (30% Down Payment) Calculator"}
               </h2>
               <div className="info-calc-presets">
                 {INSTALLMENT_PRESETS.map((p) => (
                   <button
                     key={p.label}
                     type="button"
-                    className={`pd21-tab ${calcPrice === p.price ? 'is-active' : ''}`}
+                    className={`pd21-tab ${calcPrice === p.price ? "is-active" : ""}`}
                     onClick={() => setCalcPrice(p.price)}
                   >
                     {p.label}
@@ -236,7 +256,7 @@ export default function InfoProgramPage({ pageKey }) {
                       <button
                         key={m}
                         type="button"
-                        className={`pd21-tab ${tenureMonths === m ? 'is-active' : ''}`}
+                        className={`pd21-tab ${tenureMonths === m ? "is-active" : ""}`}
                         onClick={() => setTenureMonths(m)}
                       >
                         {m} Months
@@ -247,7 +267,7 @@ export default function InfoProgramPage({ pageKey }) {
               </div>
 
               <div className="info-calc-result">
-                {pageData.interactiveType === 'installment' ? (
+                {pageData.interactiveType === "installment" ? (
                   <>
                     <span>Estimated Monthly Credit Card EMI (0% Markup):</span>
                     <strong>{formatPKR(monthlyInstallment)} / month</strong>
@@ -255,13 +275,16 @@ export default function InfoProgramPage({ pageKey }) {
                 ) : (
                   <>
                     <span>
-                      30% Cash Down Payment: <b>{formatPKR(bnplDownPayment)}</b> · Remaining{' '}
-                      {tenureMonths} Months:
+                      30% Cash Down Payment: <b>{formatPKR(bnplDownPayment)}</b>{" "}
+                      · Remaining {tenureMonths} Months:
                     </span>
                     <strong>{formatPKR(bnplMonthly)} / month</strong>
                   </>
                 )}
-                <SmartLink href="/pk/buy/galaxy-s26" className="cta cta--contained cta--blue">
+                <SmartLink
+                  href="/pk/buy/galaxy-s26"
+                  className="cta cta--contained cta--blue"
+                >
                   Configure &amp; Buy
                 </SmartLink>
               </div>
@@ -270,12 +293,15 @@ export default function InfoProgramPage({ pageKey }) {
         </section>
       )}
 
-      {pageData.interactiveType === 'warranty' && (
+      {pageData.interactiveType === "warranty" && (
         <section className="info-interactive">
           <div className="pk-container">
             <div className="info-calc-box">
               <h2>Check Your Device IMEI Eligibility</h2>
-              <p>Dial *#06# on your Galaxy phone and enter your IMEI below to verify Extended Warranty eligibility.</p>
+              <p>
+                Dial *#06# on your Galaxy phone and enter your IMEI below to
+                verify Extended Warranty eligibility.
+              </p>
               <form className="support-track-form" onSubmit={handleCheckImei}>
                 <input
                   type="text"
@@ -311,12 +337,17 @@ export default function InfoProgramPage({ pageKey }) {
       {pageData.faqs && pageData.faqs.length > 0 && (
         <section className="pdp-faq-section">
           <div className="pk-container">
-            <h2 className="pdp-faq-section__title">Frequently Asked Questions</h2>
+            <h2 className="pdp-faq-section__title">
+              Frequently Asked Questions
+            </h2>
             <div className="pdp-faq-list">
               {pageData.faqs.map((faq, idx) => {
                 const isOpen = openFaqIdx === idx;
                 return (
-                  <div key={faq.q} className={`pdp-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <div
+                    key={faq.q}
+                    className={`pdp-faq-item ${isOpen ? "is-open" : ""}`}
+                  >
                     <button
                       type="button"
                       className="pdp-faq-item__q"

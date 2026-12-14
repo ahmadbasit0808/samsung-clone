@@ -1,31 +1,36 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import SmartLink from '../components/SmartLink';
-import ProductFinderCard from '../components/ProductFinderCard';
+import React, { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import SmartLink from "../components/SmartLink";
+import ProductFinderCard from "../components/ProductFinderCard";
 import {
   SMARTPHONES_NOTIFICATION,
   SMARTPHONES_QUICK_FILTERS,
   SMARTPHONES_ECOSYSTEM_BAR,
-} from '../data/tier1Data';
-import { CloseIcon, StarIcon } from '../components/Icons';
-import { useCart, formatPKR } from '../context/CartContext';
-import { useAdmin } from '../context/AdminContext';
+} from "../data/tier1Data";
+import { CloseIcon, StarIcon } from "../components/Icons";
+import { useCart, formatPKR } from "../context/CartContext";
+import { useAdmin } from "../context/AdminContext";
 
 const PRICE_RANGES = [
-  { id: 'under-100k', label: 'Under Rs. 100,000', min: 0, max: 99999 },
-  { id: '100k-250k', label: 'Rs. 100,000 - Rs. 250,000', min: 100000, max: 250000 },
-  { id: 'above-250k', label: 'Above Rs. 250,000', min: 250001, max: Infinity },
+  { id: "under-100k", label: "Under Rs. 100,000", min: 0, max: 99999 },
+  {
+    id: "100k-250k",
+    label: "Rs. 100,000 - Rs. 250,000",
+    min: 100000,
+    max: 250000,
+  },
+  { id: "above-250k", label: "Above Rs. 250,000", min: 250001, max: Infinity },
 ];
 
 export default function SmartphonesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialSeries = searchParams.get('series') || 'All';
+  const initialSeries = searchParams.get("series") || "All";
 
   const [showNotif, setShowNotif] = useState(true);
   const [selectedSeries, setSelectedSeries] = useState(initialSeries);
-  const [selectedPriceRange, setSelectedPriceRange] = useState('');
+  const [selectedPriceRange, setSelectedPriceRange] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState("newest");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [compareSkus, setCompareSkus] = useState([]);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
@@ -34,23 +39,23 @@ export default function SmartphonesPage() {
   const { catalog } = useAdmin();
 
   const dbSmartphones = useMemo(
-    () => (catalog || []).filter((p) => p.category === 'smartphones'),
-    [catalog]
+    () => (catalog || []).filter((p) => p.category === "smartphones"),
+    [catalog],
   );
 
   useEffect(() => {
-    const s = searchParams.get('series');
+    const s = searchParams.get("series");
     if (s) setSelectedSeries(s);
-    if (searchParams.get('compare') === '1') {
-      setCompareSkus(['SM-S948BZVOPKD', 'SM-S741BLGGPKD', 'SM-A085FDBDPKD']);
+    if (searchParams.get("compare") === "1") {
+      setCompareSkus(["SM-S948BZVOPKD", "SM-S741BLGGPKD", "SM-A085FDBDPKD"]);
       setCompareModalOpen(true);
     }
   }, [searchParams]);
 
   const handleSeriesSelect = (series) => {
     setSelectedSeries(series);
-    if (series === 'All') {
-      searchParams.delete('series');
+    if (series === "All") {
+      searchParams.delete("series");
       setSearchParams(searchParams);
     } else {
       setSearchParams({ series });
@@ -68,7 +73,7 @@ export default function SmartphonesPage() {
   const filteredPhones = useMemo(() => {
     let list = [...dbSmartphones];
 
-    if (selectedSeries && selectedSeries !== 'All') {
+    if (selectedSeries && selectedSeries !== "All") {
       list = list.filter((p) => p.series === selectedSeries);
     }
     if (selectedPriceRange) {
@@ -82,22 +87,22 @@ export default function SmartphonesPage() {
     }
 
     switch (sortBy) {
-      case 'price-asc':
+      case "price-asc":
         list.sort((a, b) => a.price - b.price);
         break;
-      case 'price-desc':
+      case "price-desc":
         list.sort((a, b) => b.price - a.price);
         break;
-      case 'highest-rated':
+      case "highest-rated":
         list.sort((a, b) => b.rating - a.rating);
         break;
-      case 'most-reviewed':
+      case "most-reviewed":
         list.sort((a, b) => b.reviewCount - a.reviewCount);
         break;
-      case 'popular':
+      case "popular":
         list.sort((a, b) => b.popularScore - a.popularScore);
         break;
-      case 'newest':
+      case "newest":
       default:
         list.sort((a, b) => Number(b.isNew) - Number(a.isNew));
         break;
@@ -106,11 +111,13 @@ export default function SmartphonesPage() {
     return list;
   }, [dbSmartphones, selectedSeries, selectedPriceRange, inStockOnly, sortBy]);
 
-  const comparedPhones = dbSmartphones.filter((p) => compareSkus.includes(p.sku));
+  const comparedPhones = dbSmartphones.filter((p) =>
+    compareSkus.includes(p.sku),
+  );
 
   const clearFilters = () => {
-    handleSeriesSelect('All');
-    setSelectedPriceRange('');
+    handleSeriesSelect("All");
+    setSelectedPriceRange("");
     setInStockOnly(false);
   };
 
@@ -119,7 +126,9 @@ export default function SmartphonesPage() {
       {/* Headline */}
       <section className="co77-text-block-home">
         <div className="pk-container">
-          <h1 className="co77-text-block-home__headline">Explore Galaxy Smartphones</h1>
+          <h1 className="co77-text-block-home__headline">
+            Explore Galaxy Smartphones
+          </h1>
         </div>
       </section>
 
@@ -131,7 +140,11 @@ export default function SmartphonesPage() {
               const isActive = qf.series && selectedSeries === qf.series;
               if (qf.href) {
                 return (
-                  <SmartLink key={qf.label} href={qf.href} className="nv18-quick-filter__card">
+                  <SmartLink
+                    key={qf.label}
+                    href={qf.href}
+                    className="nv18-quick-filter__card"
+                  >
                     <div className="nv18-quick-filter__image">
                       <img src={qf.img} alt={qf.label} loading="lazy" />
                     </div>
@@ -143,11 +156,15 @@ export default function SmartphonesPage() {
                 <button
                   key={qf.label}
                   type="button"
-                  className={`nv18-quick-filter__card ${isActive ? 'is-active' : ''}`}
+                  className={`nv18-quick-filter__card ${isActive ? "is-active" : ""}`}
                   onClick={() => {
-                    if (qf.action === 'compare') {
+                    if (qf.action === "compare") {
                       if (compareSkus.length < 2) {
-                        setCompareSkus(['SM-S948BZVOPKD', 'SM-S741BLGGPKD', 'SM-A085FDBDPKD']);
+                        setCompareSkus([
+                          "SM-S948BZVOPKD",
+                          "SM-S741BLGGPKD",
+                          "SM-A085FDBDPKD",
+                        ]);
                       }
                       setCompareModalOpen(true);
                     } else if (qf.series) {
@@ -170,7 +187,11 @@ export default function SmartphonesPage() {
       <section className="nv19-pd-category-main">
         <div className="pk-container nv19-bar-grid">
           {SMARTPHONES_ECOSYSTEM_BAR.map((item) => (
-            <SmartLink key={item.title} href={item.href} className="nv19-eco-item">
+            <SmartLink
+              key={item.title}
+              href={item.href}
+              className="nv19-eco-item"
+            >
               <img src={item.img} alt={item.title} loading="lazy" />
               <div>
                 <strong>{item.title}</strong>
@@ -191,10 +212,11 @@ export default function SmartphonesPage() {
                 className="pd21-mobile-filter-btn"
                 onClick={() => setMobileFiltersOpen((prev) => !prev)}
               >
-                {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
+                {mobileFiltersOpen ? "Hide Filters" : "Filters"}
               </button>
               <span className="pd21-top__result-count">
-                {filteredPhones.length} {filteredPhones.length === 1 ? 'Result' : 'Results'}
+                {filteredPhones.length}{" "}
+                {filteredPhones.length === 1 ? "Result" : "Results"}
               </span>
             </div>
 
@@ -220,17 +242,23 @@ export default function SmartphonesPage() {
 
           <div className="pd21-layout">
             {/* Filter Sidebar */}
-            <aside className={`pd21-sidebar ${mobileFiltersOpen ? 'is-open' : ''}`}>
+            <aside
+              className={`pd21-sidebar ${mobileFiltersOpen ? "is-open" : ""}`}
+            >
               <div className="pd21-sidebar__header">
                 <h2>Filters</h2>
-                <button type="button" className="pd21-clear-btn" onClick={clearFilters}>
+                <button
+                  type="button"
+                  className="pd21-clear-btn"
+                  onClick={clearFilters}
+                >
                   Clear all
                 </button>
               </div>
 
               <div className="pd21-filter-group">
                 <h3>Series</h3>
-                {['All', 'Galaxy S', 'Galaxy Z', 'Galaxy A'].map((s) => (
+                {["All", "Galaxy S", "Galaxy Z", "Galaxy A"].map((s) => (
                   <label key={s} className="pd21-check-label">
                     <input
                       type="radio"
@@ -238,7 +266,7 @@ export default function SmartphonesPage() {
                       checked={selectedSeries === s}
                       onChange={() => handleSeriesSelect(s)}
                     />
-                    <span>{s === 'All' ? 'All Galaxy Smartphones' : s}</span>
+                    <span>{s === "All" ? "All Galaxy Smartphones" : s}</span>
                   </label>
                 ))}
               </div>
@@ -249,8 +277,8 @@ export default function SmartphonesPage() {
                   <input
                     type="radio"
                     name="pf-price"
-                    checked={selectedPriceRange === ''}
-                    onChange={() => setSelectedPriceRange('')}
+                    checked={selectedPriceRange === ""}
+                    onChange={() => setSelectedPriceRange("")}
                   />
                   <span>All Prices</span>
                 </label>
@@ -293,7 +321,11 @@ export default function SmartphonesPage() {
                     type="button"
                     className="cta cta--outlined cta--white"
                     onClick={() => {
-                      setCompareSkus(['SM-S948BZVOPKD', 'SM-S741BLGGPKD', 'SM-A085FDBDPKD']);
+                      setCompareSkus([
+                        "SM-S948BZVOPKD",
+                        "SM-S741BLGGPKD",
+                        "SM-A085FDBDPKD",
+                      ]);
                       setCompareModalOpen(true);
                     }}
                   >
@@ -308,7 +340,9 @@ export default function SmartphonesPage() {
               {filteredPhones.length === 0 ? (
                 <div className="pd21-no-results">
                   <h3>Sorry, no results were found.</h3>
-                  <p>Choose other filter options to find a better match for you.</p>
+                  <p>
+                    Choose other filter options to find a better match for you.
+                  </p>
                   <button
                     type="button"
                     className="cta cta--contained"
@@ -382,10 +416,7 @@ export default function SmartphonesPage() {
           aria-modal="true"
           onClick={() => setCompareModalOpen(false)}
         >
-          <div
-            className="compare-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="compare-modal" onClick={(e) => e.stopPropagation()}>
             <div className="compare-modal__header">
               <h2>Compare Models</h2>
               <button
@@ -402,10 +433,19 @@ export default function SmartphonesPage() {
                   <img src={p.img} alt={p.name} />
                   <h3>{p.name}</h3>
                   <p className="compare-modal__price">{formatPKR(p.price)}</p>
-                  <p className="compare-modal__spec"><strong>Series:</strong> {p.series}</p>
-                  <p className="compare-modal__spec"><strong>Rating:</strong> {p.rating.toFixed(1)} / 5 ({p.reviewCount})</p>
-                  <p className="compare-modal__spec"><strong>Storage:</strong> {p.storageOptions.join(', ')}</p>
-                  <p className="compare-modal__spec"><strong>Highlights:</strong> {p.highlights.join(' · ')}</p>
+                  <p className="compare-modal__spec">
+                    <strong>Series:</strong> {p.series}
+                  </p>
+                  <p className="compare-modal__spec">
+                    <strong>Rating:</strong> {p.rating.toFixed(1)} / 5 (
+                    {p.reviewCount})
+                  </p>
+                  <p className="compare-modal__spec">
+                    <strong>Storage:</strong> {p.storageOptions.join(", ")}
+                  </p>
+                  <p className="compare-modal__spec">
+                    <strong>Highlights:</strong> {p.highlights.join(" · ")}
+                  </p>
                   <button
                     type="button"
                     className="cta cta--contained"
@@ -435,7 +475,9 @@ export default function SmartphonesPage() {
         <div className="pk-container">
           <SmartLink href="/">Home</SmartLink>
           <span>/</span>
-          <SmartLink href="/pk/smartphones/all-smartphones/">Smartphones</SmartLink>
+          <SmartLink href="/pk/smartphones/all-smartphones/">
+            Smartphones
+          </SmartLink>
           <span>/</span>
           <span className="is-current">All smartphones</span>
         </div>

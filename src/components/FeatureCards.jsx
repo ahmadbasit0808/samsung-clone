@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
-import SmartLink from './SmartLink';
-import { PrevChevronIcon, NextChevronIcon } from './Icons';
+import React, { useRef } from "react";
+import SmartLink from "./SmartLink";
+import { PrevChevronIcon, NextChevronIcon } from "./Icons";
 
 export default function FeatureCards({ category, cards }) {
   const listRef = useRef(null);
@@ -9,7 +9,7 @@ export default function FeatureCards({ category, cards }) {
     const el = listRef.current;
     if (!el) return;
     const step = Math.max(260, el.clientWidth * 0.78);
-    el.scrollBy({ left: dir === 'next' ? step : -step, behavior: 'smooth' });
+    el.scrollBy({ left: dir === "next" ? step : -step, behavior: "smooth" });
   };
 
   return (
@@ -48,7 +48,7 @@ export default function FeatureCards({ category, cards }) {
           <button
             type="button"
             className="screen-indicator screen-indicator--prev"
-            onClick={() => scrollCards('prev')}
+            onClick={() => scrollCards("prev")}
             aria-label="Previous"
           >
             <PrevChevronIcon className="icon" />
@@ -56,7 +56,7 @@ export default function FeatureCards({ category, cards }) {
           <button
             type="button"
             className="screen-indicator screen-indicator--next"
-            onClick={() => scrollCards('next')}
+            onClick={() => scrollCards("next")}
             aria-label="Next"
           >
             <NextChevronIcon className="icon" />
