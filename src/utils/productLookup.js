@@ -28,6 +28,19 @@ function normalizeSlug(value = "") {
     .replace(/^-|-$/g, "");
 }
 
+export function getEffectivePrice(product, price = product?.price) {
+  if (price == null || !Number.isFinite(Number(price))) return null;
+  const basePrice = Number(price);
+  const requestedSalePercent = Number(product?.salePercent || 0);
+  const salePercent = Number.isFinite(requestedSalePercent)
+    ? Math.max(0, Math.min(90, requestedSalePercent))
+    : 0;
+
+  return salePercent > 0
+    ? Math.round(basePrice * (1 - salePercent / 100))
+    : basePrice;
+}
+
 const CATEGORY_META_MAP = {
   tvs: { label: "All TVs", href: "/pk/tvs/all-tvs/" },
   monitors: { label: "All Monitors", href: "/pk/monitors/all-monitors/" },

@@ -16,6 +16,7 @@ import {
 } from "../components/Icons";
 import { useCart, formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
+import { getEffectivePrice } from "../utils/productLookup";
 
 const REASON_ICON_MAP = {
   shipping: ShippingIcon,
@@ -57,10 +58,7 @@ function mapCatalogItemToOffer(item) {
 
   const salePercent = Math.max(0, Math.min(90, Number(item.salePercent || 0)));
   const basePrice = item.price ?? null;
-  const effectivePrice =
-    basePrice != null && salePercent > 0
-      ? Math.round(basePrice * (1 - salePercent / 100))
-      : basePrice;
+  const effectivePrice = getEffectivePrice(item, basePrice);
 
   return {
     sku: item.sku,

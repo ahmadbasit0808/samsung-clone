@@ -8,6 +8,7 @@ import { SMARTPHONES_NOTIFICATION } from "../data/tier1Data";
 import { CloseIcon, StarIcon } from "../components/Icons";
 import { useCart, formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
+import { getEffectivePrice } from "../utils/productLookup";
 
 export default function CategoryFinderPage({ categoryId = "tvs" }) {
   const config = PRIORITY1_CATEGORIES[categoryId] || PRIORITY1_CATEGORIES.tvs;
@@ -487,7 +488,9 @@ export default function CategoryFinderPage({ categoryId = "tvs" }) {
                   <img src={p.img} alt={p.name} />
                   <h3>{p.name}</h3>
                   <p className="compare-modal__price">
-                    {p.price != null ? formatPKR(p.price) : "Where to buy"}
+                    {p.price != null
+                      ? formatPKR(getEffectivePrice(p))
+                      : "Where to buy"}
                   </p>
                   <p className="compare-modal__spec">
                     <strong>Series:</strong> {p.series}
@@ -515,7 +518,7 @@ export default function CategoryFinderPage({ categoryId = "tvs" }) {
                           variant: `${p.colors?.[0]?.name || "Standard"}, ${
                             p.storageOptions?.[0] || "Official"
                           }`,
-                          price: p.price,
+                          price: getEffectivePrice(p),
                           img: p.img,
                           href: p.learnMoreHref,
                         });

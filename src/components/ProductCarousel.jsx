@@ -4,6 +4,7 @@ import { useAdmin } from "../context/AdminContext";
 import { formatPKR } from "../context/CartContext";
 import { useHorizontalCarousel } from "../hooks/useHorizontalCarousel";
 import { CarouselArrowIcon, PrevChevronIcon, NextChevronIcon } from "./Icons";
+import { getEffectivePrice } from "../utils/productLookup";
 
 export default function ProductCarousel() {
   const { catalog } = useAdmin();
@@ -16,7 +17,7 @@ export default function ProductCarousel() {
       .slice(0, 10)
       .map((p) => {
         const sp = Number(p.salePercent || 0);
-        const eff = sp > 0 ? Math.round(p.price * (1 - sp / 100)) : p.price;
+        const eff = getEffectivePrice(p);
         return {
           modelCode: p.sku,
           fullName: p.name,

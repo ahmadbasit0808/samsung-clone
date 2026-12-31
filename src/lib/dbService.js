@@ -1,5 +1,12 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
 
+async function throwOnDbError(request) {
+  const { error } = await request;
+  if (error) {
+    throw new Error(error.message || "Supabase write failed");
+  }
+}
+
 // ============================================================================
 // ROW MAPPERS (Postgres snake_case <-> React camelCase)
 // ============================================================================
@@ -163,8 +170,8 @@ export async function fetchProfileByIdDb(userId) {
     phone: prof.phone || "",
     defaultPayment: prof.default_payment || "Credit / Debit Card",
     provider: prof.provider || "Samsung Account",
-    role: prof.role || "customer",
-    authSource: prof.role === "admin" ? "supabase_auth" : "db_bcrypt",
+    role: "customer",
+    authSource: "db_bcrypt",
     emailPreferences: prof.email_preferences || {
       orderUpdates: true,
       promotions: true,
@@ -420,8 +427,38 @@ export async function deleteAccountDb() {
 // ============================================================================
 // STOREFRONT & ADMIN DATA (Orders, Tickets, Products, Vouchers, Stores, CMS)
 // ============================================================================
-export async function fetchStorefrontBootstrap() {
+export async function fetchStorefrontBootstrap({
+  isAdmin = false,
+  userId = null,
+} = {}) {
   if (!isSupabaseConfigured || !supabase) return null;
+
+  const emptyResult = { data: [], error: null };
+  const ordersQuery = isAdmin
+    ? supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false })
+    : userId
+      ? supabase
+          .from("orders")
+          .select("*")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+      : Promise.resolve(emptyResult);
+  const ticketsQuery = isAdmin
+    ? supabase
+        .from("support_tickets")
+        .select("*")
+        .order("created_at", { ascending: false })
+    : Promise.resolve(emptyResult);
+  const profilesQuery = isAdmin
+    ? supabase
+        .from("profiles")
+        .select(
+          "id, email, full_name, phone, provider, email_preferences, created_at",
+        )
+    : Promise.resolve(emptyResult);
 
   const [
     ordersRes,
@@ -434,14 +471,8 @@ export async function fetchStorefrontBootstrap() {
     configRes,
     richRes,
   ] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("support_tickets")
-      .select("*")
-      .order("created_at", { ascending: false }),
+    ordersQuery,
+    ticketsQuery,
     supabase
       .from("vouchers")
       .select("*")
@@ -449,11 +480,7 @@ export async function fetchStorefrontBootstrap() {
     supabase.from("stores").select("*").order("city", { ascending: true }),
     supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
     supabase.from("products").select("*"),
-    supabase
-      .from("profiles")
-      .select(
-        "id, email, full_name, phone, provider, email_preferences, created_at",
-      ),
+    profilesQuery,
     supabase.from("product_configurators").select("id, payload"),
     supabase.from("product_rich_details").select("id, payload"),
   ]);
@@ -464,7 +491,8 @@ export async function fetchStorefrontBootstrap() {
     vouchersRes.error ||
     storesRes.error ||
     settingsRes.error ||
-    productsRes.error;
+    productsRes.error ||
+    profilesRes.error;
   if (firstErr) {
     throw new Error(firstErr.message || "Supabase query failed");
   }
@@ -499,7 +527,7 @@ export async function fetchStorefrontBootstrap() {
 
 export async function insertOrderDb(order) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("orders").insert({
+  await throwOnDbError(supabase.from("orders").insert({
     id: order.id,
     user_id: order.userId || null,
     customer_name: order.customerName,
@@ -514,33 +542,39 @@ export async function insertOrderDb(order) {
     total: Number(order.total || 0),
     trade_in: order.tradeIn || null,
     status: order.status || "Processing",
-  });
+  }));
 }
 
 export async function updateOrderStatusDb(orderId, status) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("orders").update({ status }).eq("id", orderId);
+  await throwOnDbError(
+    supabase.from("orders").update({ status }).eq("id", orderId),
+  );
 }
 
 export async function updateOrderReviewDb(orderId, review) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("orders").update({ review }).eq("id", orderId);
+  await throwOnDbError(
+    supabase.from("orders").update({ review }).eq("id", orderId),
+  );
 }
 
 export async function updateOrderReturnDb(orderId, returnRequest, ticket) {
   if (!isSupabaseConfigured || !supabase) return;
   await Promise.all([
-    supabase
-      .from("orders")
-      .update({ status: "Return Requested", return_request: returnRequest })
-      .eq("id", orderId),
+    throwOnDbError(
+      supabase
+        .from("orders")
+        .update({ status: "Return Requested", return_request: returnRequest })
+        .eq("id", orderId),
+    ),
     ticket ? insertSupportTicketDb(ticket) : Promise.resolve(),
   ]);
 }
 
 export async function insertSupportTicketDb(ticket) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("support_tickets").insert({
+  await throwOnDbError(supabase.from("support_tickets").insert({
     id: ticket.id,
     type: ticket.type || "Online Support",
     customer_name: ticket.customer || "Customer",
@@ -551,18 +585,20 @@ export async function insertSupportTicketDb(ticket) {
     message: ticket.message || "",
     status: ticket.status || "Open",
     reply: ticket.reply || "",
-  });
+  }));
 }
 
 export async function updateSupportTicketDb(ticketId, patch) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase
-    .from("support_tickets")
-    .update({
+  await throwOnDbError(
+    supabase
+      .from("support_tickets")
+      .update({
       ...(patch.status !== undefined ? { status: patch.status } : {}),
       ...(patch.reply !== undefined ? { reply: patch.reply } : {}),
-    })
-    .eq("id", ticketId);
+      })
+      .eq("id", ticketId),
+  );
 }
 
 export async function updateProductOverrideDb(sku, patch) {
@@ -578,12 +614,12 @@ export async function updateProductOverrideDb(sku, patch) {
   if (patch.inStock !== undefined) payload.in_stock = Boolean(patch.inStock);
   if (patch.name !== undefined) payload.name = patch.name;
   if (Object.keys(payload).length === 0) return;
-  await supabase.from("products").update(payload).eq("sku", sku);
+  await throwOnDbError(supabase.from("products").update(payload).eq("sku", sku));
 }
 
 export async function insertCustomProductDb(product) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("products").upsert({
+  await throwOnDbError(supabase.from("products").upsert({
     sku: product.sku,
     slug: product.slug || product.sku.toLowerCase(),
     name: product.name,
@@ -595,12 +631,12 @@ export async function insertCustomProductDb(product) {
     buy_href: product.buyHref || "",
     learn_more_href: product.learnMoreHref || "",
     is_custom: true,
-  });
+  }));
 }
 
 export async function updateStoreSettingsDb(patch) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("store_settings").upsert({
+  await throwOnDbError(supabase.from("store_settings").upsert({
     id: 1,
     ...(patch.promoBannerEnabled !== undefined
       ? { promo_banner_enabled: Boolean(patch.promoBannerEnabled) }
@@ -608,37 +644,41 @@ export async function updateStoreSettingsDb(patch) {
     ...(patch.promoBannerText !== undefined
       ? { promo_banner_text: patch.promoBannerText }
       : {}),
-  });
+  }));
 }
 
 export async function insertVoucherDb(voucher) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("vouchers").upsert({
+  await throwOnDbError(supabase.from("vouchers").upsert({
     code: voucher.code,
     type: voucher.type,
     value: Number(voucher.value || 0),
     description: voucher.desc || "",
     active: voucher.active !== false,
-  });
+  }));
 }
 
 export async function toggleVoucherDb(code, active) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase
-    .from("vouchers")
-    .update({ active: Boolean(active) })
-    .eq("code", code);
+  await throwOnDbError(
+    supabase
+      .from("vouchers")
+      .update({ active: Boolean(active) })
+      .eq("code", code),
+  );
 }
 
 export async function deleteVoucherDb(code) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase.from("vouchers").delete().eq("code", code);
+  await throwOnDbError(supabase.from("vouchers").delete().eq("code", code));
 }
 
 export async function toggleStoreActiveDb(storeId, active) {
   if (!isSupabaseConfigured || !supabase) return;
-  await supabase
-    .from("stores")
-    .update({ active: Boolean(active) })
-    .eq("id", storeId);
+  await throwOnDbError(
+    supabase
+      .from("stores")
+      .update({ active: Boolean(active) })
+      .eq("id", storeId),
+  );
 }

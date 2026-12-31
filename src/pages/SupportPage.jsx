@@ -21,6 +21,8 @@ export default function SupportPage() {
   const [contactModalChannel, setContactModalChannel] = useState(null);
   const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [submittedRef, setSubmittedRef] = useState("PK-SUP-84920");
+  const [supportSubmitError, setSupportSubmitError] = useState("");
+  const [isSubmittingSupport, setIsSubmittingSupport] = useState(false);
   const [supportForm, setSupportForm] = useState({
     name: "",
     email: "",
@@ -90,21 +92,32 @@ export default function SupportPage() {
     );
   };
 
-  const handleSubmitEmailSupport = (e) => {
+  const handleSubmitEmailSupport = async (e) => {
     e.preventDefault();
-    const created = recordSupportTicket({
-      type: "Online Support",
-      customer: supportForm.name.trim() || "Website Visitor",
-      email: supportForm.email.trim(),
-      modelCode: supportForm.modelCode.trim() || "General",
-      city: "Pakistan Online Portal",
-      subject: supportForm.modelCode
-        ? `Support Inquiry (${supportForm.modelCode})`
-        : "General Online Inquiry",
-      message: supportForm.message.trim(),
-    });
-    setSubmittedRef(created.id);
-    setEmailSubmitted(true);
+    if (isSubmittingSupport) return;
+    setIsSubmittingSupport(true);
+    setSupportSubmitError("");
+    try {
+      const created = await recordSupportTicket({
+        type: "Online Support",
+        customer: supportForm.name.trim() || "Website Visitor",
+        email: supportForm.email.trim(),
+        modelCode: supportForm.modelCode.trim() || "General",
+        city: "Pakistan Online Portal",
+        subject: supportForm.modelCode
+          ? `Support Inquiry (${supportForm.modelCode})`
+          : "General Online Inquiry",
+        message: supportForm.message.trim(),
+      });
+      setSubmittedRef(created.id);
+      setEmailSubmitted(true);
+    } catch (error) {
+      setSupportSubmitError(
+        error.message || "We could not save your request. Please try again.",
+      );
+    } finally {
+      setIsSubmittingSupport(false);
+    }
   };
 
   return (
@@ -500,12 +513,18 @@ export default function SupportPage() {
                       setSupportForm((f) => ({ ...f, message: e.target.value }))
                     }
                   />
+                  {supportSubmitError && (
+                    <p className="cart-voucher-error" role="alert">
+                      {supportSubmitError}
+                    </p>
+                  )}
                   <div className="layer-popup__cta-wrap">
                     <button
                       type="submit"
                       className="cta cta--contained cta--black"
+                      disabled={isSubmittingSupport}
                     >
-                      Send Email Request
+                      {isSubmittingSupport ? "Sending..." : "Send Email Request"}
                     </button>
                     <button
                       type="button"

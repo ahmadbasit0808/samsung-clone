@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import SmartLink from "./SmartLink";
 import { formatPKR } from "../context/CartContext";
+import { getEffectivePrice } from "../utils/productLookup";
 
 function FiveStars({ rating = 4.5 }) {
   const filled = Math.round(Number(rating) || 0);
@@ -41,10 +42,7 @@ export default function ProductFinderCard({
   const activeColor = colors[selectedColorIdx] || colors[0] || null;
   const sp = Number(product.salePercent || 0);
   const basePrice = product.price != null ? Number(product.price) : null;
-  const effectivePrice =
-    basePrice != null && sp > 0
-      ? Math.round(basePrice * (1 - sp / 100))
-      : basePrice;
+  const effectivePrice = getEffectivePrice(product);
   const isAvailable =
     product.inStock !== false && !product.retailOnly && effectivePrice != null;
 

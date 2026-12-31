@@ -4,6 +4,7 @@ import { SearchIcon, CloseIcon } from "./Icons";
 import { POPULAR_SEARCHES, FEATURE_GROUPS } from "../data/samsungData";
 import { formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
+import { getEffectivePrice } from "../utils/productLookup";
 
 export default function SearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState("");
@@ -44,7 +45,9 @@ export default function SearchModal({ isOpen, onClose }) {
       img: p.img,
       href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
       price:
-        p.price != null ? formatPKR(p.price) : "Available at Samsung Stores",
+        p.price != null
+          ? formatPKR(getEffectivePrice(p))
+          : "Available at Samsung Stores",
     }));
     const seen = new Set();
     return [...dbMapped, ...featureCards].filter((item) => {
@@ -69,7 +72,7 @@ export default function SearchModal({ isOpen, onClose }) {
           href: p.learnMoreHref || `/pk/product/${p.slug}?modelCode=${p.sku}`,
           price:
             p.price != null
-              ? formatPKR(p.price)
+              ? formatPKR(getEffectivePrice(p))
               : "Available at Samsung Stores",
         }));
     }

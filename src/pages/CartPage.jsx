@@ -79,6 +79,8 @@ export default function CartPage() {
   const [saveAddressToProfile, setSaveAddressToProfile] = useState(true);
   const [orderPlacedRef, setOrderPlacedRef] = useState("");
   const [lastOrderCity, setLastOrderCity] = useState("Lahore");
+  const [orderSubmitError, setOrderSubmitError] = useState("");
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
 
   // Auto-fill checkout fields from saved Samsung Profile & default address when modal opens
   useEffect(() => {
@@ -159,32 +161,43 @@ export default function CartPage() {
     setTradeInModalOpen(false);
   };
 
-  const handleSubmitOrder = (e) => {
+  const handleSubmitOrder = async (e) => {
     e.preventDefault();
+    if (isSubmittingOrder) return;
+    setIsSubmittingOrder(true);
+    setOrderSubmitError("");
     const refId = `PK-SAM-${Math.floor(100000 + Math.random() * 900000)}`;
     const cleanName = customerName.trim() || user?.name || "Online Guest";
     const cleanPhone = customerPhone.trim() || user?.phone || "+92 300 0000000";
     const cleanAddress = customerAddress.trim();
 
-    recordOrder({
-      id: refId,
-      userId: user?.id || null,
-      customerName: cleanName,
-      customerEmail: user?.email || "",
-      phone: cleanPhone,
-      city: customerCity,
-      address: cleanAddress,
-      paymentMethod,
-      items,
-      itemsSummary:
-        items.map((i) => `${i.name} (x${i.qty})`).join(", ") || "Galaxy Device",
-      itemCount: totalCount || 1,
-      total: grandTotal,
-      tradeIn: tradeIn
-        ? `${tradeIn.device} (-Rs. ${tradeInDiscount.toLocaleString()})`
-        : null,
-      status: "Processing",
-    });
+    try {
+      await recordOrder({
+        id: refId,
+        userId: user?.id || null,
+        customerName: cleanName,
+        customerEmail: user?.email || "",
+        phone: cleanPhone,
+        city: customerCity,
+        address: cleanAddress,
+        paymentMethod,
+        items,
+        itemsSummary:
+          items.map((i) => `${i.name} (x${i.qty})`).join(", ") || "Galaxy Device",
+        itemCount: totalCount || 1,
+        total: grandTotal,
+        tradeIn: tradeIn
+          ? `${tradeIn.device} (-Rs. ${tradeInDiscount.toLocaleString()})`
+          : null,
+        status: "Processing",
+      });
+    } catch (error) {
+      setOrderSubmitError(
+        error.message || "We could not save your order. Please try again.",
+      );
+      setIsSubmittingOrder(false);
+      return;
+    }
 
     // Save address & phone to profile if user opted in so they don't re-enter next time
     if (user && saveAddressToProfile && cleanAddress) {
@@ -207,6 +220,7 @@ export default function CartPage() {
     setCustomerPhone("");
     setCustomerAddress("");
     clearCart();
+    setIsSubmittingOrder(false);
   };
 
   return (
@@ -754,6 +768,11 @@ export default function CartPage() {
                   <span>Payable Total:</span>
                   <strong>{formatBasketCurrency(grandTotal)}</strong>
                 </div>
+                {orderSubmitError && (
+                  <p className="cart-voucher-error" role="alert">
+                    {orderSubmitError}
+                  </p>
+                )}
                 <div className="cart-checkout-actions">
                   <button
                     type="button"
@@ -765,8 +784,9 @@ export default function CartPage() {
                   <button
                     type="submit"
                     className="cta cta--contained cta--blue"
+                    disabled={isSubmittingOrder}
                   >
-                    Place Order
+                    {isSubmittingOrder ? "Saving Order..." : "Place Order"}
                   </button>
                 </div>
               </form>

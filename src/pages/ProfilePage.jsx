@@ -285,20 +285,10 @@ export default function ProfilePage({ initialTab = "orders" }) {
     navigate("/");
   };
 
-  // Match orders belonging to this signed-in user (by email or exact name)
+  // Only orders linked to the signed-in account belong in its profile.
   const myOrders = useMemo(() => {
-    if (!user) return [];
-    const userEmail = (user.email || "").toLowerCase();
-    const userName = (user.name || "").trim().toLowerCase();
-    return (orders || []).filter((ord) => {
-      const ordEmail = String(ord.customerEmail || "").toLowerCase();
-      const ordName = String(ord.customerName || "")
-        .trim()
-        .toLowerCase();
-      if (ordEmail && userEmail && ordEmail === userEmail) return true;
-      if (userName && ordName && ordName === userName) return true;
-      return false;
-    });
+    if (!user?.id) return [];
+    return (orders || []).filter((ord) => ord.userId === user.id);
   }, [orders, user]);
 
   const initials = useMemo(() => {

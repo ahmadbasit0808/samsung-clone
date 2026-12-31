@@ -64,7 +64,7 @@ function saveCustomerSession(userObj) {
       localStorage.removeItem(STORAGE_CUSTOMER_SESSION_KEY);
     }
   } catch {
-    // ignore
+    // Storage may be unavailable in restricted browser contexts.
   }
 }
 
@@ -89,7 +89,7 @@ export function AuthProvider({ children }) {
     }
   });
 
-  // Hydrate either Supabase Auth session (Admin / OAuth) OR DB bcrypt Customer session
+  // Supabase Auth sessions are verified; legacy DB customers restore by profile ID.
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
       setAuthLoading(false);
@@ -112,12 +112,14 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      // Check persisted DB bcrypt customer session
-      const savedCust = loadCustomerSession();
-      if (savedCust?.id) {
-        const dbProfile = await fetchProfileByIdDb(savedCust.id);
+      const savedCustomer = loadCustomerSession();
+      if (savedCustomer?.id) {
+        const dbProfile = await fetchProfileByIdDb(savedCustomer.id);
         if (active) {
-          if (dbProfile) {
+          const emailMatches =
+            dbProfile?.email?.toLowerCase() ===
+            String(savedCustomer.email || "").toLowerCase();
+          if (dbProfile && emailMatches) {
             setUser(normalizeUserProfile(dbProfile));
           } else {
             saveCustomerSession(null);
@@ -531,8 +533,7 @@ export function AuthProvider({ children }) {
   const isAdmin = Boolean(
     user &&
     user.authSource === "supabase_auth" &&
-    (user.role === "admin" ||
-      String(user.email || "").toLowerCase() === ADMIN_EMAIL),
+    String(user.email || "").toLowerCase() === ADMIN_EMAIL,
   );
 
   return (

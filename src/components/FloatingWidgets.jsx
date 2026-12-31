@@ -6,6 +6,7 @@ import { useAdmin } from "../context/AdminContext";
 import { useAuth } from "../context/AuthContext";
 import { useCart, formatPKR } from "../context/CartContext";
 import { askSamsungAI, isGeminiConfigured } from "../lib/aiService";
+import { getEffectivePrice } from "../utils/productLookup";
 
 const QUICK_MENU_OPTIONS = [
   "Galaxy S26 | S26 Ultra : Speak with Expert",
@@ -284,10 +285,14 @@ export default function FloatingWidgets() {
     const orderMatch = rawQuery.match(/PK-SAM-\d+/i);
     if (orderMatch) {
       const ref = orderMatch[0].toUpperCase();
-      const found = (orders || []).find((o) => o.id.toUpperCase() === ref);
+      const found = user?.id
+        ? (orders || []).find(
+            (o) => o.id.toUpperCase() === ref && o.userId === user.id,
+          )
+        : null;
       if (found) {
         return {
-          text: `Order ${found.id} is currently "${found.status}".\nItems: ${found.itemsSummary}\nDestination: ${found.address ? `${found.address}, ` : ""}${found.city}\nTotal: ${formatPKR(found.total)}`,
+          text: `Order ${found.id} is currently "${found.status}".\nItems: ${found.itemsSummary}`,
           actionLink: { label: "Open My Orders", href: "/pk/orders" },
         };
       }
@@ -574,23 +579,30 @@ export default function FloatingWidgets() {
     pushBotReply(fallbackReply);
   };
 
-  const handleSubmitRegForm = (msgId, topic, e) => {
+  const handleSubmitRegForm = async (msgId, topic, e) => {
     e.preventDefault();
-    const ticket = recordSupportTicket({
-      type: topic === "Repair & Service" ? "Repair Job" : "Live Chat Expert",
-      customer: regForm.name.trim() || user?.name || "Chat Visitor",
-      email: regForm.email.trim() || user?.email || "",
-      city: regForm.city,
-      subject: `${topic}: Live Chat Inquiry`,
-      message:
-        regForm.notes.trim() ||
-        `Requested assistance via Samsung Live Chat (${topic}).`,
-    });
-    setRegSubmittedMap((prev) => ({ ...prev, [msgId]: ticket.id }));
-    pushBotReply({
-      text: `Thank you, ${regForm.name.trim() || "valued customer"}! Your request has been logged with Reference ID ${ticket.id}. A Samsung Pakistan specialist will reach out shortly, or you can track it in our Support Hub.`,
-      actionLink: { label: "Track in Support Hub", href: "/pk/support/" },
-    });
+    try {
+      const ticket = await recordSupportTicket({
+        type: topic === "Repair & Service" ? "Repair Job" : "Live Chat Expert",
+        customer: regForm.name.trim() || user?.name || "Chat Visitor",
+        email: regForm.email.trim() || user?.email || "",
+        city: regForm.city,
+        subject: `${topic}: Live Chat Inquiry`,
+        message:
+          regForm.notes.trim() ||
+          `Requested assistance via Samsung Live Chat (${topic}).`,
+      });
+      setRegSubmittedMap((prev) => ({ ...prev, [msgId]: ticket.id }));
+      pushBotReply({
+        text: `Thank you, ${regForm.name.trim() || "valued customer"}! Your request has been logged with Reference ID ${ticket.id}. A Samsung Pakistan specialist will reach out shortly, or you can track it in our Support Hub.`,
+        actionLink: { label: "Track in Support Hub", href: "/pk/support/" },
+      });
+    } catch {
+      pushBotReply({
+        text: "I could not save your support request. Please try again or contact Samsung Support directly.",
+        actionLink: { label: "Open Support Hub", href: "/pk/support/" },
+      });
+    }
   };
 
   const handleResetChat = () => {
@@ -721,7 +733,9 @@ export default function FloatingWidgets() {
                     </h3>
                     <p className="sam-ai-carousel__desc">
                       Introducing the new {activeCarouselItem.name} &middot;{" "}
-                      <strong>{formatPKR(activeCarouselItem.price)}</strong>
+                      <strong>
+                        {formatPKR(getEffectivePrice(activeCarouselItem))}
+                      </strong>
                     </p>
                     <SmartLink
                       href={
@@ -825,7 +839,7 @@ export default function FloatingWidgets() {
                                   <strong>{p.name}</strong>
                                   <span>
                                     {p.price != null
-                                      ? formatPKR(p.price)
+                                      ? formatPKR(getEffectivePrice(p))
                                       : "Available at Stores"}
                                   </span>
                                 </div>
@@ -842,7 +856,7 @@ export default function FloatingWidgets() {
                                         p.storageOptions?.[0] ||
                                         p.series ||
                                         "Standard",
-                                      price: p.price,
+                                      price: getEffectivePrice(p),
                                       img: p.img,
                                       href:
                                         p.learnMoreHref ||

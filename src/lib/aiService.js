@@ -1,4 +1,5 @@
 // Live Gemini AI Shopping Assistant Service (RAG over Supabase Postgres)
+import { getEffectivePrice } from "../utils/productLookup";
 
 const GEMINI_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || "").trim();
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -20,9 +21,10 @@ function buildRagSystemPrompt({
   // Compact live Supabase product catalog context
   const productLines = (catalog || [])
     .map((p) => {
+      const effectivePrice = getEffectivePrice(p);
       const priceTxt =
-        p.price != null
-          ? `Rs. ${Number(p.price).toLocaleString("en-PK")}`
+        effectivePrice != null
+          ? `Rs. ${effectivePrice.toLocaleString("en-PK")} (current price)`
           : "Retail Store Only";
       const stockTxt = p.inStock === false ? "Out of stock" : "In stock";
       return `- [${p.sku}] ${p.name} | Cat: ${p.category} | Series: ${p.series || "-"} | Price: ${priceTxt} | ${stockTxt} | Rating: ${p.rating || 4.5}/5 | ${p.description || ""}`;
@@ -42,19 +44,13 @@ function buildRagSystemPrompt({
     .map((s) => `- ${s.city}: ${s.name} (${s.hours || "11 AM - 10 PM"})`)
     .join("\n");
 
-  // Include signed-in user's orders + any order ID explicitly mentioned in the query
+  // Include only orders linked to this signed-in account.
   const mentionedRef = String(query || "")
     .match(/PK-SAM-\d+/i)?.[0]
     ?.toUpperCase();
   const relevantOrders = (orders || []).filter((o) => {
-    if (mentionedRef && o.id.toUpperCase() === mentionedRef) return true;
-    if (!user) return false;
-    const ue = (user.email || "").toLowerCase();
-    const un = (user.name || "").toLowerCase();
-    return (
-      (o.customerEmail && o.customerEmail.toLowerCase() === ue) ||
-      (o.customerName && o.customerName.toLowerCase() === un)
-    );
+    if (!user?.id || o.userId !== user.id) return false;
+    return !mentionedRef || o.id.toUpperCase() === mentionedRef;
   });
 
   const orderLines =
@@ -63,9 +59,7 @@ function buildRagSystemPrompt({
           .slice(0, 6)
           .map(
             (o) =>
-              `- ${o.id}: Status="${o.status}" | Items="${o.itemsSummary}" | City="${o.city}" | Total=Rs. ${Number(
-                o.total || 0,
-              ).toLocaleString("en-PK")} | Date=${o.date}`,
+              `- ${o.id}: Status="${o.status}" | Date=${o.date}`,
           )
           .join("\n")
       : "No orders matched for this user.";
@@ -120,11 +114,20 @@ ${voucherLines || "None active"}
 ${storeLines || "Lahore, Karachi, Islamabad, Rawalpindi"}
 
 === CURRENT USER & RELEVANT LIVE ORDERS ===
-User: ${user ? `${user.name} (${user.email})` : "Guest visitor"}
+User: ${user ? "Signed-in customer" : "Guest visitor"}
 ${orderLines}
 
 === LIVE PRODUCT CATALOG (${(catalog || []).length} SKUs from Supabase Postgres) ===
 ${productLines}`;
+}
+
+function redactContactDetails(value) {
+  return String(value || "")
+    .replace(
+      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+      "[redacted email]",
+    )
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[redacted phone]");
 }
 
 export async function askSamsungAI({
@@ -292,7 +295,7 @@ function buildAdminSystemPrompt({
     .slice(0, 15)
     .map(
       (o) =>
-        `- ${o.id} | ${o.customerName} | ${o.city} | status=${o.status} | total=${o.total} | items=${o.itemsSummary}`,
+        `- ${o.id} | status=${o.status} | total=${o.total} | items=${o.itemsSummary}`,
     )
     .join("\n");
 
@@ -300,7 +303,7 @@ function buildAdminSystemPrompt({
     .slice(0, 12)
     .map(
       (t) =>
-        `- ${t.id} | ${t.type} | ${t.customer} | status=${t.status} | subject=${t.subject}`,
+        `- ${t.id} | ${t.type} | status=${t.status} | subject=${redactContactDetails(t.subject)}`,
     )
     .join("\n");
 
@@ -472,12 +475,11 @@ Mention helpful Samsung Pakistan details where appropriate (toll-free helpline 0
 Ticket Details:
 - Ticket ID: ${ticket.id}
 - Type: ${ticket.type}
-- Customer: ${ticket.customer}
 - City: ${ticket.city || "Pakistan"}
 - Model / Order Code: ${ticket.modelCode || "General"}
 - Current Status: ${ticket.status}
-- Subject: ${ticket.subject}
-- Message: ${ticket.message}
+- Subject: ${redactContactDetails(ticket.subject)}
+- Message: ${redactContactDetails(ticket.message)}
 
 Return STRICT JSON ONLY:
 {

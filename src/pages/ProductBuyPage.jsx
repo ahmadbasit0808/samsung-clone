@@ -7,6 +7,7 @@ import {
   resolveProduct,
   getProductConfigOptions,
   getCategoryMeta,
+  getEffectivePrice,
 } from "../utils/productLookup";
 import { useCart, formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
@@ -390,7 +391,10 @@ export default function ProductBuyPage() {
     TRADE_IN_OPTIONS.find((t) => t.id === selectedTradeInDevice) ||
     TRADE_IN_OPTIONS[0];
 
-  const basePrice = currentConfig?.price ?? product.price;
+  const basePrice = getEffectivePrice(
+    product,
+    currentConfig?.price ?? product.price,
+  );
   const isRetailOnly = basePrice == null;
   const tradeInCredit =
     !isRetailOnly && tradeInChoice === "yes" ? activeTradeDevice.discount : 0;
@@ -662,7 +666,11 @@ export default function ProductBuyPage() {
                     const devPrices = s26Dataset.products
                       .filter((p) => p.deviceId === dev.itemId)
                       .map((p) => p.price);
-                    const minDevPrice = Math.min(...devPrices);
+                    const minDevPrice = Math.min(
+                      ...devPrices.map((price) =>
+                        getEffectivePrice(product, price),
+                      ),
+                    );
                     return (
                       <button
                         key={dev.itemId}
@@ -732,7 +740,7 @@ export default function ProductBuyPage() {
                       </div>
                       <span className="buy-option-card__price">
                         {cfg.price != null
-                          ? formatPKR(cfg.price)
+                          ? formatPKR(getEffectivePrice(product, cfg.price))
                           : "Retail Store"}
                       </span>
                     </button>

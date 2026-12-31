@@ -10,6 +10,7 @@ import {
 import { CloseIcon, StarIcon } from "../components/Icons";
 import { useCart, formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
+import { getEffectivePrice } from "../utils/productLookup";
 
 const PRICE_RANGES = [
   { id: "under-100k", label: "Under Rs. 100,000", min: 0, max: 99999 },
@@ -432,7 +433,9 @@ export default function SmartphonesPage() {
                 <div key={p.sku} className="compare-modal__col">
                   <img src={p.img} alt={p.name} />
                   <h3>{p.name}</h3>
-                  <p className="compare-modal__price">{formatPKR(p.price)}</p>
+                  <p className="compare-modal__price">
+                    {formatPKR(getEffectivePrice(p))}
+                  </p>
                   <p className="compare-modal__spec">
                     <strong>Series:</strong> {p.series}
                   </p>
@@ -454,7 +457,7 @@ export default function SmartphonesPage() {
                         sku: p.sku,
                         name: p.name,
                         variant: `${p.colors[0].name}, ${p.storageOptions[0]}`,
-                        price: p.price,
+                        price: getEffectivePrice(p),
                         img: p.img,
                         href: p.learnMoreHref,
                       });

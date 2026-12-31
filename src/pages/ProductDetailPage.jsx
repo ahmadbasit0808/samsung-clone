@@ -6,6 +6,7 @@ import {
   resolveProduct,
   getProductConfigOptions,
   getCategoryMeta,
+  getEffectivePrice,
 } from "../utils/productLookup";
 import { useCart, formatPKR } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
@@ -87,6 +88,7 @@ export default function ProductDetailPage() {
   }, [product, catalog]);
 
   const categoryMeta = getCategoryMeta(product.category);
+  const effectivePrice = getEffectivePrice(product);
 
   const scrollToSection = (sectionId) => {
     setActiveAnchor(sectionId);
@@ -197,7 +199,7 @@ export default function ProductDetailPage() {
           <div className="pdp-anchor-bar__cta">
             <span className="pdp-anchor-bar__price">
               {product.price != null
-                ? formatPKR(product.price)
+                ? formatPKR(effectivePrice)
                 : "Where to buy"}
             </span>
             {product.price != null ? (
@@ -280,7 +282,7 @@ export default function ProductDetailPage() {
               <div>
                 <p className="pdp-hero__price">
                   {product.price != null
-                    ? formatPKR(product.price)
+                    ? formatPKR(effectivePrice)
                     : "Available at Official Retail"}
                 </p>
                 <p className="pdp-hero__sub">
@@ -310,7 +312,7 @@ export default function ProductDetailPage() {
                               product.storageOptions[0]) ||
                             "Standard"
                           }`,
-                          price: product.price,
+                          price: effectivePrice,
                           inStock: product.inStock !== false,
                           img: product.img,
                           href: product.learnMoreHref || buyRoute,
@@ -433,7 +435,9 @@ export default function ProductDetailPage() {
                   {compareModels.map((m) => (
                     <td key={m.sku}>
                       <strong>
-                        {m.price != null ? formatPKR(m.price) : "Where to buy"}
+                        {m.price != null
+                          ? formatPKR(getEffectivePrice(m))
+                          : "Where to buy"}
                       </strong>
                     </td>
                   ))}

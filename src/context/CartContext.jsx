@@ -51,7 +51,9 @@ export function CartProvider({ children }) {
       const idx = prev.findIndex((i) => i.sku === product.sku);
       if (idx > -1) {
         return prev.map((item, k) =>
-          k === idx ? { ...item, qty: item.qty + (product.qty || 1) } : item,
+          k === idx
+            ? { ...item, ...product, qty: item.qty + (product.qty || 1) }
+            : item,
         );
       }
       return [

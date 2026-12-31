@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
+import { useAuth } from "./AuthContext";
 import { isSupabaseConfigured } from "../lib/supabase";
 import {
   fetchStorefrontBootstrap,
@@ -41,6 +42,7 @@ const EMPTY_STORE_STATE = {
 const AdminContext = createContext(null);
 
 export function AdminProvider({ children }) {
+  const { authLoading, isAdmin, user } = useAuth();
   const [state, setState] = useState(EMPTY_STORE_STATE);
   const [dbProfiles, setDbProfiles] = useState([]);
   const [productConfigurators, setProductConfigurators] = useState({});
@@ -54,9 +56,13 @@ export function AdminProvider({ children }) {
       setDbSyncStatus("unconfigured");
       return;
     }
+    if (authLoading) return;
     setDbSyncStatus("connecting");
     try {
-      const boot = await fetchStorefrontBootstrap();
+      const boot = await fetchStorefrontBootstrap({
+        isAdmin,
+        userId: isAdmin ? null : user?.id,
+      });
       if (!boot) return;
       setState((prev) => ({
         ...prev,
@@ -78,25 +84,44 @@ export function AdminProvider({ children }) {
     } catch {
       setDbSyncStatus("error");
     }
-  }, []);
+  }, [authLoading, isAdmin, user?.id]);
+
+  const persistAdminWrite = async (write) => {
+    try {
+      await write();
+      return true;
+    } catch (error) {
+      console.error("[AdminContext] Database write failed", error);
+      await refreshFromDb();
+      setDbSyncStatus("error");
+      return false;
+    }
+  };
 
   useEffect(() => {
     refreshFromDb();
   }, [refreshFromDb]);
 
   // Actions exposed to Admin Dashboard & live storefront (100% Supabase-backed)
-  const recordOrder = (order) => {
+  const recordOrder = async (order) => {
     const newOrder = {
       id: order.id || `PK-SAM-${Math.floor(100000 + Math.random() * 900000)}`,
       date: new Date().toISOString().slice(0, 16).replace("T", " "),
       status: "Processing",
       ...order,
     };
+    try {
+      await insertOrderDb(newOrder);
+    } catch (error) {
+      console.error("[AdminContext] Order could not be saved", error);
+      await refreshFromDb();
+      setDbSyncStatus("error");
+      throw new Error("We could not save your order. Please try again.");
+    }
     setState((prev) => ({
       ...prev,
       orders: [newOrder, ...prev.orders],
     }));
-    insertOrderDb(newOrder);
     return newOrder;
   };
 
@@ -105,7 +130,7 @@ export function AdminProvider({ children }) {
       ...prev,
       orders: prev.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
     }));
-    updateOrderStatusDb(orderId, status);
+    persistAdminWrite(() => updateOrderStatusDb(orderId, status));
   };
 
   const submitOrderReview = (orderId, { rating, comment }) => {
@@ -118,7 +143,7 @@ export function AdminProvider({ children }) {
       ...prev,
       orders: prev.orders.map((o) => (o.id === orderId ? { ...o, review } : o)),
     }));
-    updateOrderReviewDb(orderId, review);
+    persistAdminWrite(() => updateOrderReviewDb(orderId, review));
   };
 
   const requestOrderReturn = (
@@ -161,11 +186,13 @@ export function AdminProvider({ children }) {
         tickets: [createdTicket, ...prev.tickets],
       };
     });
-    updateOrderReturnDb(orderId, returnRequest, createdTicket);
+    persistAdminWrite(() =>
+      updateOrderReturnDb(orderId, returnRequest, createdTicket),
+    );
     return returnRequest;
   };
 
-  const recordSupportTicket = (ticket) => {
+  const recordSupportTicket = async (ticket) => {
     const nextTicket = {
       id: ticket.id || `PK-SUP-${Math.floor(10000 + Math.random() * 89999)}`,
       type: ticket.type || "Online Support",
@@ -174,11 +201,16 @@ export function AdminProvider({ children }) {
       createdAt: new Date().toISOString().slice(0, 16).replace("T", " "),
       ...ticket,
     };
+    const saved = await persistAdminWrite(() =>
+      insertSupportTicketDb(nextTicket),
+    );
+    if (!saved) {
+      throw new Error("We could not save your support request. Please retry.");
+    }
     setState((prev) => ({
       ...prev,
       tickets: [nextTicket, ...prev.tickets],
     }));
-    insertSupportTicketDb(nextTicket);
     return nextTicket;
   };
 
@@ -189,7 +221,7 @@ export function AdminProvider({ children }) {
         t.id === ticketId ? { ...t, ...patch } : t,
       ),
     }));
-    updateSupportTicketDb(ticketId, patch);
+    persistAdminWrite(() => updateSupportTicketDb(ticketId, patch));
   };
 
   const updateProductOverride = (sku, patch) => {
@@ -199,7 +231,7 @@ export function AdminProvider({ children }) {
         p.sku === sku ? { ...p, ...patch } : p,
       ),
     }));
-    updateProductOverrideDb(sku, patch);
+    persistAdminWrite(() => updateProductOverrideDb(sku, patch));
   };
 
   const addCustomProduct = (product) => {
@@ -218,7 +250,7 @@ export function AdminProvider({ children }) {
         ...prev.products.filter((p) => p.sku !== formatted.sku),
       ],
     }));
-    insertCustomProductDb(formatted);
+    persistAdminWrite(() => insertCustomProductDb(formatted));
   };
 
   const updateSettings = (patch) => {
@@ -226,7 +258,7 @@ export function AdminProvider({ children }) {
       ...prev,
       settings: { ...prev.settings, ...patch },
     }));
-    updateStoreSettingsDb(patch);
+    persistAdminWrite(() => updateStoreSettingsDb(patch));
   };
 
   const addVoucher = (voucher) => {
@@ -242,7 +274,7 @@ export function AdminProvider({ children }) {
         ...prev.vouchers.filter((v) => v.code !== cleanCode),
       ],
     }));
-    insertVoucherDb(nextVoucher);
+    persistAdminWrite(() => insertVoucherDb(nextVoucher));
   };
 
   const toggleVoucher = (code) => {
@@ -254,7 +286,7 @@ export function AdminProvider({ children }) {
         v.code === code ? { ...v, active: !v.active } : v,
       ),
     }));
-    toggleVoucherDb(code, nextActive);
+    persistAdminWrite(() => toggleVoucherDb(code, nextActive));
   };
 
   const removeVoucher = (code) => {
@@ -262,7 +294,7 @@ export function AdminProvider({ children }) {
       ...prev,
       vouchers: prev.vouchers.filter((v) => v.code !== code),
     }));
-    deleteVoucherDb(code);
+    persistAdminWrite(() => deleteVoucherDb(code));
   };
 
   const toggleStoreActive = (storeId) => {
@@ -274,7 +306,7 @@ export function AdminProvider({ children }) {
         s.id === storeId ? { ...s, active: !s.active } : s,
       ),
     }));
-    toggleStoreActiveDb(storeId, nextActive);
+    persistAdminWrite(() => toggleStoreActiveDb(storeId, nextActive));
   };
 
   return (
