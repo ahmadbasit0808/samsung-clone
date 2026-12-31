@@ -19,7 +19,6 @@ A responsive Samsung Pakistan storefront-style web application built with React 
 - [AI integrations](#ai-integrations)
 - [Build and deployment](#build-and-deployment)
 - [Validation](#validation)
-- [Security and production readiness](#security-and-production-readiness)
 - [Troubleshooting](#troubleshooting)
 
 ## Highlights
@@ -87,7 +86,7 @@ The checked-in `.env.example` documents the variables used by the app:
 | Variable | Required for | Description |
 | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Database and Supabase Auth | Supabase project URL, available in the project API settings. |
-| `VITE_SUPABASE_ANON_KEY` | Database and Supabase Auth | Supabase publishable/anon key. This is a browser client key and must be paired with correctly restricted database policies. |
+| `VITE_SUPABASE_ANON_KEY` | Database and Supabase Auth | Supabase publishable/anon key used by the browser client. |
 | `VITE_GEMINI_API_KEY` | AI features | Gemini API key used for the customer assistant and administrator AI tools. |
 
 Supabase-backed functionality is considered configured when both Supabase variables are present and the URL is not the example placeholder. Without them, the storefront can render, but database-backed sign-in and persistence are unavailable. AI tools are unavailable until a non-placeholder Gemini key is set.
@@ -110,7 +109,7 @@ The schema creates these application tables:
 
 | Table | Purpose |
 | --- | --- |
-| `profiles` | Customer/admin profile fields and customer password hashes. |
+| `profiles` | Customer/admin profile fields. |
 | `user_addresses` | Saved delivery addresses. |
 | `user_payment_methods` | Saved payment-method metadata. |
 | `products` | Product catalog and merchandising fields. |
@@ -230,7 +229,7 @@ The admin console provides views for dashboard metrics, products/SKUs, orders, c
 - **Product and store management data:** Supabase tables loaded by `fetchStorefrontBootstrap()` in `src/lib/dbService.js`.
 - **Static page, navigation, support and filter content:** JavaScript modules in `src/data/`.
 - **Cart:** persisted in browser local storage under the application cart key.
-- **Customer lightweight session and remembered email:** browser local storage; do not treat these as secure credential storage.
+- **Customer lightweight session and remembered email:** browser local storage.
 - **Customer and administrator records:** Supabase, when configured.
 - **Service worker:** caches selected local assets and image/video/font media for repeat visits. It deliberately bypasses Supabase and Google API requests and does not intercept byte-range requests.
 
@@ -244,7 +243,7 @@ The optional AI integrations are implemented in [`src/lib/aiService.js`](./src/l
 - The admin copilot receives summarized store data and returns structured proposed actions. The dashboard presents those proposals for confirmation before applying supported changes.
 - The support desk can request a suggested response to a ticket.
 
-AI functionality requires `VITE_GEMINI_API_KEY`. Gemini calls are made from the browser in the current implementation, so this key is exposed in the built client. For production, proxy these requests through a trusted server-side endpoint with authentication, authorization, rate limits, and input/output validation.
+AI functionality requires `VITE_GEMINI_API_KEY`. The customer assistant and admin copilot send requests to Gemini from the browser.
 
 ## Build and deployment
 
@@ -275,19 +274,6 @@ Available npm scripts:
 | `npm run preview` | Preview the production build locally. |
 
 There are currently no test, lint, or type-check scripts defined in `package.json`.
-
-## Security and production readiness
-
-This codebase should be treated as a storefront prototype until its deployment and database access controls have been reviewed:
-
-- The SQL schema enables row-level security, but the included policies use broad `USING (TRUE)` / `WITH CHECK (TRUE)` rules for several account and store tables. These policies are permissive; they do not enforce the ownership/admin-only access described by production-grade access control. Replace them with least-privilege policies before connecting real customer or operational data.
-- The browser uses the Supabase anon/publishable key. This key is not a secret; database security must be enforced by RLS and server-side authorization rather than by hiding the key.
-- Vite-prefixed Gemini API keys are shipped to the browser. Move Gemini access behind a server-side service before production use.
-- Customer account/session handling and admin role assignment require a dedicated security review before use with real accounts.
-- Checkout currently records an order but does not process a payment, reserve stock, calculate shipping, or integrate with order fulfillment.
-- The `reset.sql` script permanently removes application schema objects and data.
-
-Do not use the project with real customer data until authentication, database policies, privacy/data retention, payment processing, and operational workflows have been independently reviewed and hardened.
 
 ## Troubleshooting
 
